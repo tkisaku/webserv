@@ -3,6 +3,8 @@
 #include <map>
 #include <string>
 
+enum Method { M_UNKNOWN, M_GET, M_POST, M_DELETE };
+
 class HttpRequest {
 public:
   HttpRequest();
@@ -10,54 +12,52 @@ public:
   HttpRequest(const HttpRequest &copy);
   HttpRequest &operator=(const HttpRequest &copy);
 
-  // parse result
-  enum Method { M_UNKNOWN, M_GET, M_POST, M_DELETE };
-  Method method;
-  std::string uri;
-  std::string query;
-  int http_major;
-  int http_minor;
-  std::map<std::string, std::string> headers;
-  std::string body;
+  const Method getMethod() const { return method_; };
+  const std::string &getPath() const { return path_; };
+  const std::string &getQueryStr() const { return queryStr_; };
+  const std::string &getHttpVersion() { return httpVersion_; };
+  const std::map<std::string, std::string> &getHeaders() const;
+  const std::string &getHeader(const std::string &name) const;
+  const std::string &geBody() const { return body_; };
+  const int getErrorCode() const { return errorCode_; };
 
-  // status changes every time buffer is fed
-  // feed is streaming parser func
-  enum ParseResult { PR_INCOMPLETE, PR_COMPLETE, PR_ERROR };
-  // http code when it's error
-  int error_code;
-  ParseResult feed(const char *buf, size_t len);
+  enum PhaseState {
+    PS_METHOD,
+    PS_SPACEPS_BEFORE_REQ_TARGET,
+    PS_REQUEST_TARGET,
+    PS_HTTP_VERSION,
+    PS_REQUEST_LINE_CRLF,
+    PS_FIELD_LINE_START, // phase that judge no field line or not
+    PS_FIELD_LINE_NAME,
+    PS_FIELD_LINE_COLON,
+    PS_FIELD_LINE_VALUE,
+    PS_FIELD_LINE_CRLF, // back to PS_FIELD_LINE_START
+    PS_FIELD_LINE_EXTRA_CRLF,
+    PS_BODY_START, // phase that judge no body or not
+    PS_BODY,       // count until Content-Length to determine body is fed
+                   // sufficiently.
+    PS_COMPLETE,
+    PS_ERROR
+  };
+  PhaseState feed(const char *buf, size_t len);
 
 private:
-  // INFO: uncomment if you want more performance
-  enum ParsePhase {
-    S_METHOD,
-    S_SPACES_BEFORE_URI,
-    S_REQUEST_TARGET,
-    // S_URI,
-    // S_QUERY,
-    S_HTTP_VERSION,
-    // S_HTTP_H,
-    // S_HTTP_HT,
-    // S_HTTP_HTT,
-    // S_HTTP_HTTP,
-    // S_HTTP_SLASH,
-    // S_MAJOR_DIGIT,
-    // S_DOT,
-    // S_MINOR_DIGIT,
-    S_REQUEST_LINE_CRLF,
-    S_FIELD_LINE_START, // phase that judge no field line or not
-    S_FIELD_LINE_NAME,
-    S_FIELD_LINE_COLON,
-    S_FIELD_LINE_VALUE,
-    S_FIELD_LINE_CRLF, // back to S_FIELD_LINE_START
-    S_FIELD_LINE_EXTRA_CRLF,
-    S_BODY_START, // phase that judge no body or not
-    S_BODY, // count until Content-Length to determine body is fed sufficiently
-    S_DONE,
-  };
-  ParsePhase phase_;
-  std::string tmp_token_; // temporary buffer before determination
-  std::string tmp_name_;  // tmp buf for header. ex) Host:
+  // -- Parse result -------------------------------------
+  Method method_;
+  std::string path_; // Normilized path which starts from `/`
+  std::string queryStr_;
+  std::string httpVersion_; // Only HTTP/1.0 is allowed here
+
+  std::map<std::string, std::string> headers_;
+
+  std::string body_;
+
+  int errorCode_;
+
+  // -- Parse process ------------------------------------
+  PhaseState phase_;
+  std::string tmpToken_; // temporary buffer before determination
+  std::string tmpName_;  // tmp buf for header. ex) Host:
 };
 
 #endif

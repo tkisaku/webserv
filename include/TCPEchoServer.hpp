@@ -1,0 +1,43 @@
+#ifndef TCPECHOSERVER_HPP_
+#define TCPECHOSERVER_HPP_
+
+#include "Connection.hpp"
+#include "Poller.hpp"
+#include <map>
+#include <vector>
+
+class ConnectionsManager {
+public:
+  ConnectionsManager(Poller &plr) : poller_(plr){};
+  void add(Connection *fd);
+  void register_cgi(Connection *fd);
+  void remove(Connection *fd);
+  Connection *get(int socket_fd);
+
+private:
+  std::map<int, Connection *> connections_map_;
+  Poller &poller_;
+};
+
+class CGIhandler {};
+
+class TCPEchoServer {
+public:
+  TCPEchoServer(std::vector<unsigned short> ports);
+  ~TCPEchoServer();
+  void start(void);
+
+private:
+  TCPEchoServer(const TCPEchoServer &);
+  TCPEchoServer &operator=(const TCPEchoServer &);
+  void process_state(Connection *fd, int fired_fd);
+  void process_listening_clinet(Connection *fd);
+  void process_recieving_request(Connection *fd);
+  void process_sending_response(Connection *fd);
+  void process_writing_cgi(Connection *fd);
+  void process_reading_cgi(Connection *fd);
+  ConnectionsManager connection_manager_;
+  Poller poller_;
+};
+
+#endif

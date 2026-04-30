@@ -1,0 +1,25 @@
+#ifndef CONNECTION_HPP_
+# define CONNECTION_HPP_
+
+# include "HTTP.hpp"
+
+struct Connection
+{
+	enum State {
+		LISTENING_CLINENT,
+		RECIEVING_REQUEST,
+		SENDING_RESPONSE,
+		IO_CGI
+	};
+
+	Connection(unsigned short listen_port);
+	Connection(int fd, State state);
+	State state;
+	int sock_fd_;
+	int cgi_write_;
+	int cgi_read_;
+	HttpRequest		req_;
+	HttpResponse	res_;
+};
+
+#endif

@@ -1,64 +1,123 @@
-#ifndef COFIG_HPP__
-#define COFIG_HPP__
-#include <map>
-#include <vector>
-class JsonObject{};
-class JsonString{};
-class Location {};
-class DirPath{};
-class FilePath{};
-class Extension{};
-class StatusCode{};
-class Address{};
-class Listen{};
+#ifndef CONFIG_HPP_
+# define CONFIG_HPP_
 
-class Method {
-public:
-  Method(const JsonString &string);
+# include "JsonValue.hpp"
+# include <vector>
+# include <map>
+# include <string>
 
-private:
-  enum Type { GET, POST, DELETE } method_type_;
+class Listen
+{
+	public:
+		explicit Listen(const JsonNumber&);
+	private:
+		int	port_number_;
 };
 
-class NomalLocation : public Location {
-public:
-  NomalLocation(const JsonObject &obj);
-
-private:
-  std::vector<Method> methods_;
-  DirPath root_;
-  FilePath *index_path_;
-  DirPath *upload_store_;
-  std::map<Extension, FilePath> *cgi_;
+enum StatusCode
+{
+	OK = 200,
+	NOT_FOUND = 404,
+	// and so on... ...
 };
 
-
-class RedirectLocation : public Location {
-public:
-  RedirectLocation(const JsonObject &obj);
-
-private:
-  StatusCode code_;
-  Address url_;
+class FilePath
+{
+	public:
+		FilePath(const JsonString& path);
+	private:
+		std::string	path_string_;
 };
 
-class Server {
-public:
-  Server(const JsonObject &obj);
-
-private:
-  std::vector<Listen> listens_;
-  std::size_t client_max_body_size_;
-  std::map<StatusCode, FilePath> error_pages_;
-  std::vector<Location> locations_;
+class DirPath
+{
+	public:
+		DirPath(const JsonString& path);
+	private:
+		std::string	path_string;
 };
 
-class Config {
-public:
-  Config(const JsonObject &obj);
+class Address
+{
+	public:
+		Address(const JsonString& url_path);
+	private:
+		std::string url_path;
+};
 
-private:
-  std::vector<Server> servers_;
+class Location
+{
+	public:
+		Location(const JsonObject& addr);
+		virtual ~Location() {}
+		Address	address(void) const { return (address_); }
+	private:
+		Address	address_;
+};
+
+class Extension
+{
+	public:
+		Extension(const JsonString& ext);
+	private:
+		std::string ext_str_;
+};
+
+class NomalLocation: public Location
+{
+	public:
+		NomalLocation(const JsonObject& obj);
+	private:
+		std::vector<Method>					methods_;
+		DirPath								root_;
+		FilePath*							index_path_;
+		DirPath*							upload_store_;
+		std::map<Extension, FilePath>*		cgi_;
+};
+
+class Method
+{
+	public:
+		Method(const JsonString& string);
+	private:
+		enum Type
+		{
+			GET,
+			POST,
+			DELETE
+		}	method_type_;
+};
+
+class RedirectLocation: public Location
+{
+	public:
+		RedirectLocation(const JsonObject& obj);
+	private:
+		StatusCode	code_;
+		Address		url_;
+};
+
+class Server
+{
+	public:
+		Server(const JsonObject& obj);
+	private:
+		void	setListens(const JsonObject& obj);
+		void	setClientMaxBodySize(const JsonObject& obj);
+		void	setErrorPages(const JsonObject& obj);
+		void	setLocations(const JsonObject& obj);
+		std::vector<Listen>				listens_;
+		std::size_t						client_max_body_size_;
+		std::map<StatusCode, FilePath>	error_pages_;
+		std::vector<Location>			locations_;
+};
+
+class Config
+{
+	public:
+		Config(const JsonObject& obj);
+	private:
+		std::vector<Server>	servers_;
 };
 
 #endif

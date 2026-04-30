@@ -1,0 +1,15 @@
+BasedOnStyle: Google
+
+# インデント
+IndentWidth: 4
+TabWidth: 4
+UseTab: Always
+
+# カッコ
+BreakBeforeBraces: Allman
+
+# ポインタ寄せる方向
+PointerAlignment: Left
+
+# クラスアクセス指定子のインデント
+AccessModifierOffset:0

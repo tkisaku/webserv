@@ -1,5 +1,5 @@
 #ifndef REQUESTHANDLER_HPP
-# define REQUESTHANDLER_HPP
+#define REQUESTHANDLER_HPP
 
 #include "HttpRequest.hpp"
 #include "HttpResponse.hpp"
@@ -7,63 +7,64 @@
 class RequestHandler
 {
 	private:
-		HttpRequest const _req;
-		Location _location;
-		FilePath _filepath;
+	HttpRequest const _req;
+	Location _location;
+	FilePath _filepath;
 
-		Status	_status;
-		bool	_isCgi
+	Status _status;
+	bool _isCgi
 
-		~RequestHandler( void );
+		~RequestHandler(void);
+
 	public:
-		RequestHandler( HttpRequest const& req );
-		~RequestHandler();
-		HttpResponse BuildResponse();
+	RequestHandler(HttpRequest const& req);
+	~RequestHandler();
+	HttpResponse BuildResponse();
 };
 
 class PathResolver
 {
 	private:
-		/* data */
+	/* data */
 	public:
-		PathResolver(/* args */);
-		~PathResolver();
+	PathResolver(/* args */);
+	~PathResolver();
 };
 
 class CgiHandler
 {
 	private:
-		/* data */
+	/* data */
 	public:
-		CgiHandler(/* args */);
-		~CgiHandler();
+	CgiHandler(/* args */);
+	~CgiHandler();
 };
 
 class FileHandler
 {
 	private:
-		/* data */
+	/* data */
 	public:
-		FileHandler(/* args */);
-		~FileHandler();
+	FileHandler(/* args */);
+	~FileHandler();
 };
 
 class UploadHandler
 {
 	private:
-		/* data */
+	/* data */
 	public:
-		UploadHandler(/* args */);
-		~UploadHandler();
+	UploadHandler(/* args */);
+	~UploadHandler();
 };
 
 class DeleteHandler
 {
 	private:
-		/* data */
+	/* data */
 	public:
-		DeleteHandler(/* args */);
-		~DeleteHandler();
+	DeleteHandler(/* args */);
+	~DeleteHandler();
 };
 
 #endif

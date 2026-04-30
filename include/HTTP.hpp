@@ -1,13 +1,14 @@
 #ifndef HTTP_HPP_
-# define HTTP_HPP_
+#define HTTP_HPP_
 #include <string>
 
 struct HttpRequest
 {
-	enum Step {
+	enum Step
+	{
 		P_METHOD,
 		COMPLETE,
-	}	step;
+	} step;
 };
 
 struct HttpResponse
@@ -18,8 +19,8 @@ struct HttpResponse
 		WRITING_CGI,
 		READING_CGI,
 		COMPLETE
-	}	step;
-	HttpRequest	req_;
+	} step;
+	HttpRequest req_;
 	std::string to_str();
 };
 

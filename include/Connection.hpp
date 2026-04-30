@@ -1,11 +1,12 @@
 #ifndef CONNECTION_HPP_
-# define CONNECTION_HPP_
+#define CONNECTION_HPP_
 
-# include "HTTP.hpp"
+#include "HTTP.hpp"
 
 struct Connection
 {
-	enum State {
+	enum State
+	{
 		LISTENING_CLINENT,
 		RECIEVING_REQUEST,
 		SENDING_RESPONSE,
@@ -18,8 +19,8 @@ struct Connection
 	int sock_fd_;
 	int cgi_write_;
 	int cgi_read_;
-	HttpRequest		req_;
-	HttpResponse	res_;
+	HttpRequest req_;
+	HttpResponse res_;
 };
 
 #endif

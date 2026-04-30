@@ -75,7 +75,7 @@ class StringParser: public IParser
 				throw std::runtime_error("syntax error: unclosed double quote");
 			std::string content(cur, closing_quote);
 			cur = closing_quote + 1;
-			return new JSONString(content);
+			return (new JSONString(content));
 		}
 };
 
@@ -94,7 +94,7 @@ class NumberParser: public IParser
 			if (consumed != s.size())
 				throw std::runtime_error("syntax error: invalid format number");
 			cur += consumed;
-			return new JSONNumber(value);
+			return (new JSONNumber(value));
 		}
 };
 
@@ -128,7 +128,7 @@ class ArrayParser: public IParser
 					break ;
 				throw std::runtime_error("syntax error: expected ','");
 			}
-			return new JSONArray(elements);
+			return (new JSONArray(elements));
 		}
 	private:
 		void cleanup(std::vector<IJSONValue*>& v) const
@@ -150,22 +150,24 @@ class ObjectParser: public IParser
 			expect(cur, end, "{");
 			if (expect(cur, end, "}"))
 				return (new JSONObject);
-			std::map<JSONString*, IJSONValue*>	members;
+			std::map<std::string, IJSONValue*>	members;
 			while (cur != end)
 			{
+				JSONString*	key = 0;
 				try
 				{
-					JSONString*	key = dynamic_cast<JSONString*>((*stringP)(cur, end));
+					key = dynamic_cast<JSONString*>((*stringP)(cur, end));
 					if (!expect(cur, end, ":"))
 					{
-						delete (key);
 						throw std::runtime_error("syntax error: expected ':'");
 					}
 					IJSONValue* val = (*valueP)(cur, end);
-					members[key] = val;
+					members[key->data()] = val;
+					delete (key);
 				}
 				catch (std::runtime_error& e)
 				{
+					delete (key);
 					cleanup(members);
 					throw ;
 				}
@@ -176,14 +178,13 @@ class ObjectParser: public IParser
 					break ;
 				throw std::runtime_error("syntax error: expected ','");
 			}
-			return new JSONObject(members);
+			return (new JSONObject(members));
 		}
 	private:
-		void cleanup(std::map<JSONString*, IJSONValue*>& m) const
+		void cleanup(std::map<std::string, IJSONValue*>& m) const
 		{
-			for (std::map<JSONString*, IJSONValue*>::iterator it = m.begin(); it != m.end(); ++it)
+			for (std::map<std::string, IJSONValue*>::iterator it = m.begin(); it != m.end(); ++it)
 			{
-				delete it->first;
 				delete it->second;
 			}
 			m.clear();

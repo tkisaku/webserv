@@ -16,7 +16,7 @@ class IJSONValue
 		IJSONValue& operator=(const IJSONValue&);
 };
 
-std::ostream& operator<<(std::ostream& os, IJSONValue& json_value)
+inline std::ostream& operator<<(std::ostream& os, const IJSONValue& json_value)
 {
 	json_value.print(os);
 	return (os);
@@ -94,27 +94,26 @@ class JSONArray : public JSONValue<std::vector<IJSONValue*> >
 };
 
 #include <map>
-class JSONObject : public JSONValue<std::map<JSONString*, IJSONValue*> >
+class JSONObject : public JSONValue<std::map<std::string, IJSONValue*> >
 {
 	public:
-		JSONObject(void): JSONValue(std::map<JSONString*, IJSONValue*>()) {}
-		JSONObject(const std::map<JSONString*, IJSONValue*> object): JSONValue(object) {}
+		JSONObject(void): JSONValue(std::map<std::string, IJSONValue*>()) {}
+		JSONObject(const std::map<std::string, IJSONValue*> object): JSONValue(object) {}
 		~JSONObject()
 		{
-			for (std::map<JSONString*, IJSONValue*>::const_iterator it = data().begin(); it != data().end(); ++it)
+			for (std::map<std::string, IJSONValue*>::const_iterator it = data().begin(); it != data().end(); ++it)
 			{
-				delete it->first;
 				delete it->second;
 			}
 		}
 		void print(std::ostream& os) const
 		{
 			os << "{";
-			for (std::map<JSONString*, IJSONValue*>::const_iterator it = data().begin(); it != data().end(); ++it)
+			for (std::map<std::string, IJSONValue*>::const_iterator it = data().begin(); it != data().end(); ++it)
 			{
 				if (it != data().begin())
 					os << ", ";
-				it->first->print(os);
+				os << "\"" << it->first << "\"";
 				os << ":";
 				it->second->print(os);
 			}

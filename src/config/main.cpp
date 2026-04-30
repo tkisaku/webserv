@@ -1,8 +1,8 @@
+#include "JSONValue.hpp"
+#include "JSONParser.hpp"
 #include <fstream>
 #include <iostream>
-
-#include "JsonValue.hpp"
-#include "Parser.hpp"
+#include <stdexcept>
 
 int json_parser_core(const std::string& confFileName)
 {
@@ -10,9 +10,9 @@ int json_parser_core(const std::string& confFileName)
 	if (!ifs) throw std::runtime_error("file open failed");
 	try
 	{
-		JSONParser json_parser;
-		IJsonValue* value = json_parser(ifs);
-		std::cout << value << std::endl;
+		JSONParser	json_parser;
+		IJSONValue* value = json_parser(ifs);
+		std::cout << *value << std::endl;
 		delete value;
 		return (0);
 	}
@@ -27,8 +27,7 @@ int main(int argc, char* argv[])
 {
 	if (argc != 2)
 	{
-		std::cerr << "Usage: " << std::string(argv[0]) << " <config file path>"
-				  << std::endl;
+		std::cerr << "Usage: " << std::string(argv[0]) << " <config file path>" << std::endl;
 		return (1);
 	}
 	try

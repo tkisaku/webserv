@@ -4,122 +4,122 @@
 #include <cstddef>
 #include <iostream>
 
-class IJsonValue
+class IJSONValue
 {
 	public:
-		virtual ~IJsonValue(){};
+		virtual ~IJSONValue(){};
 		virtual void print(std::ostream& os) const = 0;
 	protected:
-		IJsonValue(void) {}
+		IJSONValue(void) {}
 	private:
-		IJsonValue(const IJsonValue&);
-		IJsonValue& operator=(const IJsonValue&);
+		IJSONValue(const IJSONValue&);
+		IJSONValue& operator=(const IJSONValue&);
 };
 
-std::ostream& operator<<(std::ostream& os, IJsonValue& json_value)
+std::ostream& operator<<(std::ostream& os, IJSONValue& json_value)
 {
-	json_value-.print(os);
+	json_value.print(os);
 	return (os);
 }
 
 template <typename T>
-class JsonValue : public IJsonValue
+class JSONValue : public IJSONValue
 {
 	public:
-	~JsonValue() {}
+	~JSONValue() {}
 	const T& data(void) const { return (data_); }
 	protected:
-		JsonValue(T* data) : data_(data) {}
+		JSONValue(T data) : data_(data) {}
 	private:
-		typename T data_;
+		T data_;
 };
 
-class JsonNull : public JsonValue<void*>
+class JSONNull : public JSONValue<void*>
 {
 	public:
-		JsonNull(void) : JsonValue<void*>(0) {}
-		~JsonNull() {}
+		JSONNull(void) : JSONValue<void*>(0) {}
+		~JSONNull() {}
 		void print(std::ostream& os) const { os << "null"; }
 };
 
-class JsonBoolean : public JsonValue<bool>
+class JSONBoolean : public JSONValue<bool>
 {
 	public:
-		JsonBoolean(bool value) : JsonValue(value) {}
-		~JsonBoolean() {}
+		JSONBoolean(bool value) : JSONValue(value) {}
+		~JSONBoolean() {}
 		void print(std::ostream& os) const { os << (data() ? "true" : "false"); }
 };
 
-class JsonNumber : public JsonValue<double>
+class JSONNumber : public JSONValue<double>
 {
 	public:
-		JsonNumber(double number) : JsonValue(number) {}
-		~JsonNumber() {}
+		JSONNumber(double number) : JSONValue(number) {}
+		~JSONNumber() {}
 		void print(std::ostream& os) const { os << data(); }
 };
 
 #include <string>
-class JsonString : public JsonValue<std::string>
+class JSONString : public JSONValue<std::string>
 {
 	public:
-		JsonString(const std::string& string) : JsonValue(string) {}
-		~JsonString() {}
+		JSONString(const std::string& string) : JSONValue(string) {}
+		~JSONString() {}
 		void print(std::ostream& os) const { os << '"' << data() << '"'; }
-		bool operator<(const JsonString& rhs) const { return (data() < rhs.data()); }
+		bool operator<(const JSONString& rhs) const { return (data() < rhs.data()); }
 };
 
 #include <vector>
-class JsonArray : public JsonValue<std::vector<IJsonValue*> >
+class JSONArray : public JSONValue<std::vector<IJSONValue*> >
 {
 	public:
-	JsonArray(const std::vector<IJsonValue*>& array): JsonValue(array) {}
-	~JsonArray()
-	{
-		for (std::vector<IJsonValue*>::const_iterator it = data().begin(); it != data().end(); ++it)
-			delete *it;
-	}
-	void print(std::ostream& os) const
-	{
-		os << "[";
-		for (std::vector<IJsonValue*>::const_iterator it = data().begin();
-			 it != data().end(); ++it)
+		JSONArray(void): JSONValue(std::vector<IJSONValue*>()) {}
+		JSONArray(const std::vector<IJSONValue*>& array): JSONValue(array) {}
+		~JSONArray()
 		{
-			if (it != data().begin())
-				os << ", ";
-			it->print(os);
+			for (std::vector<IJSONValue*>::const_iterator it = data().begin(); it != data().end(); ++it)
+				delete *it;
 		}
-		os << "]";
-	}
+		void print(std::ostream& os) const
+		{
+			os << "[";
+			for (std::vector<IJSONValue*>::const_iterator it = data().begin();
+				 it != data().end(); ++it)
+			{
+				if (it != data().begin())
+					os << ", ";
+				(*it)->print(os);
+			}
+			os << "]";
+		}
 };
 
 #include <map>
-class JsonObject : public JsonValue<std::map<JsonString*, IJsonValue*> >
+class JSONObject : public JSONValue<std::map<JSONString*, IJSONValue*> >
 {
 	public:
-	JsonObject(const std::map<JsonString*, IJsonValue*> object): JsonValue(object) {}
-	~JsonObject()
-	{
-		for (std::map<JsonString*, IJsonValue*>::const_iterator it = data()->begin(); it != data()->end(); ++it)
+		JSONObject(void): JSONValue(std::map<JSONString*, IJSONValue*>()) {}
+		JSONObject(const std::map<JSONString*, IJSONValue*> object): JSONValue(object) {}
+		~JSONObject()
 		{
-			delete it->first;
-			delete it->second;
+			for (std::map<JSONString*, IJSONValue*>::const_iterator it = data().begin(); it != data().end(); ++it)
+			{
+				delete it->first;
+				delete it->second;
+			}
 		}
-	}
-	void print(std::ostream& os) const
-	{
-		os << "{";
-		for (std::map<JsonString*, IJsonValue*>::const_iterator it =
-				 data()->begin();
-			 it != data()->end(); ++it)
+		void print(std::ostream& os) const
 		{
-			if (it != data()->begin())
-				os << ", ";
-			it->first->print(os);
-			os << ":";
-			it->second->print(os);
+			os << "{";
+			for (std::map<JSONString*, IJSONValue*>::const_iterator it = data().begin(); it != data().end(); ++it)
+			{
+				if (it != data().begin())
+					os << ", ";
+				it->first->print(os);
+				os << ":";
+				it->second->print(os);
+			}
+			os << "}";
 		}
-		os << "}";
-	}
 };
 
 #endif

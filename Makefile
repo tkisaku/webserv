@@ -11,13 +11,13 @@ SRC_FILES	=	main.cpp \
 SRCS	= $(foreach file, $(SRC_FILES), $(shell find $(SRCDIR) -name $(file)))
 
 # --- DIRECTORIES ---
-SRCDIR		= .
+SRCDIR		= src
 OBJDIR		= obj
 INCDIRS		= include
 
 # --- COMPILER & FLAGS ---
 CXX			= c++
-CXXFLAGS	= -Wall -Werror -Wextra -std=c++98 -pedantic-errors
+CXXFLAGS	= -Wall -Werror -Wextra -std=c++98 -pedantic-errors -I$(INCDIRS)
 AR			= ar
 ARFLAGS		= rcs
 

@@ -12,4 +12,4 @@ BreakBeforeBraces: Allman
 PointerAlignment: Left
 
 # クラスアクセス指定子のインデント
-AccessModifierOffset:0
+AccessModifierOffset: 0

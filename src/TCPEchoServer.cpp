@@ -4,6 +4,7 @@
 #include <netinet/in.h>
 #include <sys/socket.h>
 #include <sys/types.h>
+#include <unistd.h>
 
 #include <iostream>
 #include <stdexcept>
@@ -29,18 +30,18 @@ void TCPEchoServer::start(void)
 			for (std::vector<int>::iterator it = fired_sockets.begin();
 				 it != fired_sockets.end(); it++)
 			{
-				Connection *fired_fd = connection_manager_.get(*it);
+				Connection* fired_fd = connection_manager_.get(*it);
 				process_state(fired_fd, *it);
 			}
 		}
 	}
-	catch (std::runtime_error &e)
+	catch (std::runtime_error& e)
 	{
 		// connection_manager_.destroy_all();
 	}
 }
 
-void TCPEchoServer::process_state(Connection *fd, int fired_fd)
+void TCPEchoServer::process_state(Connection* fd, int fired_fd)
 {
 	switch (fd->state)
 	{
@@ -71,12 +72,12 @@ void TCPEchoServer::process_state(Connection *fd, int fired_fd)
 
 namespace
 {
-Connection *accept(int fd)
+Connection* accept(int fd)
 {
 	struct sockaddr_in new_addr;
 	unsigned int addr_size = sizeof(new_addr);
-	int new_fd = ::accept(fd, reinterpret_cast<struct sockaddr *>(&new_addr),
-						  &addr_size);
+	int new_fd =
+		::accept(fd, reinterpret_cast<struct sockaddr*>(&new_addr), &addr_size);
 	if (new_fd < 0) std::runtime_error("accept() failed");
 	// TODO: implement out
 	// std::cout << "accepted new socket " << *this << std::endl;   return (new
@@ -85,10 +86,10 @@ Connection *accept(int fd)
 
 }  // namespace
 
-void TCPEchoServer::process_listening_clinet(Connection *fd)
+void TCPEchoServer::process_listening_clinet(Connection* fd)
 {
 	if (fd->state != Connection::LISTENING_CLINENT) return;
-	Connection *new_connection = accept(fd->sock_fd_);
+	Connection* new_connection = accept(fd->sock_fd_);
 	connection_manager_.add(new_connection);
 }
 
@@ -108,11 +109,11 @@ std::string recieve(int fd)
 }
 
 // TODO: implement for http server!!
-int build_request(HttpRequest &req, const std::string &string) {}
+int build_request(HttpRequest& req, const std::string& string) {}
 
 // TODO: implement for http server!!
 // TODO: add config arg to determine whether cgi is applied to this request
-int build_response(HttpResponse &res, const HttpRequest &req)
+int build_response(HttpResponse& res, const HttpRequest& req)
 {
 	if (int need_cgi = 1)
 		res.step = HttpResponse::REQUESTING_CGI;
@@ -123,10 +124,28 @@ int build_response(HttpResponse &res, const HttpRequest &req)
 	}
 }
 
+void launch_cgi(Connection* conn)
+{
+	int stdinPipe[2];
+	int stdoutPipe[2];
+
+	if (pipe(stdinPipe) < 0)
+		// throw 例外
+	if (pipe(stdoutPipe) < 0)
+	{
+		close(stdinPipe[0]);
+		close(stdinPipe[1]);
+		// throw 例外
+	}
+	// add pipe fds to res obj
+	// add cgi conn to poller
+	// don't remove client conn from poller
+}
+
 }  // namespace
 
 // str -> req -> res -> ?cgi connection
-void TCPEchoServer::process_recieving_request(Connection *conn)
+void TCPEchoServer::process_recieving_request(Connection* conn)
 {
 	std::string message = recieve(conn->sock_fd_);
 	build_request(conn->req_, message);
@@ -134,17 +153,15 @@ void TCPEchoServer::process_recieving_request(Connection *conn)
 	build_response(conn->res_, conn->req_);
 	if (conn->res_.step == HttpResponse::REQUESTING_CGI)
 	{
-		// REQUESTING_CGI -> WRITING_CGI
-		// add pipe fds to res obj
-		// add cgi conn to poller
-		// don't remove client conn from poller
+		launch_cgi(conn);
 		connection_manager_.register_cgi(conn);
+		conn->state = Connection::IO_CGI;
 		return;
 	}
 	if (conn->res_.step == HttpResponse::COMPLETE)
 	{
 		conn->state = Connection::SENDING_RESPONSE;
-		process_sending_response(conn);
+		// size_t sent等送信用データの初期化
 		return;
 	}
 	// INFO: this shoud be internal error
@@ -157,7 +174,7 @@ void TCPEchoServer::process_recieving_request(Connection *conn)
 
 namespace
 {
-std::size_t send(int fd, const std::string &message)
+std::size_t send(int fd, const std::string& message)
 {
 	ssize_t sent_bytes = ::send(fd, message.c_str(), message.length(), 0);
 	if (sent_bytes < 0) throw std::runtime_error("send() failed");
@@ -165,7 +182,7 @@ std::size_t send(int fd, const std::string &message)
 }
 }  // namespace
 
-void TCPEchoServer::process_sending_response(Connection *fd)
+void TCPEchoServer::process_sending_response(Connection* fd)
 {
 	std::string res_str = fd->res_.to_str();
 	ssize_t sent_bytes = send(fd->sock_fd_, res_str);

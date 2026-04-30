@@ -107,33 +107,36 @@
 //	Address url_;
 //};
 
-//class Server
-//{
-//	public:
-//	Server(const JSONObject& obj);
+# define MAX_CLIENT_MAX_BODY_SIZE (10UL << 20)
 
-//	private:
-//	void setListens(const JSONObject& obj);
-//	void setClientMaxBodySize(const JSONObject& obj);
-//	void setErrorPages(const JSONObject& obj);
-//	void setLocations(const JSONObject& obj);
-//	std::vector<Listen> listens_;
-//	std::size_t client_max_body_size_;
-//	std::map<StatusCode, FilePath> error_pages_;
-//	std::vector<Location> locations_;
-//};
+class ServerConf
+{
+	public:
+		ServerConf(const JSONObject& obj);
+		std::size_t	client_max_body_size(void) const { return (client_max_body_size_); }
+	private:
+		//void setListens(const JSONObject& obj);
+		void set_client_max_body_size(const JSONObject& obj);
+		//void setErrorPages(const JSONObject& obj);
+		//void setLocations(const JSONObject& obj);
+		//std::vector<Listen> listens_;
+		std::size_t	client_max_body_size_;
+		//std::map<StatusCode, FilePath> error_pages_;
+		//std::vector<Location> locations_;
+};
 
 class Config
 {
 	public:
 		Config(const IJSONValue* obj);
-		const std::vector<JSONObject*>&	servers(void) const { return (servers_); }
+		const std::vector<ServerConf>&	servers(void) const { return (servers_); }
 	private:
-		std::vector<JSONObject*> servers_; // is std::vector<Server> servers_;
+		std::vector<ServerConf>	servers_; // is std::vector<Server> servers_;
 };
 
 // for debug
 std::ostream&	operator<<(std::ostream& os, const Config& conf);
+std::ostream&	operator<<(std::ostream& os, const ServerConf& server_conf);
 
 
 #endif

@@ -1,0 +1,6 @@
+*.o
+obj
+webserv
+
+libs/googletest/build/
+

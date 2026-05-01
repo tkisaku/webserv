@@ -3,4 +3,5 @@ obj
 webserv
 
 libs/googletest/build/
+test_runner
 

@@ -15,7 +15,7 @@ INCDIRS		= include
 
 # --- COMPILER & FLAGS ---
 CXX			= c++
-CXXFLAGS	= -Wall -Werror -Wextra -std=c++98 -pedantic-errors
+CXXFLAGS	= -Wall -Werror -Wextra -std=c++98 -pedantic-errors -I$(INCDIRS)
 AR			= ar
 ARFLAGS		= rcs
 

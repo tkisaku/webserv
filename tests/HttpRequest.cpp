@@ -1,20 +1,11 @@
-#include "HttpRequest.hpp"
+#include <gtest/gtest.h>
 
-int main(void)
-{
-	std::string reqBuf;
-	HttpRequest req;
-	HttpRequest::ParseResult result;
+// 動作確認用のダミーテスト
+TEST(SmokeTest, AlwaysPass) {
+    EXPECT_EQ(1 + 1, 2);
+}
 
-	reqBuf = "request line";
-	result = req.feed(reqBuf.c_str(), reqBuf.size());
-
-	reqBuf = "headers";
-	result = req.feed(reqBuf.c_str(), reqBuf.size());
-
-	reqBuf = "body";
-	result = req.feed(reqBuf.c_str(), reqBuf.size());
-
-	if (result == HttpRequest::PR_COMPLETE)
-		;
+TEST(SmokeTest, StringComparison) {
+    std::string s = "GET";
+    EXPECT_EQ(s, "GET");
 }

@@ -5,10 +5,9 @@
 
 enum Method
 {
-	M_UNKNOWN,
-	M_GET,
-	M_POST,
-	M_DELETE
+	GET,
+	POST,
+	DELETE
 };
 
 class HttpRequest
@@ -19,14 +18,14 @@ class HttpRequest
 	HttpRequest(const HttpRequest &copy);
 	HttpRequest &operator=(const HttpRequest &copy);
 
-	const Method getMethod() const { return method_; };
-	const std::string &getPath() const { return path_; };
-	const std::string &getQueryStr() const { return queryStr_; };
-	const std::string &getHttpVersion() { return httpVersion_; };
-	const std::map<std::string, std::string> &getHeaders() const;
-	const std::string &getHeader(const std::string &name) const;
-	const std::string &geBody() const { return body_; };
-	const int getErrorCode() const { return errorCode_; };
+	const Method method() const { return method_; };
+	const std::string &path() const { return path_; };
+	const std::string &queryStr() const { return queryStr_; };
+	const std::string &httpVersion() { return httpVersion_; };
+	const std::map<std::string, std::string> &headers() const;
+	const std::string &header(const std::string &name) const;
+	const std::string &body() const { return body_; };
+	const int errorCode() const { return errorCode_; };
 
 	enum PhaseState
 	{
@@ -43,7 +42,7 @@ class HttpRequest
 		PS_FIELD_LINE_EXTRA_CRLF,
 		PS_BODY_START,	// phase that judge no body or not
 		PS_BODY,		// count until Content-Length to determine body is fed
-						// sufficiently.
+				  // sufficiently.
 		PS_COMPLETE,
 		PS_ERROR
 	};

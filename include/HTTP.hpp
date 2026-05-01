@@ -22,11 +22,6 @@ struct HttpResponse
 		COMPLETE
 	} step;
 	HttpRequest req_;
-	//あんまりこの構造体に持たせるの気に入ってない
-	//<--ここから-->
-	std::string file_path_;
-	std::string interp_;
-	//<--ここまで-->
 	std::string to_str();
 };
 

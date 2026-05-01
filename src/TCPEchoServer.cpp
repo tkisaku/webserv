@@ -1,17 +1,16 @@
 
 #include "TCPEchoServer.hpp"
 
-#include <fcntl.h>
 #include <netinet/in.h>
 #include <sys/socket.h>
 #include <sys/types.h>
-#include <unistd.h>
 
 #include <iostream>
 #include <stdexcept>
 #include <string>
 
 #include "HTTP.hpp"
+#include "ResponseBuilder.hpp"
 
 TCPEchoServer::TCPEchoServer(std::vector<unsigned short> ports)
 	: connection_manager_(poller_)
@@ -112,89 +111,6 @@ std::string recieve(int fd)
 // TODO: implement for http server!!
 int build_request(HttpRequest& req, const std::string& string) {}
 
-// TODO: implement for http server!!
-// TODO: add config arg to determine whether cgi is applied to this request
-int build_response(HttpResponse& res, const HttpRequest& req)
-{
-	if (int need_cgi = 1)
-		res.step = HttpResponse::REQUESTING_CGI;
-	else
-	{
-		// TODO: cat file, generaqte error page, etc...
-		res.step = HttpResponse::COMPLETE;
-	}
-}
-
-char** toEnvp(HttpRequest req) {}
-
-enum
-{
-	READ = 0,
-	WRITE = 1
-};
-
-void launch_cgi(Connection* conn)
-{
-	int stdinPipe[2];
-	int stdoutPipe[2];
-
-	if (pipe(stdinPipe) < 0)
-		// throw 例外
-		if (pipe(stdoutPipe) < 0)
-		{
-			close(stdinPipe[READ]);
-			close(stdinPipe[WRITE]);
-			// throw 例外
-		}
-
-	conn->pid_ = fork();
-	if (conn->pid_ < 0)
-	{
-		close(stdinPipe[READ]);
-		close(stdinPipe[WRITE]);
-		close(stdoutPipe[READ]);
-		close(stdoutPipe[WRITE]);
-		// throw 例外
-	}
-	if (conn->pid_ == 0)
-	{
-		close(stdinPipe[WRITE]);
-		close(stdoutPipe[READ]);
-		if (dup2(stdinPipe[READ], STDIN_FILENO) < 0) _exit(1);
-		if (dup2(stdoutPipe[WRITE], STDOUT_FILENO) < 0) _exit(1);
-		close(stdinPipe[READ]);
-		close(stdoutPipe[WRITE]);
-
-		std::string dir =
-			conn->res_.file_path_.substr(0, conn->res_.file_path_.rfind('/'));
-		std::string base =
-			conn->res_.file_path_.substr(conn->res_.file_path_.rfind('/') + 1);
-		if (!dir.empty()) chdir(dir.c_str());
-
-		char* argv[3];
-		argv[0] = const_cast<char*>(conn->res_.interp_.c_str());
-		argv[1] = const_cast<char*>(base.c_str());
-		argv[2] = NULL;
-		char** envp = toEnvp(conn->req_);
-
-		execve(conn->res_.interp_.c_str(), argv, envp);
-		_exit(1);
-	}
-	close(stdinPipe[READ]);
-	close(stdoutPipe[WRITE]);
-
-	conn->cgi_write_ = stdinPipe[WRITE];
-	conn->cgi_read_ = stdoutPipe[READ];
-	fcntl(conn->cgi_write_, F_SETFL, O_NONBLOCK); // エラーハンドリング必要？
-	fcntl(conn->cgi_read_, F_SETFL, O_NONBLOCK);
-
-	if (conn->req_.method_ == "GET")
-	{
-		close(conn->cgi_write_);
-			conn->cgi_write_ = -1;
-	}
-}
-
 }  // namespace
 
 // str -> req -> res -> ?cgi connection
@@ -203,17 +119,18 @@ void TCPEchoServer::process_recieving_request(Connection* conn)
 	std::string message = recieve(conn->sock_fd_);
 	build_request(conn->req_, message);
 	if (conn->req_.step != HttpRequest::COMPLETE) return;
-	build_response(conn->res_, conn->req_);
+	ResponseBuilder builder;
+	builder.build_response(conn->res_, conn->req_);
 	if (conn->res_.step == HttpResponse::REQUESTING_CGI)
 	{
-		launch_cgi(conn);
+		builder.launch_cgi(conn);
 		connection_manager_.register_cgi(
 			conn);	// add cgi conn to poller. don't remove client conn from
 					// poller
 		conn->state = Connection::IO_CGI;
 		return;
 	}
-	if (conn->res_.step == HttpResponse::COMPLETE)
+	else if (conn->res_.step == HttpResponse::COMPLETE)
 	{
 		conn->state = Connection::SENDING_RESPONSE;
 		// size_t sent等送信用データの初期化

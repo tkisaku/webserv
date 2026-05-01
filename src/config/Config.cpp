@@ -1,6 +1,11 @@
 #include "Config.hpp"
 #include <cmath>
 #include <set>
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include <cstring>
+#include <unistd.h>
+#include <sstream>
 
 namespace
 {
@@ -81,16 +86,41 @@ std::ostream&	operator<<(std::ostream& os, const ServerConf& server_conf)
 	return (os);
 }
 
+namespace
+{
+	bool	is_port_available(int port)
+	{
+		int	fd = socket(PF_INET, SOCK_STREAM, IPPROTO_TCP);
+		if (fd < 0)
+			return (false);
+		sockaddr_in addr;
+		std::memset(&addr, 0, sizeof(addr));
+		addr.sin_family = AF_INET;
+		addr.sin_port = htons(static_cast<uint16_t>(port));
+		addr.sin_addr.s_addr = INADDR_ANY;
+		int result = bind(fd, (struct sockaddr*)&addr, sizeof(addr));
+		close(fd);
+		return (result == 0);
+	}
+	
+}
+
 void ServerConf::setListens(const JSONObject& obj)
 {
 	JSONArray* listen_array = dynamic_cast<JSONArray*>(expect_key(obj, "listens"));
-	if (!listen_array)
+	if (!listen_array || listen_array->data().empty())
 		throw std::invalid_argument("invalid value in \"listens\"");
 	for (std::vector<IJSONValue*>::const_iterator it = listen_array->data().begin(); it != listen_array->data().end(); ++it)
 	{
 		JSONNumber* listen_number = dynamic_cast<JSONNumber*>(*it);
 		if (!listen_number)
 			throw std::invalid_argument("invalid value in array of \"listens\"");
+		if (!is_port_available(listen_number->data()))
+		{
+			std::stringstream ss;
+			ss << "the port " << listen_number->data() << " is not available";
+			throw std::invalid_argument(ss.str());
+		}
 		listens_.push_back(ListenPort(*listen_number));
 	}
 	if (is_listen_duplicated(listens_))

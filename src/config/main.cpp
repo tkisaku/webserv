@@ -7,7 +7,7 @@
 
 int json_parser_core(const std::string& confFileName)
 {
-	std::ifstream ifs(confFileName);
+	std::ifstream ifs(confFileName.c_str());
 	if (!ifs) throw std::runtime_error("file open failed");
 	JSONParser	json_parser;
 	IJSONValue* value = 0;

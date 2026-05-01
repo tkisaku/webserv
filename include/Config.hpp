@@ -7,22 +7,6 @@
 
 #include "JSONValue.hpp"
 
-//enum StatusCode
-//{
-//	OK = 200,
-//	NOT_FOUND = 404,
-//	// and so on... ...
-//};
-
-//class FilePath
-//{
-//	public:
-//	FilePath(const JSONString& path);
-
-//	private:
-//	std::string path_string_;
-//};
-
 //class DirPath
 //{
 //	public:
@@ -98,6 +82,36 @@
 //	Address url_;
 //};
 
+class StatusCode
+{
+	public:
+		enum Value {
+			OK = 200,
+			MovedPermanently = 301,
+			NotFound = 404,
+			InternalServerError = 500,
+		};
+		StatusCode(int value);
+		StatusCode(const std::string& value_string);
+		Value	value(void) const { return (value_); }
+	private:
+		void	match_value(int value);
+		Value	value_;
+};
+
+inline bool	operator<(const StatusCode& lhs, const StatusCode& rhs)
+{
+	return (lhs.value() < rhs.value());
+}
+
+class FilePath
+{
+	public:
+		FilePath(const std::string& path_string);
+		const std::string&	path_string(void) const { return (path_string_); }
+	private:
+		std::string	path_string_;
+};
 
 class ListenPort
 {
@@ -116,14 +130,15 @@ class ServerConf
 		ServerConf(const JSONObject& obj);
 		const std::vector<ListenPort>&	listens(void) const { return (listens_); }
 		std::size_t	client_max_body_size(void) const { return (client_max_body_size_); }
+		const std::map<StatusCode, FilePath>&	error_pages(void) const { return (error_pages_); }
 	private:
 		void setListens(const JSONObject& obj);
 		void set_client_max_body_size(const JSONObject& obj);
-		//void setErrorPages(const JSONObject& obj);
+		void setErrorPages(const JSONObject& obj);
 		//void setLocations(const JSONObject& obj);
-		std::vector<ListenPort>	listens_;
-		std::size_t				client_max_body_size_;
-		//std::map<StatusCode, FilePath> error_pages_;
+		std::vector<ListenPort>			listens_;
+		std::size_t						client_max_body_size_;
+		std::map<StatusCode, FilePath>	error_pages_;
 		//std::vector<Location> locations_;
 };
 

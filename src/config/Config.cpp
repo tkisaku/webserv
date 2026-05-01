@@ -6,6 +6,7 @@
 #include <cstring>
 #include <unistd.h>
 #include <sstream>
+#include <sys/stat.h>
 
 namespace
 {
@@ -70,7 +71,7 @@ ServerConf::ServerConf(const JSONObject& obj)
 {
 	setListens(obj);
 	set_client_max_body_size(obj);
-	//setErrorPages(obj);
+	setErrorPages(obj);
 	//setLocations(obj);
 	return;
 }
@@ -82,6 +83,9 @@ std::ostream&	operator<<(std::ostream& os, const ServerConf& server_conf)
 	os << "listen:";
 	for (std::vector<ListenPort>::const_iterator it = server_conf.listens().begin(); it != server_conf.listens().end(); ++it)
 		os << it->port_number() << ", ";
+	os << "error pages:";
+	for (std::map<StatusCode, FilePath>::const_iterator it = server_conf.error_pages().begin(); it != server_conf.error_pages().end(); ++it)
+		os << it->first.value() << ":" << it->second.path_string() << ", ";
 	os << "}";
 	return (os);
 }
@@ -131,14 +135,76 @@ void ServerConf::set_client_max_body_size(const JSONObject& obj)
 {
 	JSONNumber* max_size_number = dynamic_cast<JSONNumber*>(expect_key(obj, "client_max_body_size"));
 	if (!max_size_number)
-		throw std::runtime_error("invalid value in \"client_max_body_size\"");
+		throw std::invalid_argument("invalid value in \"client_max_body_size\"");
 	double tmp_data = max_size_number->data();
 	if (tmp_data < 0 || !is_integer(tmp_data) || tmp_data > MAX_CLIENT_MAX_BODY_SIZE)
-		throw std::runtime_error("invalid value in \"client_max_body_size\"");
+		throw std::invalid_argument("invalid value in \"client_max_body_size\"");
 	client_max_body_size_ = static_cast<std::size_t>(tmp_data);
 }
 
-//void Server::setErrorPages(const JSONObject& obj) {}
+FilePath::FilePath(const std::string& path_string)
+{
+	struct stat st;
+	if (stat(path_string.c_str(), &st) != 0)
+		throw std::runtime_error("Path does not exist: " + path_string);
+	if (access(path_string.c_str(), R_OK) != 0)
+		throw std::runtime_error("Permission denied: " + path_string);
+	if (S_ISDIR(st.st_mode))
+	{
+		if (access(path_string.c_str(), R_OK) != 0) {
+			throw std::runtime_error("Directory not searchable: " + path_string);
+		}
+	}
+	path_string_ = path_string;
+}
+
+void	StatusCode::match_value(int value)
+{
+	switch (value)
+	{
+		case OK: value_ = static_cast<Value>(value);
+			return ;
+		case MovedPermanently: value_ = static_cast<Value>(value);
+			return ;
+		case NotFound: value_ = static_cast<Value>(value);
+			return ;
+		case InternalServerError: value_ = static_cast<Value>(value);
+			return ;
+		default:
+			throw std::invalid_argument("the status code is not surported");
+	}
+}
+
+StatusCode::StatusCode(int value)
+{
+	match_value(value);
+}
+
+StatusCode::StatusCode(const std::string& value_string)
+{
+	int	value;
+	std::stringstream	ss(value_string);
+	if (!(ss >> value) || !ss.eof())
+		throw std::invalid_argument("invalid status code value");
+	match_value(value);
+}
+
+void ServerConf::setErrorPages(const JSONObject& obj)
+{
+	JSONObject* error_pages_obj = dynamic_cast<JSONObject*>(expect_key(obj, "error_pages"));
+	if (!error_pages_obj)
+		throw std::invalid_argument("invalid value in \"error_pages\"");
+	for (std::map<std::string, IJSONValue*>::const_iterator it = error_pages_obj->data().begin(); it != error_pages_obj->data().end(); ++it)
+	{
+		StatusCode	key_code(it->first);
+		JSONString*	path = dynamic_cast<JSONString*>(it->second);
+		if (!path)
+			throw std::invalid_argument("invalid value in \"error_pages\"");
+		if (key_code.value() < 400)
+			throw std::invalid_argument("invalid status code in \"error_pages\"");
+		error_pages_.insert(std::make_pair(key_code, FilePath("." + path->data())));
+	}
+}
 
 //void Server::setLocations(const JSONObject& obj) {}
 

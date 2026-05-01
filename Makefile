@@ -24,7 +24,7 @@ RM		= rm -f
 RMDIR	= rm -rf
 
 # --- OBJECTS ---
-OBJS	= $(patsubst $(SRCDIR)/%.cpp, $(OBJDIR)/%.o, $(SRCS))
+OBJS	= $(patsubst %.cpp, $(OBJDIR)/%.o, $(SRCS))
 
 # --- DEBUGGING ---
 VALGRIND		= valgrind
@@ -47,7 +47,7 @@ $(NAME): $(OBJS)
 	@$(MAKE) --no-print-directory print_finished TARGET=$(NAME)
 
 # --- OBJECT FILE COMPILATION ---
-$(OBJDIR)/%.o: $(SRCDIR)/%.cpp
+$(OBJS): $(OBJDIR)/%.o: %.cpp
 	@mkdir -p $(dir $@)
 	@$(MAKE) --no-print-directory print_compiling FILE=$<
 	$(CXX) $(CXXFLAGS) -c $< -o $@

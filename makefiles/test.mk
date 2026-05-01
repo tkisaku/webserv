@@ -8,10 +8,9 @@ GTEST_SRCS      = $(GTEST_DIR)/src/gtest-all.cc $(GTEST_DIR)/src/gtest_main.cc
 
 TEST_NAME    = test_runner
 TEST_FLAGS   = $(filter-out -std=c++98 -pedantic-errors, $(CXXFLAGS)) -std=c++17
-TEST_OBJDIR  = obj/test
 
-TEST_OBJS    = $(patsubst %.cpp, $(TEST_OBJDIR)/%.o, $(TEST_SRCS)) \
-               $(patsubst %.cc,  $(TEST_OBJDIR)/%.o, $(GTEST_SRCS))
+TEST_OBJS    = $(patsubst %.cpp, $(OBJDIR)/%.o, $(TEST_SRCS)) \
+               $(patsubst %.cc,  $(OBJDIR)/%.o, $(GTEST_SRCS))
 
 test_all: $(TEST_NAME)
 
@@ -21,7 +20,7 @@ test: $(TEST_NAME)
 
 test_clean:
 	@$(MAKE) --no-print-directory print_cleaning TARGET="test object files"
-	@$(RMDIR) $(TEST_OBJDIR)
+	@$(RM) $(TEST_OBJS)
 
 test_fclean: test_clean
 	@$(RM) $(TEST_NAME)
@@ -37,12 +36,12 @@ $(TEST_NAME): $(TEST_OBJS)
 	$(CXX) $(TEST_FLAGS) $(GTEST_FLAGS) $^ -o $@
 	@$(MAKE) --no-print-directory print_finished TARGET=$(TEST_NAME)
 
-$(TEST_OBJDIR)/%.o: %.cpp | $(GTEST_CLONE_DIR)
+$(patsubst %.cpp, $(OBJDIR)/%.o, $(TEST_SRCS)): $(OBJDIR)/%.o: %.cpp | $(GTEST_CLONE_DIR)
 	@mkdir -p $(dir $@)
 	@$(MAKE) --no-print-directory print_compiling FILE=$<
 	$(CXX) $(TEST_FLAGS) $(GTEST_FLAGS) -c $< -o $@
 
-$(TEST_OBJDIR)/%.o: %.cc | $(GTEST_CLONE_DIR)
+$(patsubst %.cc, $(OBJDIR)/%.o, $(GTEST_SRCS)): $(OBJDIR)/%.o: %.cc | $(GTEST_CLONE_DIR)
 	@mkdir -p $(dir $@)
 	@$(MAKE) --no-print-directory print_compiling FILE=$<
 	$(CXX) $(TEST_FLAGS) $(GTEST_FLAGS) -c $< -o $@

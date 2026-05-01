@@ -1,8 +1,8 @@
-!(which bash)
+#!/usr/bin/env bash
 # Generate CompileFlags section from clang include paths and project dirs
 
 OUTPUT_FILE=".clangd"
-EXTRA_DIRS="include"
+EXTRA_DIRS="include libs/googletest/googletest/include"
 
 {
   echo "CompileFlags:"

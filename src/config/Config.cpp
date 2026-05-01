@@ -1,5 +1,6 @@
 #include "Config.hpp"
 #include <cmath>
+#include <set>
 
 namespace
 {
@@ -13,7 +14,20 @@ namespace
 
 	bool is_integer(double d) 
 	{
-		return std::floor(d) == d;
+		return (std::floor(d) == d);
+	}
+
+	bool	is_listen_duplicated(const std::vector<ListenPort>& listens)
+	{
+		std::set<int> seen_ports;
+		for (std::vector<ListenPort>::const_iterator it = listens.begin(); it != listens.end(); ++it)
+		{
+			int	port = it->port_number();
+			if (seen_ports.find(port) != seen_ports.end())
+				return (true);
+			seen_ports.insert(port);
+		}
+		return (false);
 	}
 }
 
@@ -24,12 +38,12 @@ Config::Config(const IJSONValue* conf_json_value)
 		throw std::invalid_argument("invalid config");
 	JSONArray* server_obj_array = dynamic_cast<JSONArray*>(expect_key(*obj, "servers"));
 	if (!server_obj_array)
-		throw std::runtime_error("incvalid value in \"servers\"");
+		throw std::invalid_argument("incvalid value in \"servers\"");
 	for (std::vector<IJSONValue*>::const_iterator it = server_obj_array->data().begin(); it != server_obj_array->data().end(); ++it)
 	{
 		JSONObject* serv_obj = dynamic_cast<JSONObject*>(*it);
 		if (!serv_obj)
-			throw("invalid value in array of \"servers\"");
+			throw std::invalid_argument("invalid value in array of \"servers\"");
 		servers_.push_back(*serv_obj);
 	}
 }
@@ -49,7 +63,7 @@ std::ostream&	operator<<(std::ostream& os, const Config& conf)
 
 ServerConf::ServerConf(const JSONObject& obj)
 {
-	//setListens(obj);
+	setListens(obj);
 	set_client_max_body_size(obj);
 	//setErrorPages(obj);
 	//setLocations(obj);
@@ -60,35 +74,28 @@ std::ostream&	operator<<(std::ostream& os, const ServerConf& server_conf)
 {
 	os << "{";
 	os << "client max body size:" << server_conf.client_max_body_size() << ", ";
+	os << "listen:";
+	for (std::vector<ListenPort>::const_iterator it = server_conf.listens().begin(); it != server_conf.listens().end(); ++it)
+		os << it->port_number() << ", ";
 	os << "}";
 	return (os);
 }
 
-//void Server::setListens(const JSONObject& obj)
-//{
-//	std::map<JSONString*, IJSONValue*>::const_iterator it =
-//		obj.data()->find("listens");
-//	if (it == obj.data()->end())
-//		throw std::runtime_error("\"listens\" not found");
-//	JSONArray* listen_array = dynamic_cast<JSONArray*>(it->second);
-//	if (!listen_array)
-//		throw std::runtime_error("incvalid value in \"listens\"");
-//	for (std::vector<IJSONValue*>::const_iterator it =
-//			 listen_array->data()->begin();
-//		 it != listen_array->data().end(); ++it)
-//	{
-//		if (!(JSONNumber* listen_number = dynamic_cast<JSONNumber*>(*it)))
-//			throw("invalid value in array of \"listens\"");
-//		try
-//		{
-//			listens_.push_back(Server(*listen_number));
-//		}
-//		catch
-//		{
-//			throw;
-//		}
-//	}
-//}
+void ServerConf::setListens(const JSONObject& obj)
+{
+	JSONArray* listen_array = dynamic_cast<JSONArray*>(expect_key(obj, "listens"));
+	if (!listen_array)
+		throw std::invalid_argument("invalid value in \"listens\"");
+	for (std::vector<IJSONValue*>::const_iterator it = listen_array->data().begin(); it != listen_array->data().end(); ++it)
+	{
+		JSONNumber* listen_number = dynamic_cast<JSONNumber*>(*it);
+		if (!listen_number)
+			throw std::invalid_argument("invalid value in array of \"listens\"");
+		listens_.push_back(ListenPort(*listen_number));
+	}
+	if (is_listen_duplicated(listens_))
+		throw std::invalid_argument("dupulicatoin of listen port");
+}
 
 void ServerConf::set_client_max_body_size(const JSONObject& obj)
 {
@@ -96,7 +103,6 @@ void ServerConf::set_client_max_body_size(const JSONObject& obj)
 	if (!max_size_number)
 		throw std::runtime_error("invalid value in \"client_max_body_size\"");
 	double tmp_data = max_size_number->data();
-	// validation of value
 	if (tmp_data < 0 || !is_integer(tmp_data) || tmp_data > MAX_CLIENT_MAX_BODY_SIZE)
 		throw std::runtime_error("invalid value in \"client_max_body_size\"");
 	client_max_body_size_ = static_cast<std::size_t>(tmp_data);
@@ -105,3 +111,11 @@ void ServerConf::set_client_max_body_size(const JSONObject& obj)
 //void Server::setErrorPages(const JSONObject& obj) {}
 
 //void Server::setLocations(const JSONObject& obj) {}
+
+ListenPort::ListenPort(const JSONNumber& number)
+{
+	// well known ports cant be used.
+	if (!is_integer(number.data()) || number.data() < 1024 || 65535 < number.data())
+		throw std::runtime_error("invalid value in \"listen\"");
+	port_number_ = number.data();
+}

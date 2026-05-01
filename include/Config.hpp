@@ -7,15 +7,6 @@
 
 #include "JSONValue.hpp"
 
-//class Listen
-//{
-//	public:
-//	explicit Listen(const JSONNumber&);
-
-//	private:
-//	int port_number_;
-//};
-
 //enum StatusCode
 //{
 //	OK = 200,
@@ -107,20 +98,31 @@
 //	Address url_;
 //};
 
+
+class ListenPort
+{
+	public:
+		explicit ListenPort(const JSONNumber& number);
+		int	port_number(void) const { return (port_number_); }
+	private:
+		int	port_number_;
+};
+
 # define MAX_CLIENT_MAX_BODY_SIZE (10UL << 20)
 
 class ServerConf
 {
 	public:
 		ServerConf(const JSONObject& obj);
+		const std::vector<ListenPort>&	listens(void) const { return (listens_); }
 		std::size_t	client_max_body_size(void) const { return (client_max_body_size_); }
 	private:
-		//void setListens(const JSONObject& obj);
+		void setListens(const JSONObject& obj);
 		void set_client_max_body_size(const JSONObject& obj);
 		//void setErrorPages(const JSONObject& obj);
 		//void setLocations(const JSONObject& obj);
-		//std::vector<Listen> listens_;
-		std::size_t	client_max_body_size_;
+		std::vector<ListenPort>	listens_;
+		std::size_t				client_max_body_size_;
 		//std::map<StatusCode, FilePath> error_pages_;
 		//std::vector<Location> locations_;
 };

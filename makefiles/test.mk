@@ -1,6 +1,7 @@
 # --- TEST ---
 GTEST_CLONE_DIR = libs/googletest
 GTEST_VERSION   = v1.14.0
+GTEST_REPO      = https://github.com/google/googletest.git
 GTEST_DIR       = $(GTEST_CLONE_DIR)/googletest
 GTEST_FLAGS     = -I$(GTEST_DIR)/include -I$(GTEST_DIR) -pthread
 GTEST_SRCS      = $(GTEST_DIR)/src/gtest-all.cc $(GTEST_DIR)/src/gtest_main.cc
@@ -30,7 +31,7 @@ test_re: test_fclean test_all
 
 $(GTEST_CLONE_DIR):
 	git clone --depth 1 --branch $(GTEST_VERSION) \
-		https://github.com/google/googletest.git $(GTEST_CLONE_DIR)
+		$(GTEST_REPO) $(GTEST_CLONE_DIR)
 
 $(TEST_NAME): $(TEST_OBJS)
 	$(CXX) $(TEST_FLAGS) $(GTEST_FLAGS) $^ -o $@

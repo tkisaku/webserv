@@ -1,6 +1,7 @@
 
 #include "TCPEchoServer.hpp"
 
+#include <fcntl.h>
 #include <netinet/in.h>
 #include <sys/socket.h>
 #include <sys/types.h>
@@ -124,6 +125,14 @@ int build_response(HttpResponse& res, const HttpRequest& req)
 	}
 }
 
+char** toEnvp(HttpRequest req) {}
+
+enum
+{
+	READ = 0,
+	WRITE = 1
+};
+
 void launch_cgi(Connection* conn)
 {
 	int stdinPipe[2];
@@ -131,15 +140,59 @@ void launch_cgi(Connection* conn)
 
 	if (pipe(stdinPipe) < 0)
 		// throw 例外
-	if (pipe(stdoutPipe) < 0)
+		if (pipe(stdoutPipe) < 0)
+		{
+			close(stdinPipe[READ]);
+			close(stdinPipe[WRITE]);
+			// throw 例外
+		}
+
+	conn->pid_ = fork();
+	if (conn->pid_ < 0)
 	{
-		close(stdinPipe[0]);
-		close(stdinPipe[1]);
+		close(stdinPipe[READ]);
+		close(stdinPipe[WRITE]);
+		close(stdoutPipe[READ]);
+		close(stdoutPipe[WRITE]);
 		// throw 例外
 	}
-	// add pipe fds to res obj
-	// add cgi conn to poller
-	// don't remove client conn from poller
+	if (conn->pid_ == 0)
+	{
+		close(stdinPipe[WRITE]);
+		close(stdoutPipe[READ]);
+		if (dup2(stdinPipe[READ], STDIN_FILENO) < 0) _exit(1);
+		if (dup2(stdoutPipe[WRITE], STDOUT_FILENO) < 0) _exit(1);
+		close(stdinPipe[READ]);
+		close(stdoutPipe[WRITE]);
+
+		std::string dir =
+			conn->res_.file_path_.substr(0, conn->res_.file_path_.rfind('/'));
+		std::string base =
+			conn->res_.file_path_.substr(conn->res_.file_path_.rfind('/') + 1);
+		if (!dir.empty()) chdir(dir.c_str());
+
+		char* argv[3];
+		argv[0] = const_cast<char*>(conn->res_.interp_.c_str());
+		argv[1] = const_cast<char*>(base.c_str());
+		argv[2] = NULL;
+		char** envp = toEnvp(conn->req_);
+
+		execve(conn->res_.interp_.c_str(), argv, envp);
+		_exit(1);
+	}
+	close(stdinPipe[READ]);
+	close(stdoutPipe[WRITE]);
+
+	conn->cgi_write_ = stdinPipe[WRITE];
+	conn->cgi_read_ = stdoutPipe[READ];
+	fcntl(conn->cgi_write_, F_SETFL, O_NONBLOCK); // エラーハンドリング必要？
+	fcntl(conn->cgi_read_, F_SETFL, O_NONBLOCK);
+
+	if (conn->req_.method_ == "GET")
+	{
+		close(conn->cgi_write_);
+			conn->cgi_write_ = -1;
+	}
 }
 
 }  // namespace
@@ -154,7 +207,9 @@ void TCPEchoServer::process_recieving_request(Connection* conn)
 	if (conn->res_.step == HttpResponse::REQUESTING_CGI)
 	{
 		launch_cgi(conn);
-		connection_manager_.register_cgi(conn);
+		connection_manager_.register_cgi(
+			conn);	// add cgi conn to poller. don't remove client conn from
+					// poller
 		conn->state = Connection::IO_CGI;
 		return;
 	}

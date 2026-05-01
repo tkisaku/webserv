@@ -2,6 +2,7 @@
 #define CONNECTION_HPP_
 
 #include "HTTP.hpp"
+#include <sys/types.h>
 
 struct Connection
 {
@@ -17,6 +18,7 @@ struct Connection
 	Connection(int fd, State state);
 	State state;
 	int sock_fd_;
+	pid_t pid_;
 	int cgi_write_;
 	int cgi_read_;
 	HttpRequest req_;

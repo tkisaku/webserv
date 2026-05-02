@@ -65,7 +65,7 @@ class HttpRequest
 	// -- Parse process ------------------------------------
 	PhaseState phase_;
 	std::string tmpToken_;	// temporary buffer before determination
-	std::string tmpName_;	// tmp buf for header. ex) Host:
+	std::string tmpName_;	// tmp buf for headr. ex) Host:
 };
 
 #endif

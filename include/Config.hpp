@@ -4,125 +4,38 @@
 #include <map>
 #include <string>
 #include <vector>
-
 #include "JSONValue.hpp"
-
-//class DirPath
-//{
-//	public:
-//	DirPath(const JSONString& path);
-
-//	private:
-//	std::string path_string;
-//};
-
-//class Address
-//{
-//	public:
-//	Address(const JSONString& url_path);
-
-//	private:
-//	std::string url_path;
-//};
-
-//class Location
-//{
-//	public:
-//	Location(const JSONObject& addr);
-//	virtual ~Location() {}
-//	Address address(void) const { return (address_); }
-
-//	private:
-//	Address address_;
-//};
-
-//class Extension
-//{
-//	public:
-//	Extension(const JSONString& ext);
-
-//	private:
-//	std::string ext_str_;
-//};
-
-//class NomalLocation : public Location
-//{
-//	public:
-//	NomalLocation(const JSONObject& obj);
-
-//	private:
-//	std::vector<Method> methods_;
-//	DirPath root_;
-//	FilePath* index_path_;
-//	DirPath* upload_store_;
-//	std::map<Extension, FilePath>* cgi_;
-//};
-
-//class Method
-//{
-//	public:
-//	Method(const JSONString& string);
-
-//	private:
-//	enum Type
-//	{
-//		GET,
-//		POST,
-//		DELETE
-//	}	method_type_;
-//};
-
-//class RedirectLocation : public Location
-//{
-//	public:
-//	RedirectLocation(const JSONObject& obj);
-
-//	private:
-//	StatusCode code_;
-//	Address url_;
-//};
-
-class StatusCode
-{
-	public:
-		enum Value {
-			OK = 200,
-			MovedPermanently = 301,
-			NotFound = 404,
-			InternalServerError = 500,
-		};
-		StatusCode(int value);
-		StatusCode(const std::string& value_string);
-		Value	value(void) const { return (value_); }
-	private:
-		void	match_value(int value);
-		Value	value_;
-};
-
-inline bool	operator<(const StatusCode& lhs, const StatusCode& rhs)
-{
-	return (lhs.value() < rhs.value());
-}
-
-class FilePath
-{
-	public:
-		FilePath(const std::string& path_string);
-		const std::string&	path_string(void) const { return (path_string_); }
-	private:
-		std::string	path_string_;
-};
-
-class ListenPort
-{
-	public:
-		explicit ListenPort(const JSONNumber& number);
-		int	port_number(void) const { return (port_number_); }
-	private:
-		int	port_number_;
-};
-
 # define MAX_CLIENT_MAX_BODY_SIZE (10UL << 20)
+
+struct RedirectConf
+{
+	RedirectConf(void):code_(0), url_("") {}
+	RedirectConf(const JSONObjct& obj);
+	int	code_;
+	std::string	url_;
+	bool	is_set(void) { return (code_ == 0); }
+};
+
+class LocationConf
+{
+	public:
+		LocationConf(const JSONObject& obj);
+	private:
+		void	set_path(const JSONObject& obj);
+		void	set_methods(const JSONObject& obj);
+		void	set_root(const JSONObject& obj);
+		void	set_index(const JSONObject& obj);
+		void	set_upload_store(const JSONObject& obj);
+		void	set_cgi(const JSONObject& obj);
+		void	set_redirect(const JSONObject& obj);
+		std::string				path_;
+		std::set<std::string>	methods_;
+		std::string				root_;
+		std::string				index_;
+		std::string				upload_store_;
+		std::map<std::string, std::string>	cgi_table_;
+		RedirectConf			redirect_;
+};
 
 class ServerConf
 {
@@ -132,14 +45,14 @@ class ServerConf
 		std::size_t	client_max_body_size(void) const { return (client_max_body_size_); }
 		const std::map<StatusCode, FilePath>&	error_pages(void) const { return (error_pages_); }
 	private:
-		void setListens(const JSONObject& obj);
-		void set_client_max_body_size(const JSONObject& obj);
-		void setErrorPages(const JSONObject& obj);
-		//void setLocations(const JSONObject& obj);
-		std::vector<ListenPort>			listens_;
-		std::size_t						client_max_body_size_;
-		std::map<StatusCode, FilePath>	error_pages_;
-		//std::vector<Location> locations_;
+		void	set_listens(const JSONObject& obj);
+		void	set_client_max_body_size(const JSONObject& obj);
+		void	set_error_pages(const JSONObject& obj);
+		void	set_locations(const JSONObject& obj);
+		std::vector<int>			listens_;
+		std::size_t					client_max_body_size_;
+		std::map<int, std::string>	error_pages_;
+		std::vector<LocationConf>	locations_;
 };
 
 class Config

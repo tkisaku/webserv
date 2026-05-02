@@ -1,14 +1,10 @@
 #ifndef HTTP_REQUEST
 #define HTTP_REQUEST
 #include <map>
+#include <ostream>
 #include <string>
 
-enum Method
-{
-	GET,
-	POST,
-	DELETE
-};
+#include "HttpMethod.hpp"
 
 class HttpRequest
 {
@@ -38,17 +34,17 @@ class HttpRequest
 		PS_ERROR
 	};
 
-	const Method method() const { return method_; };
+	Method method() const { return method_; };
 	const std::string &path() const { return path_; };
 	const std::string &queryStr() const { return queryStr_; };
-	const std::string &httpVersion() { return httpVersion_; };
+	const std::string &httpVersion() const { return httpVersion_; };
 	const std::map<std::string, std::string> &headers() const;
 	const std::string &header(const std::string &name) const;
 	const std::string &body() const { return body_; };
-	const int errorCode() const { return errorCode_; };
-	const PhaseState phase() const { return phase_; };
+	int errorCode() const { return errorCode_; };
+	PhaseState phase() const { return phase_; };
 
-	PhaseState feed(const char *buf, size_t len);
+	PhaseState feed(const char *buf);
 
 	private:
 	// -- Parse result -------------------------------------
@@ -68,5 +64,7 @@ class HttpRequest
 	std::string tmpToken_;	// temporary buffer before determination
 	std::string tmpName_;	// tmp buf for header. ex) Host:
 };
+
+std::ostream &operator<<(std::ostream &os, const HttpRequest &req);
 
 #endif

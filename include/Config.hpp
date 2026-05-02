@@ -4,13 +4,15 @@
 #include <map>
 #include <string>
 #include <vector>
+#include <set>
 #include "JSONValue.hpp"
+
 # define MAX_CLIENT_MAX_BODY_SIZE (10UL << 20)
 
 struct RedirectConf
 {
-	RedirectConf(void):code_(0), url_("") {}
-	RedirectConf(const JSONObjct& obj);
+	RedirectConf(void):code_(0), url_() {}
+	RedirectConf(const JSONObject& obj);
 	int	code_;
 	std::string	url_;
 	bool	is_set(void) { return (code_ == 0); }
@@ -41,9 +43,9 @@ class ServerConf
 {
 	public:
 		ServerConf(const JSONObject& obj);
-		const std::vector<ListenPort>&	listens(void) const { return (listens_); }
+		const std::vector<int>&	listens(void) const { return (listens_); }
 		std::size_t	client_max_body_size(void) const { return (client_max_body_size_); }
-		const std::map<StatusCode, FilePath>&	error_pages(void) const { return (error_pages_); }
+		const std::map<int, std::string>&	error_pages(void) const { return (error_pages_); }
 	private:
 		void	set_listens(const JSONObject& obj);
 		void	set_client_max_body_size(const JSONObject& obj);

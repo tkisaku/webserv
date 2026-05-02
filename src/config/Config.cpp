@@ -19,7 +19,7 @@ namespace
 	}
 	IJSONValue*	expect_key(const JSONObject& obj, const std::string& key)
 	{
-		IJSONValue*	value = find_key();
+		IJSONValue*	value = find_key(obj, key);
 		if (!value)
 			throw std::invalid_argument("\"" + key + "\" not found");
 		return (value);
@@ -30,15 +30,14 @@ namespace
 		return (std::floor(d) == d);
 	}
 
-	bool	is_listen_duplicated(const std::vector<ListenPort>& listens)
+	bool	is_listen_duplicated(const std::vector<int>& listens)
 	{
 		std::set<int> seen_ports;
-		for (std::vector<ListenPort>::const_iterator it = listens.begin(); it != listens.end(); ++it)
+		for (std::vector<int>::const_iterator it = listens.begin(); it != listens.end(); ++it)
 		{
-			int	port = it->port_number();
-			if (seen_ports.find(port) != seen_ports.end())
+			if (seen_ports.find(*it) != seen_ports.end())
 				return (true);
-			seen_ports.insert(port);
+			seen_ports.insert(*it);
 		}
 		return (false);
 	}
@@ -48,12 +47,11 @@ namespace
 		std::set<int> seen_ports;
 		for (std::vector<ServerConf>::const_iterator server_it = servers.begin(); server_it != servers.end(); ++server_it)
 		{
-			for (std::vector<ListenPort>::const_iterator listen_it = server_it->listens().begin(); listen_it != server_it->listens().end(); ++listen_it)
+			for (std::vector<int>::const_iterator listen_it = server_it->listens().begin(); listen_it != server_it->listens().end(); ++listen_it)
 			{
-				int	port = listen_it->port_number();
-				if (seen_ports.find(port) != seen_ports.end())
+				if (seen_ports.find(*listen_it) != seen_ports.end())
 					return (true);
-				seen_ports.insert(port);
+				seen_ports.insert(*listen_it);
 			}
 		}
 		return (false);
@@ -109,8 +107,8 @@ std::ostream&	operator<<(std::ostream& os, const ServerConf& server_conf)
 	for (std::vector<int>::const_iterator it = server_conf.listens().begin(); it != server_conf.listens().end(); ++it)
 		os << *it << ", ";
 	os << "error pages:";
-	for (std::map<StatusCode, FilePath>::const_iterator it = server_conf.error_pages().begin(); it != server_conf.error_pages().end(); ++it)
-		os << it->first.value() << ":" << it->second.path_string() << ", ";
+	for (std::map<int, std::string>::const_iterator it = server_conf.error_pages().begin(); it != server_conf.error_pages().end(); ++it)
+		os << it->first << ":" << it->second << ", ";
 	os << "}";
 	return (os);
 }
@@ -187,17 +185,17 @@ void ServerConf::set_error_pages(const JSONObject& obj)
 	}
 }
 
-void Server::set_locations(const JSONObject& obj)
+void ServerConf::set_locations(const JSONObject& obj)
 {
-	JSONArray* locatioin_array = dynamic_cast<JSONArray*>(expect_key(obj, "locatioins"));
+	JSONArray* locatioin_array = dynamic_cast<JSONArray*>(expect_key(obj, "locations"));
 	if (!locatioin_array || locatioin_array->data().empty())
-		throw std::invalid_argument("invalid value in \"locatioins\"");
-	for (std::vector<IJSONValue*>::const_iterator it = listen_arrlocatioin_arrayay->data().begin(); it != locatioin_array->data().end(); ++it)
+		throw std::invalid_argument("invalid value in \"locations\"");
+	for (std::vector<IJSONValue*>::const_iterator it = locatioin_array->data().begin(); it != locatioin_array->data().end(); ++it)
 	{
 		JSONObject* locatoin_obj = dynamic_cast<JSONObject*>(*it);
 		if (!locatoin_obj)
-			throw std::invalid_argument("invalid value in array of \"locatioins\"");
-		listens_.push_back(LocationConf(location_obj));
+			throw std::invalid_argument("invalid value in array of \"locations\"");
+		locations_.push_back(LocationConf(*locatoin_obj));
 	}
 }
 
@@ -226,12 +224,12 @@ void	LocationConf::set_methods(const JSONObject& obj)
 	JSONArray* methods_array = dynamic_cast<JSONArray*>(expect_key(obj, "methods"));
 	if (!methods_array)
 		throw std::invalid_argument("invalid value in array of \"methods\"");
-	for (std::vector<IJSONValue*> it = methods_array->data().begin(); it != methods_array->data().end(); ++it)
+	for (std::vector<IJSONValue*>::const_iterator it = methods_array->data().begin(); it != methods_array->data().end(); ++it)
 	{
-		JSONString*	method = dynamic_cast<JSONString*>(it);
+		JSONString*	method = dynamic_cast<JSONString*>(*it);
 		if (!method)
 			throw std::invalid_argument("invalid value in array of \"methods\"");
-		if (method->data() != "GET" && method->data() == "POST" || method->data() == "DELETE")
+		if (method->data() != "GET" && method->data() != "POST" && method->data() != "DELETE")
 			throw std::invalid_argument("invalid HTTP method" + method->data());
 		methods_.insert(method->data());
 	}
@@ -239,7 +237,7 @@ void	LocationConf::set_methods(const JSONObject& obj)
 
 void	LocationConf::set_root(const JSONObject& obj)
 {
-	JSONString* root_string = dynamic_cast<JSONString*>(find_key(obj, "root"))
+	JSONString* root_string = dynamic_cast<JSONString*>(find_key(obj, "root"));
 	if (!root_string || root_string->data().empty())
 		return ;
 	root_ = root_string->data();
@@ -247,7 +245,7 @@ void	LocationConf::set_root(const JSONObject& obj)
 
 void	LocationConf::set_index(const JSONObject& obj)
 {
-	JSONString* index_string = dynamic_cast<JSONString*>(find_key(obj, "index"))
+	JSONString* index_string = dynamic_cast<JSONString*>(find_key(obj, "index"));
 	if (!index_string || index_string->data().empty())
 		return ;
 	index_ = index_string->data();
@@ -255,7 +253,7 @@ void	LocationConf::set_index(const JSONObject& obj)
 
 void	LocationConf::set_upload_store(const JSONObject& obj)
 {
-	JSONString* upload_store_string = dynamic_cast<JSONString*>(find_key(obj, "upload_store"))
+	JSONString* upload_store_string = dynamic_cast<JSONString*>(find_key(obj, "upload_store"));
 	if (!upload_store_string || upload_store_string->data().empty())
 		return ;
 	upload_store_ = upload_store_string->data();
@@ -263,15 +261,15 @@ void	LocationConf::set_upload_store(const JSONObject& obj)
 
 void	LocationConf::set_cgi(const JSONObject& obj)
 {
-	JSONObject* cgi_obj = dynamic_cast<JSONObject*>(find_key(obj, "cgi"))
+	JSONObject* cgi_obj = dynamic_cast<JSONObject*>(find_key(obj, "cgi"));
 	if (!cgi_obj)
 		return ;
-	for (std::map<std::string, IJSONObject*> it = cgi_obj->data().begin(); it !+ cgi_obj->data().end(); ++it)
+	for (std::map<std::string, IJSONValue*>::const_iterator it = cgi_obj->data().begin(); it != cgi_obj->data().end(); ++it)
 	{
 		std::string	extention = it->first;
 		if (extention.empty() || extention[0] != '.')
 			throw std::invalid_argument("invalid value for cgi");
-		JSONString	*exe_path = dynamic_cast<JSONString*>(it->second->data());
+		JSONString	*exe_path = dynamic_cast<JSONString*>(it->second);
 		if (!exe_path || exe_path->data().empty())
 			throw std::invalid_argument("invalid value for cgi");
 		cgi_table_.insert(std::make_pair(extention, exe_path->data()));
@@ -280,13 +278,13 @@ void	LocationConf::set_cgi(const JSONObject& obj)
 
 void	LocationConf::set_redirect(const JSONObject& obj)
 {
-	JSONObject* redirect_obj = dynamic_cast<JSONObject*>(find_key(obj, "redirect"))
+	JSONObject* redirect_obj = dynamic_cast<JSONObject*>(find_key(obj, "redirect"));
 	if (!redirect_obj)
 		return ;
-	redirect_ = RedirectConf(redirect_obj);
+	redirect_ = RedirectConf(*redirect_obj);
 }
 
-RedirectConf::RedirectConf(const JSONObjct& obj)
+RedirectConf::RedirectConf(const JSONObject& obj)
 {
 	JSONNumber* code_number = dynamic_cast<JSONNumber*>(expect_key(obj, "code"));
 	if (!code_number)

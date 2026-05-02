@@ -4,8 +4,9 @@
 #include <exception>
 #include <string>
 
-#include "Config.hpp"
-#include "Connection.hpp"
+// #include "Config.hpp"
+#include "HTTP.hpp"
+struct Connection;
 
 class ResponseBuilder
 {
@@ -32,7 +33,7 @@ class ResponseBuilder
 	private:
 	std::string file_path_;
 	std::string interp_;
-	Location* location_;
+	// Location* location_;
 	
 	bool is_cgi_;
 	std::string cgi_body_;

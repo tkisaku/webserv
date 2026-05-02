@@ -7,7 +7,7 @@ struct HttpRequest
 	enum Step
 	{
 		P_METHOD,
-		COMPLETE,
+		COMPLETE
 	} step;
 	std::string method_;
 };

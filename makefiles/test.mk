@@ -12,7 +12,6 @@ TEST_FLAGS   = $(filter-out -std=c++98 -pedantic-errors, $(CXXFLAGS)) -std=c++17
 SRC_OBJS_NO_MAIN = $(filter-out %/main.o, $(patsubst %.cpp, $(OBJDIR)/%.o, $(SRCS)))
 
 TEST_OBJS    = $(patsubst %.cpp, $(OBJDIR)/%.o, $(TEST_SRCS)) \
-               $(SRC_OBJS_NO_MAIN) \
                $(patsubst %.cc,  $(OBJDIR)/%.o, $(GTEST_SRCS))
 
 test_all: $(TEST_NAME)

@@ -3,14 +3,21 @@
 #include <fcntl.h>
 #include <unistd.h>
 
+#include "Connection.hpp"
+
 ResponseBuilder::ResponseBuilder()
-: location_(NULL), is_cgi_(false), cgi_writeOffset_(0) {}
+	:  // location_(NULL),
+	  is_cgi_(false),
+	  cgi_writeOffset_(0)
+{
+}
 
 // TODO: implement for http server!!
 // TODO: add config arg to determine whether cgi is applied to this request
 void ResponseBuilder::build_response(HttpResponse& res, const HttpRequest& req)
 {
 	// TODO: cat file, generaqte error page, etc...
+	(void)req;
 	if (is_cgi_)
 		res.step = HttpResponse::REQUESTING_CGI;
 	else
@@ -19,7 +26,13 @@ void ResponseBuilder::build_response(HttpResponse& res, const HttpRequest& req)
 
 namespace
 {
-char** toEnvp(HttpRequest req) {}
+char** toEnvp(HttpRequest req)
+{
+	static_cast<void>(req);
+	char** test = new char*[1];
+	test[1] = new char[1];
+	return test;
+}
 }  // namespace
 
 enum
@@ -90,12 +103,12 @@ void ResponseBuilder::launch_cgi(Connection* conn)
 bool ResponseBuilder::write_cgi(Connection* conn)
 {
 	size_t remaining = cgi_body_.size() - cgi_writeOffset_;
-	ssize_t n = write(conn->cgi_write_, cgi_body_.c_str() + cgi_writeOffset_, remaining);
+	ssize_t n = write(conn->cgi_write_, cgi_body_.c_str() + cgi_writeOffset_,
+					  remaining);
 	if (n >= 0)
 	{
 		cgi_writeOffset_ += static_cast<size_t>(n);
-		if (cgi_writeOffset_ == cgi_body_.size())
-			return true;
+		if (cgi_writeOffset_ == cgi_body_.size()) return true;
 		return false;
 	}
 	throw CgiWriteException();

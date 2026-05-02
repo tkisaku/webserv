@@ -121,11 +121,10 @@ void TCPEchoServer::process_recieving_request(Connection* conn)
 	if (conn->req_.step != HttpRequest::COMPLETE) return;
 	try
 	{
-		ResponseBuilder builder;
-		builder.build_response(conn->res_, conn->req_);
+		conn->builder_.build_response(conn->res_, conn->req_);
 		if (conn->res_.step == HttpResponse::REQUESTING_CGI)
 		{
-			builder.launch_cgi(conn);
+			conn->builder_.launch_cgi(conn);
 			connection_manager_.register_cgi(
 				conn);	// add cgi conn to poller. don't remove client conn from
 						// poller
@@ -141,16 +140,30 @@ void TCPEchoServer::process_recieving_request(Connection* conn)
 	}
 	catch (const std::exception& e)
 	{
-		//errorresponsebuilder
+		// errorresponsebuilder
 		std::cerr << e.what() << '\n';
 	}
 	// INFO: this shoud be internal error
 	exit(1);
 }
 
-// void TCPEchoServer::process_writing_cgi(Connection *fd) {}
+void TCPEchoServer::process_writing_cgi(Connection* conn)
+{
+	try
+	{
+		if (conn->builder_.write_cgi(conn))
+			connection_manager_.unregister_cgi_in(conn);
+	}
+	catch (const std::exception& e)
+	{
+		std::cerr << e.what() << '\n';
+		// CGIプロセス終了処理（プロセスkill→wait,unregister_cgi_io,cgipipeclose）
+		// エラーレスポンス作成
+		conn->state = Connection::SENDING_RESPONSE;
+	}
+}
 
-// void TCPEchoServer::process_reading_cgi(Connection *fd) {}
+// void TCPEchoServer::process_reading_cgi(Connection *conn) {}
 
 namespace
 {

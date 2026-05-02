@@ -10,13 +10,20 @@
 class ResponseBuilder
 {
 	public:
-	ResponseBuilder(/* args */);
+	ResponseBuilder(void);
 	~ResponseBuilder();
 
 	void build_response(HttpResponse& res, const HttpRequest& req);
 	void launch_cgi(Connection* conn);
+	bool write_cgi(Connection* conn);
 
 	class CgiLaunchException : public std::exception
+	{
+		public:
+		const char* what() const throw();
+	};
+
+	class CgiWriteException : public std::exception
 	{
 		public:
 		const char* what() const throw();
@@ -25,9 +32,11 @@ class ResponseBuilder
 	private:
 	std::string file_path_;
 	std::string interp_;
-	Location& _location;
-
+	Location* location_;
+	
 	bool is_cgi_;
+	std::string cgi_body_;
+	size_t cgi_writeOffset_;
 };
 
 #endif

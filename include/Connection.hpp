@@ -2,6 +2,7 @@
 #define CONNECTION_HPP_
 
 #include "HTTP.hpp"
+#include "ResponseBuilder.hpp"
 #include <sys/types.h>
 
 struct Connection
@@ -22,6 +23,7 @@ struct Connection
 	int cgi_write_;
 	int cgi_read_;
 	HttpRequest req_;
+	ResponseBuilder builder_;
 	HttpResponse res_;
 };
 

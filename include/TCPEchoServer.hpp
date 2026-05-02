@@ -13,6 +13,7 @@ class ConnectionsManager
 	ConnectionsManager(Poller &plr) : poller_(plr){};
 	void add(Connection *fd);
 	void register_cgi(Connection *fd);
+	void unregister_cgi_in(Connection *fd);
 	void remove(Connection *fd);
 	Connection *get(int socket_fd);
 

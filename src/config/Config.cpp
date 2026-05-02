@@ -35,6 +35,22 @@ namespace
 		}
 		return (false);
 	}
+
+	bool	is_listen_duplicated_with_servers(const std::vector<ServerConf>& servers)
+	{
+		std::set<int> seen_ports;
+		for (std::vector<ServerConf>::const_iterator server_it = servers.begin(); server_it != servers.end(); ++server_it)
+		{
+			for (std::vector<ListenPort>::const_iterator listen_it = server_it->listens().begin(); listen_it != server_it->listens().end(); ++listen_it)
+			{
+				int	port = listen_it->port_number();
+				if (seen_ports.find(port) != seen_ports.end())
+					return (true);
+				seen_ports.insert(port);
+			}
+		}
+		return (false);
+	}
 }
 
 Config::Config(const IJSONValue* conf_json_value)
@@ -52,6 +68,8 @@ Config::Config(const IJSONValue* conf_json_value)
 			throw std::invalid_argument("invalid value in array of \"servers\"");
 		servers_.push_back(*serv_obj);
 	}
+	if (is_listen_duplicated_with_servers(servers_))
+		throw std::invalid_argument("dupulicatoin of listen port");
 }
 
 std::ostream&	operator<<(std::ostream& os, const Config& conf)

@@ -119,22 +119,30 @@ void TCPEchoServer::process_recieving_request(Connection* conn)
 	std::string message = recieve(conn->sock_fd_);
 	build_request(conn->req_, message);
 	if (conn->req_.step != HttpRequest::COMPLETE) return;
-	ResponseBuilder builder;
-	builder.build_response(conn->res_, conn->req_);
-	if (conn->res_.step == HttpResponse::REQUESTING_CGI)
+	try
 	{
-		builder.launch_cgi(conn);
-		connection_manager_.register_cgi(
-			conn);	// add cgi conn to poller. don't remove client conn from
-					// poller
-		conn->state = Connection::IO_CGI;
-		return;
+		ResponseBuilder builder;
+		builder.build_response(conn->res_, conn->req_);
+		if (conn->res_.step == HttpResponse::REQUESTING_CGI)
+		{
+			builder.launch_cgi(conn);
+			connection_manager_.register_cgi(
+				conn);	// add cgi conn to poller. don't remove client conn from
+						// poller
+			conn->state = Connection::IO_CGI;
+			return;
+		}
+		else if (conn->res_.step == HttpResponse::COMPLETE)
+		{
+			conn->state = Connection::SENDING_RESPONSE;
+			// size_t sent等送信用データの初期化
+			return;
+		}
 	}
-	else if (conn->res_.step == HttpResponse::COMPLETE)
+	catch (const std::exception& e)
 	{
-		conn->state = Connection::SENDING_RESPONSE;
-		// size_t sent等送信用データの初期化
-		return;
+		//errorresponsebuilder
+		std::cerr << e.what() << '\n';
 	}
 	// INFO: this shoud be internal error
 	exit(1);

@@ -30,14 +30,13 @@ void ResponseBuilder::launch_cgi(Connection* conn)
 	int stdinPipe[2];
 	int stdoutPipe[2];
 
-	if (pipe(stdinPipe) < 0)
-		// throw 例外
-		if (pipe(stdoutPipe) < 0)
-		{
-			close(stdinPipe[READ]);
-			close(stdinPipe[WRITE]);
-			// throw 例外
-		}
+	if (pipe(stdinPipe) < 0) throw CgiLaunchException();
+	if (pipe(stdoutPipe) < 0)
+	{
+		close(stdinPipe[READ]);
+		close(stdinPipe[WRITE]);
+		throw CgiLaunchException();
+	}
 
 	conn->pid_ = fork();
 	if (conn->pid_ < 0)
@@ -46,7 +45,7 @@ void ResponseBuilder::launch_cgi(Connection* conn)
 		close(stdinPipe[WRITE]);
 		close(stdoutPipe[READ]);
 		close(stdoutPipe[WRITE]);
-		// throw 例外
+		throw CgiLaunchException();
 	}
 	if (conn->pid_ == 0)
 	{

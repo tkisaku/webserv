@@ -1,8 +1,8 @@
-#include "HttpRequest.hpp"
-
 #include <cstring>
+#include <iostream>
 
 #include "HttpMethod.hpp"
+#include "HttpRequest.hpp"
 
 // -- Parser -------------------------------------------------------------------
 namespace
@@ -13,61 +13,88 @@ bool starts_with(const std::string &str, const std::string &prefix)
 		   str.compare(0, prefix.size(), prefix) == 0;
 }
 
-HttpRequest::PhaseState parseMethod(Method &method, std::string &token)
+bool consumeToken(std::string &buf, const std::string &token)
+{
+	if (!starts_with(buf, token)) return false;
+	buf.erase(0, token.size());
+	return true;
+}
+
+void parse_METHOD(HttpRequest &req)
 {
 	for (size_t i = 0; i < method_table_size; ++i)
 	{
-		if (starts_with(token, method_table[i].name))
+		if (consumeToken(req.tmpToken, method_table[i].name))
 		{
-			method = method_table[i].value;
-			token.erase(0, std::strlen(method_table[i].name));
-			return HttpRequest::PS_SPACEPS_BEFORE_REQ_TARGET;
+			req.method = method_table[i].value;
+			req.phase = HttpRequest::PS_SPACEPS_BEFORE_REQ_TARGET;
+			return;
 		}
 	}
-	if (token.size() == get_max_method_length()) return HttpRequest::PS_ERROR;
-	return HttpRequest::PS_METHOD;
+	if (req.tmpToken.size() == get_max_method_length())
+	{
+		req.phase = HttpRequest::PS_ERROR;
+		return;
+	}
 }
+
+void parse_SPACEPS_BEFORE_REQ_TARGET(HttpRequest &req)
+{
+	if (consumeToken(req.tmpToken, " "))
+	{
+		req.phase = HttpRequest::PS_REQUEST_TARGET;
+		return;
+	};
+}
+void parse_REQUEST_TARGET(HttpRequest &req) {
+
+}
+
+}  // namespace
+
+namespace
+{
+typedef void (*ParseFn)(HttpRequest &);
+
 }  // namespace
 
 HttpRequest::PhaseState feed(HttpRequest &req, const char *buf)
 {
 	req.tmpToken += buf;
-	switch (req.phase)
-	{
-		case HttpRequest::PS_METHOD:
-		{
-			req.phase = parseMethod(req.method, req.tmpToken);
-			if (req.phase == HttpRequest::PS_METHOD) break;
-		}
-		case HttpRequest::PS_SPACEPS_BEFORE_REQ_TARGET:
-			break;
-		case HttpRequest::PS_REQUEST_TARGET:
-			break;
-		case HttpRequest::PS_HTTP_VERSION:
-			break;
-		case HttpRequest::PS_REQUEST_LINE_CRLF:
-			break;
-		case HttpRequest::PS_FIELD_LINE_START:
-			break;
-		case HttpRequest::PS_FIELD_LINE_NAME:
-			break;
-		case HttpRequest::PS_FIELD_LINE_COLON:
-			break;
-		case HttpRequest::PS_FIELD_LINE_VALUE:
-			break;
-		case HttpRequest::PS_FIELD_LINE_CRLF:
-			break;
-		case HttpRequest::PS_FIELD_LINE_EXTRA_CRLF:
-			break;
-		case HttpRequest::PS_BODY_START:
-			break;
-		case HttpRequest::PS_BODY:
-			break;
-		case HttpRequest::PS_COMPLETE:
-			break;
-		case HttpRequest::PS_ERROR:
-			break;
+	static const ParseFn kPhaseHandlers[] = {
+		parse_METHOD,					  // PS_METHOD = 0
+		parse_SPACEPS_BEFORE_REQ_TARGET,  // PS_SPACE_BEFORE_REQ_TARGET = 1
+										  // parse_REQUEST_TARGET, //
+										  // PS_REQUEST_TARGET = 2
+										  // parseHttpVersion,    //
+										  // PS_HTTP_VERSION = 3 parseCRLF, //
+										  // PS_REQUEST_LINE_CRLF = 4
+										  // parseFieldStart,     //
+										  // PS_FIELD_LINE_START = 5
+										  // parseFieldName,      //
+										  // PS_FIELD_LINE_NAME = 6
+										  // parseFieldColon,     //
+										  // PS_FIELD_LINE_COLON = 7
+										  // parseFieldValue,     //
+										  // PS_FIELD_LINE_VALUE = 8 parseCRLF,
+										  // // PS_FIELD_LINE_CRLF = 9
+										  // parseCRLF,           //
+										  // PS_FIELD_LINE_EXTRA_CRLF = 10
+										  // parseBodyStart,      //
+										  // PS_BODY_START = 11 parseBody, //
+										  // PS_BODY = 12
 	};
+	const size_t kPhaseHandlerCount =
+		sizeof(kPhaseHandlers) / sizeof(kPhaseHandlers[0]);
 
+	while (req.phase != HttpRequest::PS_COMPLETE &&
+		   req.phase != HttpRequest::PS_ERROR && !req.tmpToken.empty())
+	{
+		// TODO: delete below later
+		if (req.phase >= kPhaseHandlerCount) break;
+		HttpRequest::PhaseState prev = req.phase;
+		kPhaseHandlers[req.phase](req);
+		if (req.phase == prev) break;
+	}
 	return req.phase;
 }

@@ -16,10 +16,10 @@ void assertFeeding(HttpRequest &req, std::string reqStr,
 				   HttpRequest::PhaseState nextPhase)
 {
 	if ((reqStr).empty()) return;
-	HttpRequest::PhaseState originPhase = req.phase();
+	HttpRequest::PhaseState originPhase = req.phase;
 	for (size_t i = 0; i < (reqStr).size(); i++)
 	{
-		HttpRequest::PhaseState currentPhase = req.feed(&(reqStr).c_str()[i]);
+		HttpRequest::PhaseState currentPhase = feed(req, &(reqStr).c_str()[i]);
 		if (i == (reqStr).size() - 1)
 			EXPECT_EQ(currentPhase, nextPhase)
 				<< "failed at char[" << i << "] of input: \"" << reqStr << "\"";
@@ -60,10 +60,10 @@ TEST(HttpRequestTest, Basic)
 						{body, HttpRequest::PS_COMPLETE},
 					});
 
-	EXPECT_EQ(req.method(), Method::GET);
-	EXPECT_EQ(req.path(), "/dummy-content.html");
-	EXPECT_EQ(req.httpVersion(), "HTTP/1.0");
-	EXPECT_EQ(req.header("key"), "value");
-	EXPECT_EQ(req.header("Content-Length"), "4");
-	EXPECT_EQ(req.body(), body);
+	EXPECT_EQ(req.method, Method::GET);
+	EXPECT_EQ(req.path, "/dummy-content.html");
+	EXPECT_EQ(req.httpVersion, "HTTP/1.0");
+	EXPECT_EQ(getHeader(req, "key"), "value");
+	EXPECT_EQ(getHeader(req, "Content-Length"), "4");
+	EXPECT_EQ(req.body, body);
 }

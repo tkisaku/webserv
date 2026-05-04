@@ -6,9 +6,8 @@
 
 #include "HttpMethod.hpp"
 
-class HttpRequest
+struct HttpRequest
 {
-	public:
 	HttpRequest();
 	~HttpRequest();
 	HttpRequest(const HttpRequest &copy);
@@ -34,36 +33,26 @@ class HttpRequest
 		PS_ERROR
 	};
 
-	Method method() const { return method_; };
-	const std::string &path() const { return path_; };
-	const std::string &queryStr() const { return queryStr_; };
-	const std::string &httpVersion() const { return httpVersion_; };
-	const std::map<std::string, std::string> &headers() const;
-	const std::string &header(const std::string &name) const;
-	const std::string &body() const { return body_; };
-	int errorCode() const { return errorCode_; };
-	PhaseState phase() const { return phase_; };
-
-	PhaseState feed(const char *buf);
-
-	private:
 	// -- Parse result -------------------------------------
-	Method method_;
-	std::string path_;	// Normilized path which starts from `/`
-	std::string queryStr_;
-	std::string httpVersion_;  // Only HTTP/1.0 is allowed here
+	Method method;
+	std::string path;  // Normilized path which starts from `/`
+	std::string queryStr;
+	std::string httpVersion;  // Only HTTP/1.0 is allowed here
 
-	std::map<std::string, std::string> headers_;
+	std::map<std::string, std::string> headers;
 
-	std::string body_;
+	std::string body;
 
-	int errorCode_;
+	int errorCode;
 
 	// -- Parse process ------------------------------------
-	PhaseState phase_;
-	std::string tmpToken_;	// temporary buffer before determination
-	std::string tmpName_;	// tmp buf for header. ex) Host:
+	PhaseState phase;
+	std::string tmpToken;  // temporary buffer before determination
+	std::string tmpName;   // tmp buf for header. ex) Host:
 };
+
+HttpRequest::PhaseState feed(HttpRequest &req, const char *buf);
+const std::string &getHeader(const HttpRequest &req, const std::string &name);
 
 std::ostream &operator<<(std::ostream &os, const HttpRequest &req);
 

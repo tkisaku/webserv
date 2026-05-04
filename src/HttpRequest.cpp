@@ -7,63 +7,57 @@
 // -- Orthodox Canonical Form --------------------------------------------------
 
 HttpRequest::HttpRequest()
-	: method_(UNKNOWN),
-	  path_(""),
-	  queryStr_(""),
-	  httpVersion_(""),
-	  body_(""),
-	  errorCode_(0),
-	  phase_(PS_METHOD),
-	  tmpToken_(""),
-	  tmpName_("")
+	: method(UNKNOWN),
+	  path(""),
+	  queryStr(""),
+	  httpVersion(""),
+	  body(""),
+	  errorCode(0),
+	  phase(PS_METHOD),
+	  tmpToken(""),
+	  tmpName("")
 {
 }
 
 HttpRequest::~HttpRequest() {}
 
 HttpRequest::HttpRequest(const HttpRequest &copy)
-	: method_(copy.method_),
-	  path_(copy.path_),
-	  queryStr_(copy.queryStr_),
-	  httpVersion_(copy.httpVersion_),
-	  headers_(copy.headers_),
-	  body_(copy.body_),
-	  errorCode_(copy.errorCode_),
-	  phase_(copy.phase_),
-	  tmpToken_(copy.tmpToken_),
-	  tmpName_(copy.tmpName_)
+	: method(copy.method),
+	  path(copy.path),
+	  queryStr(copy.queryStr),
+	  httpVersion(copy.httpVersion),
+	  headers(copy.headers),
+	  body(copy.body),
+	  errorCode(copy.errorCode),
+	  phase(copy.phase),
+	  tmpToken(copy.tmpToken),
+	  tmpName(copy.tmpName)
 {
 }
 
 HttpRequest &HttpRequest::operator=(const HttpRequest &copy)
 {
 	if (this == &copy) return *this;
-	method_ = copy.method_;
-	path_ = copy.path_;
-	queryStr_ = copy.queryStr_;
-	httpVersion_ = copy.httpVersion_;
-	headers_ = copy.headers_;
-	body_ = copy.body_;
-	errorCode_ = copy.errorCode_;
-	phase_ = copy.phase_;
-	tmpToken_ = copy.tmpToken_;
-	tmpName_ = copy.tmpName_;
+	method = copy.method;
+	path = copy.path;
+	queryStr = copy.queryStr;
+	httpVersion = copy.httpVersion;
+	headers = copy.headers;
+	body = copy.body;
+	errorCode = copy.errorCode;
+	phase = copy.phase;
+	tmpToken = copy.tmpToken;
+	tmpName = copy.tmpName;
 	return *this;
 }
 
-// -- Accessors ----------------------------------------------------------------
-
-const std::map<std::string, std::string> &HttpRequest::headers() const
-{
-	return headers_;
-}
-
-const std::string &HttpRequest::header(const std::string &name) const
+const std::string &getHeader(const HttpRequest &req, const std::string &name)
 {
 	static const std::string empty;
 
-	std::map<std::string, std::string>::const_iterator it = headers_.find(name);
-	if (it == headers_.end()) return empty;
+	std::map<std::string, std::string>::const_iterator it =
+		req.headers.find(name);
+	if (it == req.headers.end()) return empty;
 	return it->second;
 }
 
@@ -71,17 +65,17 @@ const std::string &HttpRequest::header(const std::string &name) const
 
 std::ostream &operator<<(std::ostream &os, const HttpRequest &req)
 {
-	os << get_method_str(req.method()) << " " << req.path();
-	if (!req.queryStr().empty()) os << "?" << req.queryStr();
-	os << " " << req.httpVersion() << "\r\n";
+	os << get_method_str(req.method) << " " << req.path;
+	if (!req.queryStr.empty()) os << "?" << req.queryStr;
+	os << " " << req.httpVersion << "\r\n";
 
-	const std::map<std::string, std::string> &hdrs = req.headers();
+	const std::map<std::string, std::string> &hdrs = req.headers;
 	for (std::map<std::string, std::string>::const_iterator it = hdrs.begin();
 		 it != hdrs.end(); ++it)
 		os << it->first << ": " << it->second << "\r\n";
 
 	os << "\r\n";
-	if (!req.body().empty()) os << req.body();
+	if (!req.body.empty()) os << req.body;
 
 	return os;
 }
@@ -111,45 +105,45 @@ HttpRequest::PhaseState parseMethod(Method &method, std::string &token)
 }
 }  // namespace
 
-HttpRequest::PhaseState HttpRequest::feed(const char *buf)
+HttpRequest::PhaseState feed(HttpRequest &req, const char *buf)
 {
-	tmpToken_ += buf;
-	switch (phase_)
+	req.tmpToken += buf;
+	switch (req.phase)
 	{
-		case PS_METHOD:
+		case HttpRequest::PS_METHOD:
 		{
-			phase_ = parseMethod(method_, tmpToken_);
-			if (phase_ == PS_METHOD) break;
+			req.phase = parseMethod(req.method, req.tmpToken);
+			if (req.phase == HttpRequest::PS_METHOD) break;
 		}
-		case PS_SPACEPS_BEFORE_REQ_TARGET:
+		case HttpRequest::PS_SPACEPS_BEFORE_REQ_TARGET:
 			break;
-		case PS_REQUEST_TARGET:
+		case HttpRequest::PS_REQUEST_TARGET:
 			break;
-		case PS_HTTP_VERSION:
+		case HttpRequest::PS_HTTP_VERSION:
 			break;
-		case PS_REQUEST_LINE_CRLF:
+		case HttpRequest::PS_REQUEST_LINE_CRLF:
 			break;
-		case PS_FIELD_LINE_START:
+		case HttpRequest::PS_FIELD_LINE_START:
 			break;
-		case PS_FIELD_LINE_NAME:
+		case HttpRequest::PS_FIELD_LINE_NAME:
 			break;
-		case PS_FIELD_LINE_COLON:
+		case HttpRequest::PS_FIELD_LINE_COLON:
 			break;
-		case PS_FIELD_LINE_VALUE:
+		case HttpRequest::PS_FIELD_LINE_VALUE:
 			break;
-		case PS_FIELD_LINE_CRLF:
+		case HttpRequest::PS_FIELD_LINE_CRLF:
 			break;
-		case PS_FIELD_LINE_EXTRA_CRLF:
+		case HttpRequest::PS_FIELD_LINE_EXTRA_CRLF:
 			break;
-		case PS_BODY_START:
+		case HttpRequest::PS_BODY_START:
 			break;
-		case PS_BODY:
+		case HttpRequest::PS_BODY:
 			break;
-		case PS_COMPLETE:
+		case HttpRequest::PS_COMPLETE:
 			break;
-		case PS_ERROR:
+		case HttpRequest::PS_ERROR:
 			break;
 	};
 
-	return phase_;
+	return req.phase;
 }

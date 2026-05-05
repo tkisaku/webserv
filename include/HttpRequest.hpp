@@ -30,27 +30,27 @@ struct HttpRequest
 	};
 
 	// -- Parse result -------------------------------------
-	Method method;
-	std::string path;
-	std::string queryStr;
-	std::string httpVersion;  // Only HTTP/1.0 is allowed here
+	std::string	method;
+	std::string	path;
+	std::string	queryStr;
+	// TODO:mighe be deleted for YAGNI!!!
+	std::string	httpVersion;  // Only HTTP/1.0 is allowed here
 
-	std::map<std::string, std::string> headers;
+	std::map<std::string, std::string>	headers;
 
-	std::string body;
+	std::string	body;
 
-	int errorCode;
+	int	errorCode;
 
 	// -- Parse process ------------------------------------
-	PhaseState phase;
-	std::string tmpToken;  // temporary buffer before determination
-	std::string tmpName;   // tmp buf for header. ex) Host:
-	size_t contentLength;
+	// TODO:might be private:
+	PhaseState	phase;
+	std::string	tmpToken;  // temporary buffer before determination
+	std::string	tmpName;   // tmp buf for header. ex) Host:
+	size_t		contentLength;
 };
 
-HttpRequest::PhaseState feed(HttpRequest &req, const char *buf);
-const std::string &getHeader(const HttpRequest &req, const std::string &name);
-
+HttpRequest::PhaseState	feed(HttpRequest &req, const char *buf);
 std::ostream &operator<<(std::ostream &os, const HttpRequest &req);
 
 #endif

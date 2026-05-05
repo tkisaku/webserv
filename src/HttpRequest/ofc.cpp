@@ -2,14 +2,14 @@
 
 HttpRequest::HttpRequest()
 	: method(UNKNOWN),
-	  path(""),
-	  queryStr(""),
-	  httpVersion(""),
-	  body(""),
+	  path(),
+	  queryStr(),
+	  httpVersion(),
+	  body(),
 	  errorCode(0),
 	  phase(PS_METHOD),
-	  tmpToken(""),
-	  tmpName("")
+	  tmpToken(),
+	  tmpName()
 {
 }
 

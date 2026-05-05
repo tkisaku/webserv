@@ -125,9 +125,9 @@ void TCPEchoServer::process_recieving_request(Connection* conn)
 		if (conn->res_.step == HttpResponse::REQUESTING_CGI)
 		{
 			conn->builder_.launch_cgi(conn);
-			connection_manager_.register_cgi(
-				conn);	// add cgi conn to poller. don't remove client conn from
-						// poller
+			connection_manager_.register_cgi_in(conn);
+			connection_manager_.register_cgi_out(conn);
+			// add cgi conn to poller. don't remove client conn from poller
 			conn->state = Connection::IO_CGI;
 			return;
 		}
@@ -157,28 +157,31 @@ void TCPEchoServer::process_writing_cgi(Connection* conn)
 	catch (const std::exception& e)
 	{
 		std::cerr << e.what() << '\n';
-		connection_manager_.unregister_cgi_io(conn);
+		if (conn->cgi_write_ != -1) connection_manager_.unregister_cgi_in(conn);
+		if (conn->cgi_read_ != -1) connection_manager_.unregister_cgi_out(conn);
 		conn->builder_.close_cgi(conn);
 		// エラーレスポンス作成
 		conn->state = Connection::SENDING_RESPONSE;
 	}
 }
 
-void TCPEchoServer::process_reading_cgi(Connection *conn)
+void TCPEchoServer::process_reading_cgi(Connection* conn)
 {
 	try
 	{
 		if (conn->builder_.read_cgi(conn))
 		{
-			connection_manager_.unregister_cgi_io(conn);
+			if (conn->cgi_write_ != -1) connection_manager_.unregister_cgi_in(conn);
+		if (conn->cgi_read_ != -1) connection_manager_.unregister_cgi_out(conn);
 			conn->builder_.close_cgi(conn);
 			conn->state = Connection::SENDING_RESPONSE;
 		}
 	}
-	catch(const std::exception& e)
+	catch (const std::exception& e)
 	{
 		std::cerr << e.what() << '\n';
-		connection_manager_.unregister_cgi_io(conn);
+		if (conn->cgi_write_ != -1) connection_manager_.unregister_cgi_in(conn);
+		if (conn->cgi_read_ != -1) connection_manager_.unregister_cgi_out(conn);
 		conn->builder_.close_cgi(conn);
 		// エラーレスポンス作成
 		conn->state = Connection::SENDING_RESPONSE;

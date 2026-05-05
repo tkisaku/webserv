@@ -12,11 +12,11 @@ class ConnectionsManager
 	public:
 	ConnectionsManager(Poller &plr) : poller_(plr){};
 	void add(Connection *fd);
-	void register_cgi(Connection *fd);
+	void remove(Connection *fd);
+	void register_cgi_in(Connection *fd);
+	void register_cgi_out(Connection *fd);
 	void unregister_cgi_in(Connection *fd);
 	void unregister_cgi_out(Connection *fd);
-	void unregister_cgi_io(Connection *fd);
-	void remove(Connection *fd);
 	Connection *get(int socket_fd);
 
 	private:

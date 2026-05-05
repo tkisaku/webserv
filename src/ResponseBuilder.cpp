@@ -119,7 +119,7 @@ bool ResponseBuilder::read_cgi(Connection* conn)
 	throw CgiReadException();
 }
 
-void ResponseBuilder::kill_cgi(Connection* conn)
+void ResponseBuilder::close_cgi(Connection* conn)
 {
 
 }

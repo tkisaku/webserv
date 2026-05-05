@@ -18,7 +18,7 @@ class ResponseBuilder
 	void launch_cgi(Connection* conn);
 	bool write_cgi(Connection* conn);
 	bool read_cgi(Connection* conn);
-	void kill_cgi(Connection* conn);
+	void close_cgi(Connection* conn);
 
 	class CgiLaunchException : public std::exception
 	{

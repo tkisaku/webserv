@@ -9,11 +9,9 @@ int server_core(const std::string& confFileName)
 {
 	std::ifstream ifs(confFileName.c_str());
 	if (!ifs) throw std::runtime_error("file open failed");
-	JSONParser	json_parser;
-	IJSONValue* value = 0;
 	try
 	{
-		Config	config(json_parser(ifs));
+		Config	config(JSONParser()(ifs));
 		//std::cout << config << std::endl;
 
 		return (0);

@@ -1,9 +1,8 @@
 #ifndef CONNECTION_HPP_
 #define CONNECTION_HPP_
 
-#include "HTTP.hpp"
-#include "ResponseBuilder.hpp"
-#include <sys/types.h>
+#include "HttpRequest.hpp"
+#include "HttpResponse.hpp" // TODO: this might be changed
 
 struct Connection
 {

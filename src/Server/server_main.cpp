@@ -1,4 +1,3 @@
-#include "JSONValue.hpp"
 #include "JSONParser.hpp"
 #include "Config.hpp"
 #include <fstream>
@@ -12,7 +11,8 @@ int server_core(const std::string& confFileName)
 	try
 	{
 		Config	config(JSONParser()(ifs));
-		std::cout << config << std::endl;
+		std::cout << "Config:\n" << config << "\n\n";
+
 		return (0);
 	}
 	catch (std::exception& e)

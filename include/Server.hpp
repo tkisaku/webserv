@@ -1,5 +1,5 @@
-#ifndef TCPECHOSERVER_HPP_
-#define TCPECHOSERVER_HPP_
+#ifndef Server_HPP_
+#define Server_HPP_
 
 #include <map>
 #include <vector>
@@ -25,16 +25,16 @@ class CGIhandler
 {
 };
 
-class TCPEchoServer
+class Server
 {
 	public:
-	TCPEchoServer(std::vector<unsigned short> ports);
-	~TCPEchoServer();
+	Server(std::vector<unsigned short> ports);
+	~Server();
 	void start(void);
 
 	private:
-	TCPEchoServer(const TCPEchoServer &);
-	TCPEchoServer &operator=(const TCPEchoServer &);
+	Server(const Server &);
+	Server &operator=(const Server &);
 	void process_state(Connection *fd, int fired_fd);
 	void process_listening_clinet(Connection *fd);
 	void process_recieving_request(Connection *fd);

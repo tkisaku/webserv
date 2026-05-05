@@ -31,7 +31,7 @@ struct HttpRequest
 
 	// -- Parse result -------------------------------------
 	Method method;
-	std::string path;  // Normilized path which starts from `/`
+	std::string path;
 	std::string queryStr;
 	std::string httpVersion;  // Only HTTP/1.0 is allowed here
 
@@ -46,7 +46,6 @@ struct HttpRequest
 	std::string tmpToken;  // temporary buffer before determination
 	std::string tmpName;   // tmp buf for header. ex) Host:
 	size_t contentLength;
-	
 };
 
 HttpRequest::PhaseState feed(HttpRequest &req, const char *buf);

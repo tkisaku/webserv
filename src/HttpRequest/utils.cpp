@@ -1,15 +1,28 @@
+#include <algorithm>
+
 #include "HttpRequest.hpp"
+namespace
+{
+// TODO: make utils file and include this func
+std::string toLower(const std::string &input)
+{
+	std::string result = input;
+
+	std::transform(result.begin(), result.end(), result.begin(), ::tolower);
+
+	return result;
+}
+}  // namespace
 
 const std::string &getHeader(const HttpRequest &req, const std::string &name)
 {
 	static const std::string empty;
 
 	std::map<std::string, std::string>::const_iterator it =
-		req.headers.find(name);
+		req.headers.find(toLower(name));
 	if (it == req.headers.end()) return empty;
 	return it->second;
 }
-
 
 std::ostream &operator<<(std::ostream &os, const HttpRequest &req)
 {

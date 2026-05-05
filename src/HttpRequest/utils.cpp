@@ -1,22 +1,8 @@
-#include <algorithm>
-
 #include "HttpRequest.hpp"
-namespace
-{
-// TODO: make utils file and include this func
-std::string toLower(const std::string &input)
-{
-	std::string result = input;
-
-	std::transform(result.begin(), result.end(), result.begin(), ::tolower);
-
-	return result;
-}
-}  // namespace
 
 std::ostream &operator<<(std::ostream &os, const HttpRequest &req)
 {
-	os << get_method_str(req.method) << " " << req.path;
+	os << req.method << " " << req.path;
 	if (!req.queryStr.empty()) os << "?" << req.queryStr;
 	os << " " << req.httpVersion << "\r\n";
 

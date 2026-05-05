@@ -1,7 +1,7 @@
 #include "HttpRequest.hpp"
 
 HttpRequest::HttpRequest()
-	: method(UNKNOWN),
+	: method(),
 	  path(),
 	  queryStr(),
 	  httpVersion(),

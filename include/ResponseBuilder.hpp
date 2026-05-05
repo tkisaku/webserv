@@ -17,6 +17,8 @@ class ResponseBuilder
 	void build_response(HttpResponse& res, const HttpRequest& req);
 	void launch_cgi(Connection* conn);
 	bool write_cgi(Connection* conn);
+	bool read_cgi(Connection* conn);
+	void kill_cgi(Connection* conn);
 
 	class CgiLaunchException : public std::exception
 	{
@@ -25,6 +27,12 @@ class ResponseBuilder
 	};
 
 	class CgiWriteException : public std::exception
+	{
+		public:
+		const char* what() const throw();
+	};
+
+	class CgiReadException : public std::exception
 	{
 		public:
 		const char* what() const throw();

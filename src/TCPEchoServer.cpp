@@ -163,7 +163,25 @@ void TCPEchoServer::process_writing_cgi(Connection* conn)
 	}
 }
 
-// void TCPEchoServer::process_reading_cgi(Connection *conn) {}
+void TCPEchoServer::process_reading_cgi(Connection *conn)
+{
+	try
+	{
+		if (conn->builder_.read_cgi(conn))
+		{
+			connection_manager_.unregister_cgi_io(conn);
+			conn->builder_.kill_cgi(conn);
+		}
+	}
+	catch(const std::exception& e)
+	{
+		std::cerr << e.what() << '\n';
+		// CGIプロセス終了処理（プロセスkill→wait,unregister_cgi_io,cgipipeclose）
+		// エラーレスポンス作成
+		conn->state = Connection::SENDING_RESPONSE;
+	}
+	
+}
 
 namespace
 {

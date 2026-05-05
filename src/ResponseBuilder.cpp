@@ -113,3 +113,13 @@ bool ResponseBuilder::write_cgi(Connection* conn)
 	}
 	throw CgiWriteException();
 }
+
+bool ResponseBuilder::read_cgi(Connection* conn)
+{
+	throw CgiReadException();
+}
+
+void ResponseBuilder::kill_cgi(Connection* conn)
+{
+
+}

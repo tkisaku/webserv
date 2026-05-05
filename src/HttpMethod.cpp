@@ -29,18 +29,42 @@ std::string get_method_str(Method method)
 	return NULL;
 }
 
-size_t get_max_method_length() {
-    static size_t max_len = 0;
-    static bool initialized = false;
+size_t get_max_method_length()
+{
+	static size_t max_len = 0;
+	static bool initialized = false;
 
-    if (!initialized) {
-        for (size_t i = 0; i < method_table_size; ++i) {
-            size_t len = std::strlen(method_table[i].name);
-            if (len > max_len) {
-                max_len = len;
-            }
-        }
-        initialized = true;
-    }
-    return max_len;
+	if (!initialized)
+	{
+		for (size_t i = 0; i < method_table_size; ++i)
+		{
+			size_t len = std::strlen(method_table[i].name);
+			if (len > max_len)
+			{
+				max_len = len;
+			}
+		}
+		initialized = true;
+	}
+	return max_len;
+}
+
+size_t get_min_method_length()
+{
+	static size_t min_len = 0;
+	static bool initialized = false;
+
+	if (!initialized)
+	{
+		for (size_t i = 0; i < method_table_size; ++i)
+		{
+			size_t len = std::strlen(method_table[i].name);
+			if (len < min_len)
+			{
+				min_len = len;
+			}
+		}
+		initialized = true;
+	}
+	return min_len;
 }

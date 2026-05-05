@@ -23,5 +23,6 @@ extern const size_t method_table_size;
 Method get_method(const std::string& str);
 std::string get_method_str(Method method);
 size_t get_max_method_length();
+size_t get_min_method_length();
 
 #endif

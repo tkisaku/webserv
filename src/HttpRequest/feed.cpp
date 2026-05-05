@@ -5,10 +5,15 @@
 #include <cstring>
 #include <iostream>
 #include <string>
+#include <vector>
 
-#include "HttpMethod.hpp"
 #include "HttpRequest.hpp"
+#include "utils.hpp"
 
+// TODO: validation is shit!!
+
+namespace
+{
 // TODO: merge this later
 // TODO: refer to 1 source
 enum StatusCode
@@ -19,11 +24,6 @@ enum StatusCode
 	REQUEST_ENTITY_TOO_LARGE = 413
 	// and so on... ...
 };
-
-// TODO: validation is shit!!
-
-namespace
-{
 std::string crlf = "\r\n";
 bool starts_with(const std::string &str, const std::string &prefix)
 {
@@ -55,16 +55,20 @@ void setError(HttpRequest &req, StatusCode code)
 // TODO: there should be better logic
 void parse_METHOD(HttpRequest &req)
 {
+	std::vector<std::string> methods;  // TODO: this shoud be refactored
+	methods.push_back("GET");
+	methods.push_back("POST");
+	methods.push_back("DELETE");
 	size_t spacePos = req.tmpToken.find(' ');
 	if (spacePos == std::string::npos) return;
 
-	for (size_t i = 0; i < method_table_size; ++i)
+	for (size_t i = 0; i < methods.size(); ++i)
 	{
-		if (consumeToken(req.tmpToken, method_table[i].name) == MACTCHED)
+		if (consumeToken(req.tmpToken, methods[i]) == MACTCHED)
 		{
 			req.tmpToken.erase(0,
 							   1);	// TODO: this is for a space, refactor this
-			req.method = method_table[i].value;
+			req.method = methods[i];
 			req.phase = HttpRequest::PS_REQUEST_TARGET;
 			return;
 		}
@@ -215,14 +219,6 @@ void parse_FIELD_LINE_START(HttpRequest &req)
 	}
 }
 
-std::string toLower(const std::string &input)
-{
-	std::string result = input;
-
-	std::transform(result.begin(), result.end(), result.begin(), ::tolower);
-
-	return result;
-}
 void parse_PS_FIELD_LINE_NAME(HttpRequest &req)
 {
 	std::string::size_type colonPos = req.tmpToken.find(':');
@@ -291,7 +287,7 @@ void parse_BODY_START(HttpRequest &req)
 }
 void parse_BODY(HttpRequest &req)
 {
-	if (getHeader(req, "content-length").empty())
+	if (req.headers[toLower("content-length")].empty())
 	{
 		req.phase = HttpRequest::PS_COMPLETE;
 		return;

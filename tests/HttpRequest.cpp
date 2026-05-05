@@ -4,6 +4,8 @@
 
 #include <vector>
 
+#include "utils.hpp"
+
 namespace
 {
 struct AssertSet
@@ -64,11 +66,11 @@ TEST(HttpRequestTest, Basic)
 					  {body, HttpRequest::PS_COMPLETE},
 				  });
 
-	EXPECT_EQ(req.method, Method::GET);
+	EXPECT_EQ(req.method, "GET");
 	EXPECT_EQ(req.path, "/dummy-content.html");
 	EXPECT_EQ(req.queryStr, "q=running+shoes&color=red&size=10");
 	EXPECT_EQ(req.httpVersion, "HTTP/1.0");
-	EXPECT_EQ(getHeader(req, "key"), "value");
-	EXPECT_EQ(getHeader(req, "Content-Length"), "4");
+	EXPECT_EQ(req.headers["key"], "value");
+	EXPECT_EQ(req.headers[toLower("Content-Length")], "4");
 	EXPECT_EQ(req.body, body);
 }

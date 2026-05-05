@@ -14,9 +14,9 @@ int json_parser_core(const std::string& confFileName)
 	try
 	{
 		value = json_parser(ifs);
-		std::cout << *value << std::endl;
+		std::cout << "JSON: " << *value << "\n\n";
 		Config	config(value);
-		std::cout << config << std::endl;
+		std::cout << "Config: "<< config << std::endl;
 		delete value;
 		return (0);
 	}

@@ -15,28 +15,35 @@ struct RedirectConf
 	RedirectConf(const JSONObject& obj);
 	int	code_;
 	std::string	url_;
-	bool	is_set(void) { return (code_ == 0); }
+	bool	is_set(void) const { return (code_ != 0); }
 };
 
 class LocationConf
 {
 	public:
 		LocationConf(const JSONObject& obj);
+		const std::string&	path(void) const { return (path_); }
+		const std::set<std::string>&	methods(void) const { return (methods_); }
+		const std::string&	root(void) const { return (root_); }
+		const std::string&	index(void) const { return (index_); }
+		const std::string&	upload_store(void) const { return (upload_store_); }
+		const std::map<std::string, std::string>&	cgi_table(void) const { return (cgi_table_); }
+		const RedirectConf&	redirect(void) const { return (redirect_); }
 	private:
-		void	set_path(const JSONObject& obj);
-		void	set_methods(const JSONObject& obj);
-		void	set_root(const JSONObject& obj);
-		void	set_index(const JSONObject& obj);
-		void	set_upload_store(const JSONObject& obj);
-		void	set_cgi(const JSONObject& obj);
-		void	set_redirect(const JSONObject& obj);
+		void	set_path_(const JSONObject& obj);
+		void	set_methods_(const JSONObject& obj);
+		void	set_root_(const JSONObject& obj);
+		void	set_index_(const JSONObject& obj);
+		void	set_upload_store_(const JSONObject& obj);
+		void	set_cgi_(const JSONObject& obj);
+		void	set_redirect_(const JSONObject& obj);
 		std::string				path_;
 		std::set<std::string>	methods_;
-		std::string				root_;
-		std::string				index_;
-		std::string				upload_store_;
-		std::map<std::string, std::string>	cgi_table_;
-		RedirectConf			redirect_;
+		std::string				root_; // nullable
+		std::string				index_; // nullable
+		std::string				upload_store_; // nullable
+		std::map<std::string, std::string>	cgi_table_; // nullable
+		RedirectConf			redirect_; // nullable
 };
 
 class ServerConf
@@ -46,11 +53,12 @@ class ServerConf
 		const std::vector<int>&	listens(void) const { return (listens_); }
 		std::size_t	client_max_body_size(void) const { return (client_max_body_size_); }
 		const std::map<int, std::string>&	error_pages(void) const { return (error_pages_); }
+		const std::vector<LocationConf>&	locations(void) const { return (locations_); }
 	private:
-		void	set_listens(const JSONObject& obj);
-		void	set_client_max_body_size(const JSONObject& obj);
-		void	set_error_pages(const JSONObject& obj);
-		void	set_locations(const JSONObject& obj);
+		void	set_listens_(const JSONObject& obj);
+		void	set_client_max_body_size_(const JSONObject& obj);
+		void	set_error_pages_(const JSONObject& obj);
+		void	set_locations_(const JSONObject& obj);
 		std::vector<int>			listens_;
 		std::size_t					client_max_body_size_;
 		std::map<int, std::string>	error_pages_;
@@ -69,6 +77,7 @@ class Config
 // for debug
 std::ostream&	operator<<(std::ostream& os, const Config& conf);
 std::ostream&	operator<<(std::ostream& os, const ServerConf& server_conf);
-
+std::ostream&	operator<<(std::ostream& os, const LocationConf& location_conf);
+std::ostream&	operator<<(std::ostream& os, const RedirectConf& redirect_conf);
 
 #endif

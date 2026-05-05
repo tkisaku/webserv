@@ -5,7 +5,7 @@
 #include <iostream>
 #include <stdexcept>
 
-int json_parser_core(const std::string& confFileName)
+int server_core(const std::string& confFileName)
 {
 	std::ifstream ifs(confFileName.c_str());
 	if (!ifs) throw std::runtime_error("file open failed");
@@ -13,16 +13,13 @@ int json_parser_core(const std::string& confFileName)
 	IJSONValue* value = 0;
 	try
 	{
-		value = json_parser(ifs);
-		std::cout << *value << std::endl;
-		Config	config(value);
-		std::cout << config << std::endl;
-		delete value;
+		Config	config(json_parser(ifs));
+		//std::cout << config << std::endl;
+
 		return (0);
 	}
 	catch (std::exception& e)
 	{
-		delete value;
 		std::cerr << e.what() << std::endl;
 		return (1);
 	}
@@ -37,7 +34,7 @@ int main(int argc, char* argv[])
 	}
 	try
 	{
-		json_parser_core(argv[1]);
+		server_core(argv[1]);
 	}
 	catch (std::exception& e)
 	{

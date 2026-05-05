@@ -60,10 +60,12 @@ class ServerConf
 class Config
 {
 	public:
-		Config(const IJSONValue* obj);
+		Config(IJSONValue* obj): obj_(obj) {}
+		~Config() { delete obj_;}
 		const std::vector<ServerConf>&	servers(void) const { return (servers_); }
 	private:
 		std::vector<ServerConf>	servers_; // is std::vector<Server> servers_;
+		IJSONValue* obj_;
 };
 
 // for debug

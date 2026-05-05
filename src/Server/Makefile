@@ -7,6 +7,7 @@ SRCS	=	server_main.cpp \
 
 INCDIRS	=	../../include
 
+OBJDIR	=	obj
 OBJS	= $(patsubst %.cpp, $(OBJDIR)/%.o, $(SRCS))
 
 CXX		=	c++
@@ -15,11 +16,11 @@ RM		=	rm -f
 RMDIR	=	rm -rf
 
 $(NAME): $(OBJS)
-	$(CXX) $(CXXFLAGS) $^ -o $@
+	$(CXX) $(CXXFLUG) $^ -o $@
 
 $(OBJS): $(OBJDIR)/%.o: %.cpp
 	@mkdir -p $(dir $@)
-	$(CXX) $(CXXFLAGS) -c $< -o $@
+	$(CXX) $(CXXFLUG) -c $< -o $@
 
 clean:
 	@$(RMDIR) $(OBJDIR)

@@ -13,7 +13,7 @@
 #include "ResponseBuilder.hpp"
 
 Server::Server(const Config& config)
-:config_(config), connection_manager_(poller_)
+:connection_manager_(poller_), config_(config)
 {
 	
 }

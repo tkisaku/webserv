@@ -12,8 +12,7 @@ int server_core(const std::string& confFileName)
 	try
 	{
 		Config	config(JSONParser()(ifs));
-		//std::cout << config << std::endl;
-
+		std::cout << config << std::endl;
 		return (0);
 	}
 	catch (std::exception& e)

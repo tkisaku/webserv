@@ -1,5 +1,5 @@
 
-#include "TCPEchoServer.hpp"
+#include "Server.hpp"
 
 #include <netinet/in.h>
 #include <sys/socket.h>
@@ -12,7 +12,7 @@
 #include "HTTP.hpp"
 #include "ResponseBuilder.hpp"
 
-TCPEchoServer::TCPEchoServer(std::vector<unsigned short> ports)
+Server::Server(std::vector<unsigned short> ports)
 	: connection_manager_(poller_)
 {
 	for (std::vector<unsigned short>::const_iterator it = ports.begin();
@@ -20,7 +20,7 @@ TCPEchoServer::TCPEchoServer(std::vector<unsigned short> ports)
 		connection_manager_.add(new Connection(*it));
 }
 
-void TCPEchoServer::start(void)
+void Server::start(void)
 {
 	try
 	{
@@ -41,7 +41,7 @@ void TCPEchoServer::start(void)
 	}
 }
 
-void TCPEchoServer::process_state(Connection* fd, int fired_fd)
+void Server::process_state(Connection* fd, int fired_fd)
 {
 	switch (fd->state)
 	{
@@ -86,7 +86,7 @@ Connection* accept(int fd)
 
 }  // namespace
 
-void TCPEchoServer::process_listening_clinet(Connection* fd)
+void Server::process_listening_clinet(Connection* fd)
 {
 	if (fd->state != Connection::LISTENING_CLINENT) return;
 	Connection* new_connection = accept(fd->sock_fd_);
@@ -114,7 +114,7 @@ int build_request(HttpRequest& req, const std::string& string) {}
 }  // namespace
 
 // str -> req -> res -> ?cgi connection
-void TCPEchoServer::process_recieving_request(Connection* conn)
+void Server::process_recieving_request(Connection* conn)
 {
 	std::string message = recieve(conn->sock_fd_);
 	build_request(conn->req_, message);
@@ -147,7 +147,7 @@ void TCPEchoServer::process_recieving_request(Connection* conn)
 	exit(1);
 }
 
-void TCPEchoServer::process_writing_cgi(Connection* conn)
+void Server::process_writing_cgi(Connection* conn)
 {
 	try
 	{
@@ -165,7 +165,7 @@ void TCPEchoServer::process_writing_cgi(Connection* conn)
 	}
 }
 
-void TCPEchoServer::process_reading_cgi(Connection *conn)
+void Server::process_reading_cgi(Connection* conn)
 {
 	try
 	{
@@ -177,7 +177,7 @@ void TCPEchoServer::process_reading_cgi(Connection *conn)
 			conn->state = Connection::SENDING_RESPONSE;
 		}
 	}
-	catch(const std::exception& e)
+	catch (const std::exception& e)
 	{
 		std::cerr << e.what() << '\n';
 		if (conn->cgi_write_ != -1) connection_manager_.unregister_cgi_in(conn);
@@ -198,7 +198,7 @@ std::size_t send(int fd, const std::string& message)
 }
 }  // namespace
 
-void TCPEchoServer::process_sending_response(Connection* fd)
+void Server::process_sending_response(Connection* fd)
 {
 	std::string res_str = fd->res_.to_str();
 	ssize_t sent_bytes = send(fd->sock_fd_, res_str);

@@ -16,15 +16,11 @@ struct HttpRequest
 	enum PhaseState
 	{
 		PS_METHOD,
-		PS_SPACEPS_BEFORE_REQ_TARGET,
 		PS_REQUEST_TARGET,
 		PS_HTTP_VERSION,
-		PS_REQUEST_LINE_CRLF,
 		PS_FIELD_LINE_START,  // phase that judge no field line or not
 		PS_FIELD_LINE_NAME,
-		PS_FIELD_LINE_COLON,
 		PS_FIELD_LINE_VALUE,
-		PS_FIELD_LINE_CRLF,	 // back to PS_FIELD_LINE_START
 		PS_FIELD_LINE_EXTRA_CRLF,
 		PS_BODY_START,	// phase that judge no body or not
 		PS_BODY,		// count until Content-Length to determine body is fed
@@ -49,6 +45,8 @@ struct HttpRequest
 	PhaseState phase;
 	std::string tmpToken;  // temporary buffer before determination
 	std::string tmpName;   // tmp buf for header. ex) Host:
+	size_t contentLength;
+	
 };
 
 HttpRequest::PhaseState feed(HttpRequest &req, const char *buf);

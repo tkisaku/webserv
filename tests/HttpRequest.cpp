@@ -48,22 +48,25 @@ TEST(HttpRequestTest, Basic)
 	HttpRequest req;
 	std::string body = "body";
 
-	assertFeeding(
-		req,
-		{
-			{"GET", HttpRequest::PS_SPACEPS_BEFORE_REQ_TARGET},
-			{" ", HttpRequest::PS_REQUEST_TARGET},
-			{"/dummy-content.html", HttpRequest::PS_HTTP_VERSION},
-			{" HTTP/1.0", HttpRequest::PS_REQUEST_LINE_CRLF},
-			{"\r\n", HttpRequest::PS_FIELD_LINE_START},
-			{"key: value\r\n", HttpRequest::PS_FIELD_LINE_CRLF},
-			{"Content-Length: 4\r\n", HttpRequest::PS_FIELD_LINE_EXTRA_CRLF},
-			{"\r\n", HttpRequest::PS_BODY_START},
-			{body, HttpRequest::PS_COMPLETE},
-		});
+	assertFeeding(req,
+				  {
+					  {"GET ", HttpRequest::PS_REQUEST_TARGET},
+					  {"/dummy-content.html?q=running+shoes&color=red&size=10 ",
+					   HttpRequest::PS_HTTP_VERSION},
+					  {"HTTP/1.0\r\n", HttpRequest::PS_FIELD_LINE_START},
+					  {"ke", HttpRequest::PS_FIELD_LINE_NAME},
+					  {"y:", HttpRequest::PS_FIELD_LINE_VALUE},
+					  {" value\r\n", HttpRequest::PS_FIELD_LINE_START},
+					  {"Co", HttpRequest::PS_FIELD_LINE_NAME},
+					  {"ntent-Length:", HttpRequest::PS_FIELD_LINE_VALUE},
+					  {" 4\r\n", HttpRequest::PS_FIELD_LINE_START},
+					  {"\r\n", HttpRequest::PS_BODY_START},
+					  {body, HttpRequest::PS_COMPLETE},
+				  });
 
 	EXPECT_EQ(req.method, Method::GET);
 	EXPECT_EQ(req.path, "/dummy-content.html");
+	EXPECT_EQ(req.queryStr, "q=running+shoes&color=red&size=10");
 	EXPECT_EQ(req.httpVersion, "HTTP/1.0");
 	EXPECT_EQ(getHeader(req, "key"), "value");
 	EXPECT_EQ(getHeader(req, "Content-Length"), "4");

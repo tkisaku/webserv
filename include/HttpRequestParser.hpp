@@ -35,6 +35,11 @@ class HttpRequestParser
 		// and so on... ...
 	};
 
+	HttpRequestParser();
+	HttpRequestParser(const HttpRequestParser &other);
+	HttpRequestParser &operator=(const HttpRequestParser &other);
+	~HttpRequestParser();
+
 	PhaseState feed(const char *buf);
 	PhaseState getPhase();
 	const HttpRequest &getHttpRequest() const;
@@ -49,6 +54,7 @@ class HttpRequestParser
 
 	void setError(StatusCode code);
 	ConsumeResult consumeToken(const std::string &token);
+	void consume_prefix_ows();
 	void storeField(const std::string &name, const std::string &value);
 
 	void parse_METHOD();
@@ -60,6 +66,8 @@ class HttpRequestParser
 	void parse_BODY_START();
 	void parse_BODY();
 
+	// TODO
+	// HttpRequest req&;
 	HttpRequest req;
 	int errorCode;
 	PhaseState phase;

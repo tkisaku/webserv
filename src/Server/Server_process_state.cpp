@@ -6,9 +6,9 @@
 void Server::process_state(Connection* conn, int fired_fd)
 {
 	(void)fired_fd;
-	switch (conn->state)
+	switch (conn->state())
 	{
-		case (Connection::RECIEVE_REQUEST):
+		case (Connection::RECIEVING_REQUEST):
 			process_recieving_request(conn);
 			break;
 		case (Connection::SENDING_RESPONSE):
@@ -76,35 +76,25 @@ namespace
 // str -> req -> res -> ?cgi connection
 void	Server::process_recieving_request(Connection* conn)
 {
-	std::string	message = recieve(conn->sock_fd);
+	std::string	message = recieve(conn->sock_fd());
 	Logger::debug() << "recieved message:" << message;
-	conn->parse_request(message);
-	switch (conn->state)
+	if (conn->req_.step != HttpRequest::COMPLETE) return;
+	conn->builder_.build_response(conn->res_, conn->req_);
+	if (conn->res_.step == HttpResponse::REQUESTING_CGI)
 	{
-		case (Connection::IO_CGI):
-			break ;
-		case (Connection::BUILD_RESPONSE):
-			break ;
-		default:
-			std::logic_error("unexpected states");
+		conn->builder_.launch_cgi(conn);
+		connection_manager_.register_cgi_in(conn);
+		connection_manager_.register_cgi_out(conn);
+		// add cgi conn to poller. don't remove client conn from poller
+		conn->state = Connection::IO_CGI;
+		return;
 	}
-	//if (conn->req_.step != HttpRequest::COMPLETE) return;
-	//conn->builder_.build_response(conn->res_, conn->req_);
-	//if (conn->res_.step == HttpResponse::REQUESTING_CGI)
-	//{
-	//	conn->builder_.launch_cgi(conn);
-	//	connection_manager_.register_cgi_in(conn);
-	//	connection_manager_.register_cgi_out(conn);
-	//	// add cgi conn to poller. don't remove client conn from poller
-	//	conn->state = Connection::IO_CGI;
-	//	return;
-	//}
-	//else if (conn->res_.step == HttpResponse::COMPLETE)
-	//{
-	//	conn->state = Connection::SENDING_RESPONSE;
-	//	// size_t sent等送信用データの初期化
-	//	return;
-	//}
+	else if (conn->res_.step == HttpResponse::COMPLETE)
+	{
+		conn->state = Connection::SENDING_RESPONSE;
+		// size_t sent等送信用データの初期化
+		return;
+	}
 }
 
 //void Server::process_writing_cgi(Connection* conn)
@@ -162,12 +152,12 @@ namespace
 void Server::process_sending_response(Connection* conn)
 {
 	std::string	messaage = "it is message from server";
-	ssize_t	sent_bytes = send(conn->sock_fd, messaage);
+	ssize_t	sent_bytes = send(conn->sock_fd(), messaage);
 	if (sent_bytes < 0)
 		throw (std::runtime_error("failed to send()"));
-	Logger::debug() << "send message \"" << messaage << "\" to client:" << conn->sock_fd;
-	conn->sending_offset += sent_bytes;
-	if (conn->sending_offset < 15)
+	Logger::debug() << "send message \"" << messaage << "\" to client:" << conn->sock_fd();
+	conn->update_sending_offset(sent_bytes);
+	if (conn->sending_offset() < 15)
 		return ;
 	connection_manager_.remove(conn);
 	//std::string res_str = fd->res.to_str();

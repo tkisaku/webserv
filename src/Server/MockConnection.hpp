@@ -3,7 +3,7 @@
 
 # include <string>
 # include <stdexcept>
-
+# include <sys/types.h>
 
 struct MockHttpRequest
 {
@@ -20,7 +20,11 @@ class MockRequestParser
 			PS_COMPLETE
 		};
 		MockRequestParser(MockHttpRequest& req): step_(_PS_IN_PROGESS_), req_(req) {}
-		void	parse(const std::string& message);
+		void	parse(const std::string& message)
+		{
+			req_.body = message;
+			step_ = PS_COMPLETE;
+		}
 		Step	step(void) const { return (step_); }
 	private:
 		Step				step_;
@@ -29,7 +33,8 @@ class MockRequestParser
 
 struct MockHttpResponse
 {
-	const std::string&	to_str(void) const { return ("MockHttpResponse"); }
+	const std::string&	to_str(void) const { return (body); }
+	std::string	body;
 };
 
 class MockResponseBuilder
@@ -42,14 +47,18 @@ class MockResponseBuilder
 			BI_COMPLETE
 		};
 		MockResponseBuilder(MockHttpResponse& res): res_(res) {}
-		void	build(const MockHttpRequest& req);
+		void	build(const MockHttpRequest& req)
+		{
+			res_.body = req.body;
+			step_ = BI_COMPLETE;
+		}
 		Step	step(void) const { return (step_); }
 	private:
 		Step				step_;
 		MockHttpResponse&	res_;
 };
 
-class Connection
+struct Connection
 {
 	public:
 		enum State
@@ -57,9 +66,9 @@ class Connection
 			RECIEVING_REQUEST,
 			BUILDING_RESPONSE,
 			IO_CGI,
-			SENDING_RESPONSE,
+			SENDING_RESPONSE
 		};
-		Connection(int fd): state_(RECIEVING_REQUEST), sock_fd_(fd), req_parser_(req_), res_builder_(res_) {}
+		Connection(int fd): state(RECIEVING_REQUEST), sock_fd(fd), req_parser_(req), res_builder_(res) {}
 		void	parse_request(const std::string& message)
 		{
 			req_parser_.parse(message);
@@ -68,27 +77,18 @@ class Connection
 		{
 			res_builder_.build(req);
 		}
-		int		sock_fd(void) const { return (sock_fd_); }
-		State	state(void) const { return (state_); }
-		const MockHttpRequest&	req(void) const { return (req_); }
-		size_t					sending_offset(void) const { return (sending_offset_); }
-		void					update_sending_offset(size_t offset) { sending_offset_ += offset; }
-		bool					is_parse_coomplete(void) const { return (req_parser_.step() == MockRequestParser::PS_COMPLETE); }
-		bool					is_cgi(void) const { return (res_builder_.step() == MockResponseBuilder::BI_REQUEST_CGI); }
-		void					process_state(void)
-		{
-			if (state_ == )
-		}
+		bool	is_parse_complete(void) const { return (req_parser_.step() == MockRequestParser::PS_COMPLETE); }
+		bool	is_cgi(void) const { return (res_builder_.step() == MockResponseBuilder::BI_REQUEST_CGI); }
+		State	state;
+		int		sock_fd;
+		size_t	sending_offset;
+		pid_t	pid;
+		int		cgi_write;
+		int		cgi_read;
+		MockHttpRequest		req;
+		MockHttpResponse	res;
 	private:
-		State	state_;
-		int		sock_fd_;
-		size_t	sending_offset_;
-		pid_t	pid_;
-		int		cgi_write_;
-		int		cgi_read_;
-		MockHttpRequest		req_;
 		MockRequestParser	req_parser_;
-		MockHttpResponse	res_;
 		MockResponseBuilder	res_builder_;
 };
 

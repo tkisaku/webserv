@@ -2,6 +2,7 @@ NAME	=	server_module
 
 SRCS	=	server_main.cpp \
 			Server.cpp \
+			Server_process_state.cpp \
 			ConnectionManager.cpp \
 			../config/Config.cpp \
 			../Poller/Poller.cpp \
@@ -9,13 +10,16 @@ SRCS	=	server_main.cpp \
 
 VPATH	=	. : ../config : ../Poller : ../Logger
 
-INCDIRS	=	../../include
+INCDIRS	=	../../include \
+			./
+
+INC_FLAGS = $(patsubst %, -I%, $(INCDIRS))
 
 OBJDIR	=	obj
 OBJS	=	$(addprefix $(OBJDIR)/, $(notdir $(SRCS:.cpp=.o)))
 
 CXX		=	c++
-CXXFLUG	=	-I$(INCDIRS) -Wall -Werror -Wextra -std=c++98 -pedantic-errors
+CXXFLUG	=	$(INC_FLAGS) -Wall -Werror -Wextra -std=c++98 -pedantic-errors
 RM		=	rm -f
 RMDIR	=	rm -rf
 

@@ -7,7 +7,7 @@
 
 struct Connection
 {
-	Connection(int fd): sock_fd(fd) {}
+	Connection(int fd): state(RECIEVING_REQUEST), sock_fd(fd) {}
 	enum State
 	{
 		RECIEVING_REQUEST,
@@ -15,6 +15,7 @@ struct Connection
 		IO_CGI
 	}		state;
 	int		sock_fd;
+	size_t	sending_offset;
 	pid_t	pid;
 	int		cgi_write;
 	int		cgi_read;

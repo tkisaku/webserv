@@ -18,9 +18,8 @@ class Server
 		Server(const Server&);
 		Server &operator=(const Server&);
 		void	process_state(Connection* fd, int fired_fd);
-		//void	process_listening_clinet(Connection* fd);
-		//void	process_recieving_request(Connection* fd);
-		//void	process_sending_response(Connection* fd);
+		void	process_recieving_request(Connection* fd);
+		void	process_sending_response(Connection* fd);
 		//void	process_writing_cgi(Connection* fd);
 		//void	process_reading_cgi(Connection* fd);
 		Poller				poller_;

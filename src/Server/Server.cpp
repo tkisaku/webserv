@@ -4,23 +4,69 @@
 #include <netinet/in.h>
 #include <sys/socket.h>
 #include <sys/types.h>
+#include <unistd.h>
 
 #include <iostream>
 #include <stdexcept>
 #include <string>
+#include <cstring>
 
-#include "HTTP.hpp"
-#include "ResponseBuilder.hpp"
+//#include "HTTP.hpp"
+//#include "ResponseBuilder.hpp"
+
+namespace
+{
+	void init_socket_address(struct sockaddr_in &addr, in_addr_t ip_addr, unsigned short port_number)
+	{
+		memset(&addr, 0, sizeof(addr));
+		addr.sin_family = AF_INET;
+		addr.sin_addr.s_addr = ip_addr;
+		addr.sin_port = htons(port_number);
+	}
+
+	int	open_listen_sock_fd(unsigned short port_number)
+	{
+		int	fd = socket(PF_INET, SOCK_STREAM, IPPROTO_TCP);
+		if (fd < 0)
+			throw std::runtime_error("socket() failed");
+		int opt = 1;
+		if (setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt)) < 0)
+			throw std::runtime_error("setsockopt() failed");
+		struct sockaddr_in	addr;
+		init_socket_address(addr, htonl(INADDR_ANY), port_number);
+		if (bind(fd, reinterpret_cast<struct sockaddr *>(&addr), sizeof(addr)) < 0)
+			throw std::runtime_error("bind() failed");
+		static const std::size_t MAX_PENDING = 5;
+		if (listen(fd, MAX_PENDING) < 0)
+			throw std::runtime_error("listen() failed");
+		return (fd);
+	}
+}
 
 Server::Server(const Config& config)
 :connection_manager_(poller_), config_(config)
 {
-	
+	try
+	{
+		for (std::map<int, ServerConf>::const_iterator it = config_.servers().begin(); it != config_.servers().end(); ++it)
+			fd_port_map_.insert(std::make_pair(it->first, open_listen_sock_fd(it->first)));
+	}
+	catch (std::runtime_error& e)
+	{
+		for (std::map<int, int>::iterator it = fd_port_map_.begin(); it != fd_port_map_.end(); ++it)
+			close(it->second);
+		throw ;
+	}
 }
+
+Server::~Server()
+{}
 
 void	Server::start(void)
 {
 	std::cout << "server start!" << std::endl;
+	for (std::map<int, int>::const_iterator it = fd_port_map_.begin(); it != fd_port_map_.end(); ++it)
+		std::cout << "fd " << it->first << ": port " <<it->second << std::endl; 
 	std::cout << "server finished" << std::endl;
 	return ;
 	try

@@ -13,9 +13,9 @@ int server_core(const std::string& confFileName)
 		std::ifstream ifs(confFileName.c_str());
 		if (!ifs) throw std::runtime_error("file open failed");
 		Config	config(JSONParser()(ifs));
-		std::cout << "Config:\n" << config << std::endl;
-		//Server	server(config);
-		//server.start();
+		//std::cout << "Config:\n" << config << std::endl;
+		Server	server(config);
+		server.start();
 		return (0);
 	}
 	catch (std::exception& e)

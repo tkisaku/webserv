@@ -5,7 +5,7 @@ void HttpRequestParser::parse_HTTP_VERSION()
 	static const std::string ver = "HTTP/1.0";
 
 	consume_prefix_ows();
-	switch (consumeToken("HTTP/1.0\r\n"))
+	switch (consumeToken(ver + CRLF))
 	{
 		case MACTCHED:
 		{

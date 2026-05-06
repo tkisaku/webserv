@@ -12,12 +12,9 @@ void validate(const std::string& token,
 			  const std::string& expected_result)
 {
 	HttpRequestParser req_p;
-	std::cout << "fire!!!!!!!" << std::endl;
 	advanceTo(req_p, HttpRequestParser::PS_HTTP_VERSION);
 
-	AssertSet set = {token, expected_phase};
-	assertFeedingByChar(req_p, set);
-
+	EXPECT_EQ(req_p.feed(token.c_str()), expected_phase);
 	const HttpRequest req = req_p.getHttpRequest();
 	EXPECT_EQ(req.httpVersion, expected_result);
 }

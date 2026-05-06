@@ -23,11 +23,11 @@ TEST(HttpRequest, Basic)
 					HttpRequestParser::PS_HTTP_VERSION},
 				   {"HTTP/1.0\r\n", HttpRequestParser::PS_FIELD_LINE_START},
 				   // field-line
-				   {"ke", HttpRequestParser::PS_FIELD_LINE_NAME},
-				   {"y:", HttpRequestParser::PS_FIELD_LINE_VALUE},
+				   {"k", HttpRequestParser::PS_FIELD_LINE_NAME},
+				   {"ey:", HttpRequestParser::PS_FIELD_LINE_VALUE},
 				   {" value\r\n", HttpRequestParser::PS_FIELD_LINE_START},
-				   {"Co", HttpRequestParser::PS_FIELD_LINE_NAME},
-				   {"ntent-Length:", HttpRequestParser::PS_FIELD_LINE_VALUE},
+				   {"C", HttpRequestParser::PS_FIELD_LINE_NAME},
+				   {"ontent-Length:", HttpRequestParser::PS_FIELD_LINE_VALUE},
 				   {" 4\r\n", HttpRequestParser::PS_FIELD_LINE_START},
 				   {"\r\n", HttpRequestParser::PS_BODY_START},
 				   // body

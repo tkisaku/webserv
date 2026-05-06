@@ -8,7 +8,7 @@ void Server::process_state(Connection* conn, int fired_fd)
 	(void)fired_fd;
 	switch (conn->state)
 	{
-		case (Connection::RECIEVING_REQUEST):
+		case (Connection::RECIEVE_REQUEST):
 			process_recieving_request(conn);
 			break;
 		case (Connection::SENDING_RESPONSE):
@@ -78,9 +78,16 @@ void	Server::process_recieving_request(Connection* conn)
 {
 	std::string	message = recieve(conn->sock_fd);
 	Logger::debug() << "recieved message:" << message;
-	conn->state = Connection::SENDING_RESPONSE;
-	return ;
-	//build_request(conn->req_, message);
+	conn->parse_request(message);
+	switch (conn->state)
+	{
+		case (Connection::IO_CGI):
+			break ;
+		case (Connection::BUILD_RESPONSE):
+			break ;
+		default:
+			std::logic_error("unexpected states");
+	}
 	//if (conn->req_.step != HttpRequest::COMPLETE) return;
 	//conn->builder_.build_response(conn->res_, conn->req_);
 	//if (conn->res_.step == HttpResponse::REQUESTING_CGI)

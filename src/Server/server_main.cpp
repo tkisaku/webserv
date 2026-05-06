@@ -1,19 +1,23 @@
 #include "JSONParser.hpp"
 #include "Config.hpp"
 #include "Server.hpp"
+#include "Logger.hpp"
 #include <fstream>
 #include <iostream>
 #include <stdexcept>
 
-int server_core(const std::string& confFileName)
+int server_core(const std::string& conf_file_name)
 {
+	Logger::setLevel(DEBUG_LEVEL);
 	try
 	{
-		std::ifstream ifs(confFileName.c_str());
+		std::ifstream ifs(conf_file_name.c_str());
 		if (!ifs) throw std::runtime_error("file open failed");
+		Logger::debug() << "success to open file" << conf_file_name;
 		Config	config(JSONParser()(ifs));
-		//std::cout << "Config:\n" << config << std::endl;
+		Logger::debug() << "Config:" << config;
 		Server	server(config);
+		Logger::debug() << "success to construct server instance";
 		server.start();
 		return (0);
 	}

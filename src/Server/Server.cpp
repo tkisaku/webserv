@@ -1,5 +1,6 @@
 
 #include "Server.hpp"
+#include "Logger.hpp"
 
 #include <netinet/in.h>
 #include <sys/socket.h>
@@ -49,6 +50,7 @@ namespace
 		unsigned int addr_size = sizeof(new_addr);
 		int new_fd = accept(listen_fd, reinterpret_cast<struct sockaddr*>(&new_addr), &addr_size);
 		if (new_fd < 0) std::runtime_error("accept() failed");
+		Logger::debug() << "accept new socket fd:" << new_fd;
 		return (new_fd);
 	}
 }
@@ -61,7 +63,7 @@ Server::Server(const Config& config)
 		for (std::map<int, ServerConf>::const_iterator it = config_.servers().begin(); it != config_.servers().end(); ++it)
 		{
 			int	listen_sock_fd = open_listen_sock_fd(it->first);
-			listen_fd_port_map_.insert(std::make_pair(it->first, listen_sock_fd));
+			listen_fd_port_map_.insert(std::make_pair(listen_sock_fd, it->first));
 			poller_.add(listen_sock_fd, Poller::READ);
 		}
 	}
@@ -81,12 +83,14 @@ Server::~Server()
 
 void	Server::start(void)
 {
-	std::cout << "server start!" << std::endl;
+	Logger::debug() << "server start the event loop";
+	for (std::map<int, int>::const_iterator it = listen_fd_port_map_.begin(); it != listen_fd_port_map_.end(); ++it)
+		Logger::debug() << "fd " << it->first << " : port " << it->second;
 	try
 	{
 		while (1)
 		{
-			std::vector<int>	fired_fd = poller_.poll(0);
+			std::vector<int>	fired_fd = poller_.poll(1);
 			for (std::vector<int>::iterator it = fired_fd.begin(); it != fired_fd.end(); it++)
 			{
 				if (listen_fd_port_map_.find(*it) != listen_fd_port_map_.end())
@@ -94,8 +98,14 @@ void	Server::start(void)
 					connection_manager_.add(new Connection(accept_connection_fd(*it)));
 					continue ;
 				}
-				Connection*	fired_conection = connection_manager_.connections_map().at(*it);
-				process_state(fired_conection, *it);
+				if (connection_manager_.connections_map().find(*it) != connection_manager_.connections_map().end())
+				{
+					Connection*	fired_conection = connection_manager_.connections_map().at(*it);
+					process_state(fired_conection, *it);
+					continue ;
+				}
+				Logger::error() << "unregisterd socket fd:" << *it;
+				throw (std::logic_error(""));
 			}
 		}
 	}

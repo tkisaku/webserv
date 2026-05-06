@@ -5,8 +5,9 @@ SRCS	=	server_main.cpp \
 			ConnectionManager.cpp \
 			../config/Config.cpp \
 			../Poller/Poller.cpp \
+			../Logger/Logger.cpp \
 
-VPATH	=	. : ../config : ../Poller
+VPATH	=	. : ../config : ../Poller : ../Logger
 
 INCDIRS	=	../../include
 

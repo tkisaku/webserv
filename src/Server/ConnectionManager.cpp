@@ -1,4 +1,5 @@
 #include "ConnectionsManager.hpp"
+#include "Logger.hpp"
 #include <stdexcept>
 
 namespace
@@ -20,6 +21,7 @@ void	ConnectionsManager::add(Connection* conn)
 	if (connections_map_.find(conn->sock_fd) != connections_map_.end())
 		throw (std::logic_error("already exists in map"));
 	connections_map_[conn->sock_fd] = conn;
+	Logger::debug() << "add new connection. sock fd:" << conn->sock_fd;
 }
 
 void	ConnectionsManager::remove(Connection* fd)

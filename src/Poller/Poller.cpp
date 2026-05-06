@@ -7,7 +7,7 @@
 #include <cstring>
 #include <stdexcept>
 
-Poller::Poller(void) : watching_fds_()
+Poller::Poller(void)
 {
 	epoll_fd_ = epoll_create1(0);
 	if (epoll_fd_ == -1) throw std::runtime_error("epoll_create1() failed");
@@ -17,17 +17,16 @@ Poller::~Poller() { close(epoll_fd_); }
 
 void Poller::add(int fd, Event event)
 {
-	watching_fds_.push_back(fd);
 	struct epoll_event ev;
 	memset(&ev, 0, sizeof(ev));
-	ev.events = event_to_flag(event);
+	ev.events = event_to_flag_(event);
 	ev.data.fd = fd;
 	if (epoll_ctl(epoll_fd_, EPOLL_CTL_ADD, fd, &ev) == -1)
 		throw std::runtime_error(std::string("epoll_ctl() failed: ") +
 								 strerror(errno));
 }
 
-uint32_t Poller::event_to_flag(Event event)
+uint32_t Poller::event_to_flag_(Event event)
 {
 	switch (event)
 	{
@@ -45,22 +44,13 @@ void Poller::remove(int fd)
 	if (epoll_ctl(epoll_fd_, EPOLL_CTL_DEL, fd, NULL) == -1)
 		throw std::runtime_error(std::string("epoll_ctl() failed: ") +
 								 strerror(errno));
-	for (std::vector<int>::iterator it = watching_fds_.begin();
-		 it != watching_fds_.end(); ++it)
-	{
-		if (*it == fd)
-		{
-			watching_fds_.erase(it);
-			return;
-		}
-	}
 }
 
 void Poller::modify(int fd, Event event)
 {
 	struct epoll_event ev;
 	memset(&ev, 0, sizeof(ev));
-	ev.events = event_to_flag(event);
+	ev.events = event_to_flag_(event);
 	ev.data.fd = fd;
 	if (epoll_ctl(epoll_fd_, EPOLL_CTL_MOD, fd, &ev) == -1)
 		throw std::runtime_error(std::string("epoll_ctl() failed: ") +

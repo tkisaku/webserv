@@ -16,7 +16,7 @@ class ConnectionsManager
 	void register_cgi_out(Connection* fd);
 	void unregister_cgi_in(Connection* fd);
 	void unregister_cgi_out(Connection* fd);
-	Connection* get(int socket_fd);
+	Connection*	get(int socket_fd);
 
 	private:
 	std::map<int, Connection*> connections_map_;

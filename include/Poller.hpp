@@ -1,7 +1,7 @@
 #ifndef POLLER2_HPP_
 #define POLLER2_HPP_
 
-#include <cstdint>
+#include <stdint.h>
 #include <vector>
 
 class Poller  // epoll version

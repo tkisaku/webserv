@@ -50,8 +50,8 @@ class ServerConf
 {
 	public:
 		ServerConf(const JSONObject& obj);
-		const std::vector<int>&	listens(void) const { return (listens_); }
-		std::size_t	client_max_body_size(void) const { return (client_max_body_size_); }
+		const std::set<int>&				listens(void) const { return (listens_); }
+		std::size_t							client_max_body_size(void) const { return (client_max_body_size_); }
 		const std::map<int, std::string>&	error_pages(void) const { return (error_pages_); }
 		const std::vector<LocationConf>&	locations(void) const { return (locations_); }
 	private:
@@ -59,7 +59,7 @@ class ServerConf
 		void	set_client_max_body_size_(const JSONObject& obj);
 		void	set_error_pages_(const JSONObject& obj);
 		void	set_locations_(const JSONObject& obj);
-		std::vector<int>			listens_;
+		std::set<int>				listens_;
 		std::size_t					client_max_body_size_;
 		std::map<int, std::string>	error_pages_;
 		std::vector<LocationConf>	locations_;
@@ -69,9 +69,9 @@ class Config
 {
 	public:
 		Config(const IJSONValue* obj);
-		const std::vector<ServerConf>&	servers(void) const { return (servers_); }
+		const std::map<int, ServerConf>&	servers(void) const { return (servers_); }
 	private:
-		std::vector<ServerConf>	servers_; // is std::vector<Server> servers_;
+		std::map<int, ServerConf>	servers_;
 };
 
 // for debug

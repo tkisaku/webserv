@@ -107,7 +107,7 @@ namespace
 		std::memset(&addr, 0, sizeof(addr));
 		addr.sin_family = AF_INET;
 		addr.sin_port = htons(static_cast<uint16_t>(port));
-		addr.sin_addr.s_addr = INADDR_ANY;
+		addr.sin_addr.s_addr = htonl(INADDR_ANY);
 		int result = bind(fd, (struct sockaddr*)&addr, sizeof(addr));
 		close(fd);
 		return (result == 0);

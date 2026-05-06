@@ -5,18 +5,23 @@ SRCS	=	server_main.cpp \
 			../config/Config.cpp \
 			../Poller/Poller.cpp \
 
+VPATH	=	. : ../config : ../Poller
+
 INCDIRS	=	../../include
 
 OBJDIR	=	obj
-OBJS	= $(patsubst %.cpp, $(OBJDIR)/%.o, $(SRCS))
+OBJS	=	$(addprefix $(OBJDIR)/, $(notdir $(SRCS:.cpp=.o)))
 
 CXX		=	c++
 CXXFLUG	=	-I$(INCDIRS) -Wall -Werror -Wextra -std=c++98 -pedantic-errors
 RM		=	rm -f
 RMDIR	=	rm -rf
 
+all: $(NAME)
+
 $(NAME): $(OBJS)
 	$(CXX) $(CXXFLUG) $^ -o $@
+	$(MAKE) clean
 
 $(OBJS): $(OBJDIR)/%.o: %.cpp
 	@mkdir -p $(dir $@)

@@ -12,7 +12,6 @@ class Server
 {
 	public:
 		Server(const Config& config);
-		Server(std::vector<unsigned short> ports); // 後で消す
 		~Server();
 		void	start(void);
 	private:
@@ -25,6 +24,7 @@ class Server
 		void	process_writing_cgi(Connection* fd);
 		void	process_reading_cgi(Connection* fd);
 		ConnectionsManager	connection_manager_;
+		std::map<int, int>	fd_port_map_;
 		Poller				poller_;
 		const Config&		config_;
 };

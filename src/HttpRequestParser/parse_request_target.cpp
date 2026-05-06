@@ -1,32 +1,10 @@
-#include <vector>
 #include <cstring>
-
+#include <vector>
 
 #include "HttpRequestParser.hpp"
-void HttpRequestParser::parse_METHOD()
+
+namespace
 {
-	std::vector<std::string> methods;  // TODO: this shoud be refactored
-	methods.push_back("GET");
-	methods.push_back("POST");
-	methods.push_back("DELETE");
-	size_t spacePos = tmpToken.find(' ');
-	if (spacePos == std::string::npos) return;
-
-	for (size_t i = 0; i < methods.size(); ++i)
-	{
-		if (consumeToken(methods[i]) == MACTCHED)
-		{
-			tmpToken.erase(0,
-						   1);	// TODO: this is for a space, refactor this
-			req.method = methods[i];
-			phase = PS_REQUEST_TARGET;
-			return;
-		}
-	}
-	return setError(BAD_REQUEST);
-}
-
-namespace  {
 // TODO: there should be better logic
 
 bool isPctEncoded(const std::string &s, size_t i)
@@ -106,12 +84,13 @@ bool validateQueryStr(const std::string &queryStr)
 	return true;
 }
 
-}
+}  // namespace
 
 // TODO: implement later
 // INFO: only implement origin-form, no absolute-form
 void HttpRequestParser::parse_REQUEST_TARGET()
 {
+	consume_prefix_ows();
 	const size_t CLIENT_MAX_URI_SIZE =
 		8192;  // TODO: add client_max_uri_size for ideal config
 	if (tmpToken.size() > CLIENT_MAX_URI_SIZE)
@@ -137,23 +116,4 @@ void HttpRequestParser::parse_REQUEST_TARGET()
 	req.path = path;
 	req.queryStr = queryStr;
 	phase = PS_HTTP_VERSION;
-}
-
-void HttpRequestParser::parse_HTTP_VERSION()
-{
-	std::string ver = "HTTP/1.0";
-
-	switch (consumeToken("HTTP/1.0\r\n"))
-	{
-		case MACTCHED:
-		{
-			req.httpVersion = ver;
-			phase = PS_FIELD_LINE_START;
-			break;
-		};
-		case NEED_MORE:
-			break;
-		case INVALID:
-			return setError(BAD_REQUEST);
-	}
 }

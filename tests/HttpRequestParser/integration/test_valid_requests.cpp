@@ -1,10 +1,9 @@
-#include "HttpRequestParser.hpp"
-
 #include <gtest/gtest.h>
 
 #include <vector>
 
 #include "../tests/HttpRequestParser/test_http_request_utils.hpp"
+#include "HttpRequestParser.hpp"
 #include "utils.hpp"
 
 // GET /dummy-content.html HTTP/1.0
@@ -15,26 +14,26 @@
 TEST(HttpRequest, Basic)
 {
 	HttpRequestParser req_p;
-	std::string body = "body";
 
-	assertFeeding(req_p,
-				  {
-					  // request-line
-					  {"GET ", HttpRequestParser::PS_REQUEST_TARGET},
-					  {"/dummy-content.html?q=running+shoes&color=red&size=10 ",
-					   HttpRequestParser::PS_HTTP_VERSION},
-					  {"HTTP/1.0\r\n", HttpRequestParser::PS_FIELD_LINE_START},
-					  // field-line
-					  {"ke", HttpRequestParser::PS_FIELD_LINE_NAME},
-					  {"y:", HttpRequestParser::PS_FIELD_LINE_VALUE},
-					  {" value\r\n", HttpRequestParser::PS_FIELD_LINE_START},
-					  {"Co", HttpRequestParser::PS_FIELD_LINE_NAME},
-					  {"ntent-Length:", HttpRequestParser::PS_FIELD_LINE_VALUE},
-					  {" 4\r\n", HttpRequestParser::PS_FIELD_LINE_START},
-					  {"\r\n", HttpRequestParser::PS_BODY_START},
-					  // body
-					  {body, HttpRequestParser::PS_COMPLETE},
-				  });
+	assertFeedingSets(
+		req_p, {
+				   // request-line
+				   {"GET ", HttpRequestParser::PS_REQUEST_TARGET},
+				   {"/dummy-content.html?q=running+shoes&color=red&size=10 ",
+					HttpRequestParser::PS_HTTP_VERSION},
+				   {"HTTP/1.0\r\n", HttpRequestParser::PS_FIELD_LINE_START},
+				   // field-line
+				   {"ke", HttpRequestParser::PS_FIELD_LINE_NAME},
+				   {"y:", HttpRequestParser::PS_FIELD_LINE_VALUE},
+				   {" value\r\n", HttpRequestParser::PS_FIELD_LINE_START},
+				   {"Co", HttpRequestParser::PS_FIELD_LINE_NAME},
+				   {"ntent-Length:", HttpRequestParser::PS_FIELD_LINE_VALUE},
+				   {" 4\r\n", HttpRequestParser::PS_FIELD_LINE_START},
+				   {"\r\n", HttpRequestParser::PS_BODY_START},
+				   // body
+				   {"b", HttpRequestParser::PS_BODY},
+				   {"ody", HttpRequestParser::PS_COMPLETE},
+			   });
 
 	const HttpRequest req = req_p.getHttpRequest();
 	EXPECT_EQ(req.method, "GET");
@@ -43,5 +42,5 @@ TEST(HttpRequest, Basic)
 	EXPECT_EQ(req.httpVersion, "HTTP/1.0");
 	EXPECT_EQ(req.headers.at("key"), "value");
 	EXPECT_EQ(req.headers.at(toLower("Content-Length")), "4");
-	EXPECT_EQ(req.body, body);
+	EXPECT_EQ(req.body, "body");
 };

@@ -68,10 +68,19 @@ class ServerConf
 class Config
 {
 	public:
+<<<<<<< feat/cgi-Server
 		Config(const IJSONValue* obj);
 		const std::map<int, ServerConf>&	servers(void) const { return (servers_); }
 	private:
 		std::map<int, ServerConf>	servers_;
+=======
+		Config(IJSONValue* conf_json_value);
+		~Config() { delete conf_json_value_;}
+		const std::vector<ServerConf>&	servers(void) const { return (servers_); }
+	private:
+		std::vector<ServerConf>	servers_; // is std::vector<Server> servers_;
+		IJSONValue* conf_json_value_;
+>>>>>>> feat/Server
 };
 
 // for debug

@@ -2,6 +2,7 @@ NAME	=	server_module
 
 SRCS	=	server_main.cpp \
 			Server.cpp \
+			ConnectionManager.cpp \
 			../config/Config.cpp \
 			../Poller/Poller.cpp \
 

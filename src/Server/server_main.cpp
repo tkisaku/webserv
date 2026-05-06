@@ -7,7 +7,6 @@
 
 int server_core(const std::string& confFileName)
 {
-	
 	try
 	{
 		std::ifstream ifs(confFileName.c_str());
@@ -32,14 +31,5 @@ int main(int argc, char* argv[])
 		std::cerr << "Usage: " << std::string(argv[0]) << " <config file path>" << std::endl;
 		return (1);
 	}
-	try
-	{
-		server_core(argv[1]);
-	}
-	catch (std::exception& e)
-	{
-		std::cerr << "Error:" << e.what() << std::endl;
-		return (1);
-	}
-	return (0);
+	return (server_core(argv[1]));
 }

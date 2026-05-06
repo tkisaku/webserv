@@ -41,6 +41,16 @@ namespace
 			throw std::runtime_error("listen() failed");
 		return (fd);
 	}
+
+
+	int	accept_connection_fd(int listen_fd)
+	{
+		struct sockaddr_in new_addr;
+		unsigned int addr_size = sizeof(new_addr);
+		int new_fd = accept(listen_fd, reinterpret_cast<struct sockaddr*>(&new_addr), &addr_size);
+		if (new_fd < 0) std::runtime_error("accept() failed");
+		return (new_fd);
+	}
 }
 
 Server::Server(const Config& config)
@@ -49,76 +59,88 @@ Server::Server(const Config& config)
 	try
 	{
 		for (std::map<int, ServerConf>::const_iterator it = config_.servers().begin(); it != config_.servers().end(); ++it)
-			fd_port_map_.insert(std::make_pair(it->first, open_listen_sock_fd(it->first)));
+		{
+			int	listen_sock_fd = open_listen_sock_fd(it->first);
+			listen_fd_port_map_.insert(std::make_pair(it->first, listen_sock_fd));
+			poller_.add(listen_sock_fd, Poller::READ);
+		}
 	}
 	catch (std::runtime_error& e)
 	{
-		for (std::map<int, int>::iterator it = fd_port_map_.begin(); it != fd_port_map_.end(); ++it)
+		for (std::map<int, int>::iterator it = listen_fd_port_map_.begin(); it != listen_fd_port_map_.end(); ++it)
 			close(it->second);
 		throw ;
 	}
 }
 
 Server::~Server()
-{}
+{
+	for (std::map<int, int>::iterator it = listen_fd_port_map_.begin(); it != listen_fd_port_map_.end(); ++it)
+		close(it->second);
+}
 
 void	Server::start(void)
 {
 	std::cout << "server start!" << std::endl;
-	for (std::map<int, int>::const_iterator it = fd_port_map_.begin(); it != fd_port_map_.end(); ++it)
-		std::cout << "fd " << it->first << ": port " <<it->second << std::endl; 
-	std::cout << "server finished" << std::endl;
-	return ;
 	try
 	{
 		while (1)
 		{
-			std::vector<int>	fired_sockets = poller_.poll(1);
-			for (std::vector<int>::iterator it = fired_sockets.begin(); it != fired_sockets.end(); it++)
+			std::vector<int>	fired_fd = poller_.poll(0);
+			for (std::vector<int>::iterator it = fired_fd.begin(); it != fired_fd.end(); it++)
 			{
-				Connection* fired_fd = connection_manager_.get(*it);
-				process_state(fired_fd, *it);
+				if (listen_fd_port_map_.find(*it) != listen_fd_port_map_.end())
+				{
+					connection_manager_.add(new Connection(accept_connection_fd(*it)));
+					continue ;
+				}
+				Connection*	fired_conection = connection_manager_.connections_map().at(*it);
+				process_state(fired_conection, *it);
 			}
 		}
 	}
-	catch (std::runtime_error& e)
+	catch (std::exception& e)
 	{
 		// connection_manager_.destroy_all();
 		throw ;
 	}
 }
 
-//void Server::process_state(Connection* fd, int fired_fd)
-//{
-//	switch (fd->state)
-//	{
-//		case (Connection::State::LISTENING_CLINENT):
-//			process_listening_clinet(fd);
-//			break;
-//		case (Connection::State::RECIEVING_REQUEST):
-//			process_recieving_request(fd);
-//			break;
-//		case (Connection::State::SENDING_RESPONSE):
-//			process_sending_response(fd);
-//			break;
-//		case (Connection::State::IO_CGI):
-//			if (fd->cgi_write_ == fired_fd)
-//			{
-//				process_writing_cgi(fd);
-//				break;
-//			}
-//			else if (fd->cgi_read_ == fired_fd)
-//			{
-//				process_reading_cgi(fd);
-//				break;
-//			}
-//		default:
-//			throw std::runtime_error("");
-//	}
-//}
 
-//namespace
-//{
+void Server::process_state(Connection* conn, int fired_fd)
+{
+	(void)fired_fd;
+	std::cout << "process state!" << std::endl;
+	return ;
+	switch (conn->state)
+	{
+		//case (Connection::State::LISTENING_CLINENT):
+		//	process_listening_clinet(fd);
+		//	break;
+		//case (Connection::State::RECIEVING_REQUEST):
+		//	process_recieving_request(fd);
+		//	break;
+		//case (Connection::State::SENDING_RESPONSE):
+		//	process_sending_response(fd);
+		//	break;
+		//case (Connection::State::IO_CGI):
+		//	if (fd->cgi_write_ == fired_fd)
+		//	{
+		//		process_writing_cgi(fd);
+		//		break;
+		//	}
+		//	else if (fd->cgi_read_ == fired_fd)
+		//	{
+		//		process_reading_cgi(fd);
+		//		break;
+		//	}
+		default:
+			throw std::runtime_error("");
+	}
+}
+
+namespace
+{
 //Connection* accept(int fd)
 //{
 //	struct sockaddr_in new_addr;
@@ -130,8 +152,7 @@ void	Server::start(void)
 //	// std::cout << "accepted new socket " << *this << std::endl;   return (new
 //	return new Connection(fd, Connection::RECIEVING_REQUEST);
 //}
-
-//}  // namespace
+}  // namespace
 
 //void Server::process_listening_clinet(Connection* fd)
 //{

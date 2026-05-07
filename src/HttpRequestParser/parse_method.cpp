@@ -7,6 +7,7 @@ static const int METHODS_COUNT = 3;
 
 void HttpRequestParser::parse_METHOD()
 {
+	//TODO: this is shit
 	size_t spacePos = tmpToken.find(' ');
 	if (spacePos == std::string::npos) return;
 
@@ -19,5 +20,5 @@ void HttpRequestParser::parse_METHOD()
 			return;
 		}
 	}
-	return setError(BAD_REQUEST);
+	return setError(SC_BAD_REQUEST);
 }

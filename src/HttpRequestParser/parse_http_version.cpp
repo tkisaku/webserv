@@ -16,6 +16,6 @@ void HttpRequestParser::parse_HTTP_VERSION()
 		case NEED_MORE:
 			break;
 		case INVALID:
-			return setError(BAD_REQUEST);
+			return setError(SC_BAD_REQUEST);
 	}
 }

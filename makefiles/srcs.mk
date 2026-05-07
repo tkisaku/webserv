@@ -5,12 +5,13 @@ src/HttpRequestParser/feed.cpp \
 src/HttpRequestParser/ofc.cpp \
 src/HttpRequestParser/parse_body.cpp \
 src/HttpRequestParser/parse_field_line.cpp \
+src/HttpRequestParser/parse_http_version.cpp \
 src/HttpRequestParser/parse_method.cpp \
 src/HttpRequestParser/parse_request_target.cpp \
-src/HttpRequestParser/parse_http_version.cpp \
 src/HttpRequestParser/utils.cpp \
+src/HttpStatusCode.cpp \
 src/main.cpp \
-src/utils/utils.cpp
+src/utils/utils.cpp \
 
 TEST_SRCS = \
 tests/HttpRequestParser/integration/test_invalid_requests.cpp \

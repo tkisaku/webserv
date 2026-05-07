@@ -1,4 +1,5 @@
 #include "HttpRequestParser.hpp"
+#include "HttpStatusCode.hpp"
 
 HttpRequestParser::ConsumeResult HttpRequestParser::consumeToken(
 	const std::string &token)
@@ -22,11 +23,10 @@ void HttpRequestParser::consume_prefix_ows()
 	tmpToken.erase(0, i);
 }
 
-void HttpRequestParser::setError(StatusCode code)
+void HttpRequestParser::setError(HttpStatusCode code)
 {
 	phase = PS_ERROR;
-	errorCode = code;
+	req.statusCode = code;
 }
 
 HttpRequestParser::PhaseState HttpRequestParser::getPhase() { return phase; }
-const HttpRequest &HttpRequestParser::getHttpRequest() const { return req; }

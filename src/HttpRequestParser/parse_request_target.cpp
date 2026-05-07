@@ -3,6 +3,7 @@
 
 #include "HttpRequestParser.hpp"
 
+
 namespace
 {
 // TODO: there should be better logic
@@ -93,8 +94,7 @@ void HttpRequestParser::parse_REQUEST_TARGET()
 	consume_prefix_ows();
 	const size_t CLIENT_MAX_URI_SIZE =
 		8192;  // TODO: add client_max_uri_size for ideal config
-	if (tmpToken.size() > CLIENT_MAX_URI_SIZE)
-		return setError(REQUEST_ENTITY_TOO_LARGE);
+	if (tmpToken.size() > CLIENT_MAX_URI_SIZE) return setError(SC_URI_TOO_LONG);
 	std::string::size_type spPos = tmpToken.find(' ');
 	if (spPos == std::string::npos) return;
 
@@ -111,7 +111,7 @@ void HttpRequestParser::parse_REQUEST_TARGET()
 		queryStr = reqTarget.substr(questionPos + 1);
 	}
 	if (!validateAbsolutePath(path) || !validateQueryStr(queryStr))
-		return setError(BAD_REQUEST);
+		return setError(SC_BAD_REQUEST);
 
 	req.path = path;
 	req.queryStr = queryStr;

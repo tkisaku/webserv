@@ -30,9 +30,6 @@ HttpRequestParser::PhaseState HttpRequestParser::feed(const char *buf)
 			case PS_FIELD_LINE_VALUE:
 				parse_FIELD_LINE_VALUE();
 				break;
-				// case PS_FIELD_LINE_EXTRA_CRLF: // TODO:
-				// 	parse_FIELD_LINE_EXTRA_CRLF();
-				break;
 			case PS_BODY_START:	 // phase that judge no body or not
 				parse_BODY_START();
 				break;

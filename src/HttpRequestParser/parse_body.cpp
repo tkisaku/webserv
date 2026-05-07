@@ -1,9 +1,12 @@
 #include "HttpRequestParser.hpp"
 #include "utils.hpp"
 
+#include <iostream>
+
 void HttpRequestParser::parse_BODY_START()
 {
-	if (req.headers[toLower("content-length")].empty())
+	
+	if (contentLength == 0)
 	{
 		phase = PS_COMPLETE;
 		return;
@@ -23,5 +26,5 @@ void HttpRequestParser::parse_BODY()
 	req.body = tmpToken.substr(0, contentLength);
 	tmpToken.erase(0, contentLength);
 	phase = PS_COMPLETE;
-	errorCode = 200;
+	req.statusCode = SC_OK;
 }

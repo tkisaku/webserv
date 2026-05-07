@@ -4,9 +4,15 @@
 #include <map>
 #include <ostream>
 #include <string>
+#include <vector>
 
 #include "HttpRequest.hpp"
+#include "HttpStatusCode.hpp"
 #define CRLF "\r\n"
+// TODO:
+// extern const std::string CRLF_;
+// TODO: get, post, delete
+extern const std::vector<std::string> methods;
 
 class HttpRequestParser
 {
@@ -19,30 +25,20 @@ class HttpRequestParser
 		PS_FIELD_LINE_START,  // phase that judge no field line or not
 		PS_FIELD_LINE_NAME,
 		PS_FIELD_LINE_VALUE,
-		PS_FIELD_LINE_EXTRA_CRLF,
 		PS_BODY_START,	// phase that judge no body or not
 		PS_BODY,		// count until Content-Length to determine body is fed
 				  // sufficiently.
 		PS_COMPLETE,
 		PS_ERROR
 	};
-	enum StatusCode
-	{
-		OK = 200,
-		BAD_REQUEST = 400,
-		NOT_FOUND = 404,
-		REQUEST_ENTITY_TOO_LARGE = 413
-		// and so on... ...
-	};
 
-	HttpRequestParser();
+	HttpRequestParser(HttpRequest &req);
 	HttpRequestParser(const HttpRequestParser &other);
 	HttpRequestParser &operator=(const HttpRequestParser &other);
 	~HttpRequestParser();
 
 	PhaseState feed(const char *buf);
 	PhaseState getPhase();
-	const HttpRequest &getHttpRequest() const;
 
 	private:
 	enum ConsumeResult
@@ -52,7 +48,7 @@ class HttpRequestParser
 		INVALID
 	};
 
-	void setError(StatusCode code);
+	void setError(HttpStatusCode code);
 	ConsumeResult consumeToken(const std::string &token);
 	void consume_prefix_ows();
 	void storeField(const std::string &name, const std::string &value);
@@ -67,9 +63,7 @@ class HttpRequestParser
 	void parse_BODY();
 
 	// TODO
-	// HttpRequest req&;
-	HttpRequest req;
-	int errorCode;
+	HttpRequest &req;
 	PhaseState phase;
 	std::string tmpToken;  // temporary buffer before determination
 	std::string tmpName;   // tmp buf for header. ex) Host:

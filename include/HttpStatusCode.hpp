@@ -30,11 +30,11 @@ enum HttpStatusCode
 	// SC_PERMANENT_REDIRECT  = 308,
 
 	// 4xx Client Error
-	// SC_BAD_REQUEST         = 400,
+	SC_BAD_REQUEST         = 400,
 	// SC_UNAUTHORIZED        = 401,
 	// SC_PAYMENT_REQUIRED    = 402,
 	// SC_FORBIDDEN           = 403,
-	SC_NOT_FOUND = 404
+	SC_NOT_FOUND = 404,
 	// SC_METHOD_NOT_ALLOWED  = 405,
 	// SC_NOT_ACCEPTABLE      = 406,
 	// SC_PROXY_AUTH_REQUIRED = 407,
@@ -44,7 +44,7 @@ enum HttpStatusCode
 	// SC_LENGTH_REQUIRED     = 411,
 	// SC_PRECOND_FAILED      = 412,
 	// SC_CONTENT_TOO_LARGE   = 413,
-	// SC_URI_TOO_LONG        = 414,
+	SC_URI_TOO_LONG = 414
 	// SC_UNSUPPORTED_MEDIA   = 415,
 	// SC_RANGE_NOT_SATIS     = 416,
 	// SC_EXPECTATION_FAILED  = 417,

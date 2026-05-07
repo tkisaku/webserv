@@ -78,6 +78,7 @@ void HttpRequestParser::storeField(const std::string &name,
 		}
 		// TODO: error handling is shit
 		if (!myStrtoul(value, contentLength)) return setError(SC_BAD_REQUEST);
+		req.headers[normalizedName] = value;
 		return;
 	}
 	if (normalizedName == "set-cookie")

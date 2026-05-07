@@ -33,6 +33,11 @@ struct FieldLineParam
 	const char* test_name;
 };
 
+void PrintTo(const FieldLineParam& p, std::ostream* os)
+{
+	*os << p.name << ": " << p.value;
+}
+
 class HttpRequestFieldLineTest
 	: public ::testing::TestWithParam<FieldLineParam>
 {

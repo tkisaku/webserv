@@ -14,6 +14,11 @@ struct RequestTargetParam
 	const char* test_name;
 };
 
+void PrintTo(const RequestTargetParam& p, std::ostream* os)
+{
+	*os << "\"" << p.input << "\"";
+}
+
 class HttpRequestRequestTargetTest
 	: public ::testing::TestWithParam<RequestTargetParam>
 {

@@ -12,6 +12,11 @@ struct HttpVersionParam
 	const char* test_name;
 };
 
+void PrintTo(const HttpVersionParam& p, std::ostream* os)
+{
+	*os << "\"" << p.input << "\"";
+}
+
 class HttpRequestHttpVersionTest
 	: public ::testing::TestWithParam<HttpVersionParam>
 {

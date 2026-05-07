@@ -10,6 +10,11 @@ struct MethodParam
 	std::string expected_result;
 };
 
+void PrintTo(const MethodParam& p, std::ostream* os)
+{
+	*os << "\"" << p.input << "\"";
+}
+
 class HttpRequestMethodTest : public ::testing::TestWithParam<MethodParam>
 {
 protected:

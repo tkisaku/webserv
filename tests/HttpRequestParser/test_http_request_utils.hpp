@@ -20,32 +20,43 @@ void assertFeedingSets(HttpRequestParser& req_p, std::vector<AssertSet> steps);
 inline void advanceTo(HttpRequestParser& p,
 					  HttpRequestParser::PhaseState target)
 {
-	struct Step
-	{
-		HttpRequestParser::PhaseState phase;
-		const char* input;
-	};
+	static const std::string sp = " ", method = "GET" + sp,
+							 reqTarget = "/" + sp, ver = "HTTP/1.0" + sp,
+							 fieldLineStart = "F", fieldLineName = "ire:",
+							 fieldLineValue = " water\r\n", bodyStart = "b",
+							 body = "ody";
 
-	static const Step steps[] = {
-		{HttpRequestParser::PS_REQUEST_TARGET, "GET "},
-		{HttpRequestParser::PS_HTTP_VERSION, "/ "},
-		{HttpRequestParser::PS_FIELD_LINE_START, "HTTP/1.0\r\n"},
-		{HttpRequestParser::PS_FIELD_LINE_NAME, "A"},
-		{HttpRequestParser::PS_FIELD_LINE_VALUE, "Host: "},
-		{HttpRequestParser::PS_BODY_START, "x\r\n\r\n"},
-		{HttpRequestParser::PS_BODY, NULL},
-	};
-
-	for (size_t i = 0; i < sizeof(steps) / sizeof(steps[0]); i++)
+	while (p.getPhase() != target)
 	{
-		if (steps[i].phase > target) break;
-		if (steps[i].input == NULL)
+		switch (p.getPhase())
 		{
-			FAIL() << "advanceTo(PS_BODY) is not supported. "
-					  "Use advanceToBody(p, contentLength) instead.";
-			return;
+			case HttpRequestParser::PS_METHOD:
+				p.feed(method.c_str());
+				break;
+			case HttpRequestParser::PS_REQUEST_TARGET:
+				p.feed(reqTarget.c_str());
+				break;
+			case HttpRequestParser::PS_HTTP_VERSION:
+				p.feed(ver.c_str());
+				break;
+			case HttpRequestParser::PS_FIELD_LINE_START:
+				p.feed(fieldLineStart.c_str());
+				break;
+			case HttpRequestParser::PS_FIELD_LINE_NAME:
+				p.feed(fieldLineName.c_str());
+				break;
+			case HttpRequestParser::PS_FIELD_LINE_VALUE:
+				p.feed(fieldLineValue.c_str());
+				break;
+			case HttpRequestParser::PS_BODY_START:
+				p.feed(bodyStart.c_str());
+				break;
+			case HttpRequestParser::PS_BODY:
+				p.feed(body.c_str());
+				break;
+			default:
+				return;
 		}
-		p.feed(steps[i].input);
 	}
 }
 

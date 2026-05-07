@@ -1,57 +1,128 @@
 #include <gtest/gtest.h>
 
-#include <vector>
-
 #include "../tests/HttpRequestParser/test_http_request_utils.hpp"
 #include "HttpRequestParser.hpp"
 
-namespace
-{
-void validate(const std::string& token,
-			  HttpRequestParser::PhaseState expected_phase,
-			  const std::string& expected_path,
-			  const std::string& expected_query)
-{
-	HttpRequestParser req_p;
+// ── valid cases ──────────────────────────────────────────────────────────────
 
-	advanceTo(req_p, HttpRequestParser::PS_REQUEST_TARGET);
-	AssertSet set = {token, expected_phase};
+struct RequestTargetParam
+{
+	std::string input;
+	HttpRequestParser::PhaseState expected_phase;
+	std::string expected_path;
+	std::string expected_query;
+	const char* test_name;
+};
+
+class HttpRequestRequestTargetTest
+	: public ::testing::TestWithParam<RequestTargetParam>
+{
+protected:
+	HttpRequest req;
+	HttpRequestParser req_p{req};
+
+	void SetUp() override
+	{
+		advanceTo(req_p, HttpRequestParser::PS_REQUEST_TARGET);
+	}
+};
+
+TEST_P(HttpRequestRequestTargetTest, Feed)
+{
+	const RequestTargetParam& p = GetParam();
+	AssertSet set = {p.input, p.expected_phase};
 	assertFeedingByChar(req_p, set);
-
-	const HttpRequest req = req_p.getHttpRequest();
-	EXPECT_EQ(req.path, expected_path);
-	EXPECT_EQ(req.queryStr, expected_query);
+	EXPECT_EQ(req.path, p.expected_path);
+	EXPECT_EQ(req.queryStr, p.expected_query);
 }
 
-void validate_error(const std::string& token)
-{
-	HttpRequestParser req_p;
+INSTANTIATE_TEST_SUITE_P(
+	Basic, HttpRequestRequestTargetTest,
+	::testing::Values(
+		RequestTargetParam{"/", HttpRequestParser::PS_REQUEST_TARGET, "", "",
+						   "IncompleteRoot"},
+		RequestTargetParam{"/ ", HttpRequestParser::PS_HTTP_VERSION, "/", "",
+						   "Root"},
+		RequestTargetParam{" / ", HttpRequestParser::PS_HTTP_VERSION, "/", "",
+						   "Root_OWS"},
+		RequestTargetParam{"   / ", HttpRequestParser::PS_HTTP_VERSION, "/", "",
+						   "Root_MultiOWS"},
+		RequestTargetParam{"/dummy.html ", HttpRequestParser::PS_HTTP_VERSION,
+						   "/dummy.html", "", "File"},
+		RequestTargetParam{"/dummy.com/fire.html ",
+						   HttpRequestParser::PS_HTTP_VERSION,
+						   "/dummy.com/fire.html", "", "NestedPath"}),
+	[](const ::testing::TestParamInfo<RequestTargetParam>& info)
+	{ return info.param.test_name; });
 
-	advanceTo(req_p, HttpRequestParser::PS_REQUEST_TARGET);
-	EXPECT_EQ(req_p.feed(token.c_str()), HttpRequestParser::PS_ERROR);
-	const HttpRequest req = req_p.getHttpRequest();
+INSTANTIATE_TEST_SUITE_P(
+	QueryString, HttpRequestRequestTargetTest,
+	::testing::Values(
+		RequestTargetParam{"/path?key=value ",
+						   HttpRequestParser::PS_HTTP_VERSION, "/path",
+						   "key=value", "SingleParam"},
+		RequestTargetParam{"/path?a=1&b=2 ", HttpRequestParser::PS_HTTP_VERSION,
+						   "/path", "a=1&b=2", "MultiParam"},
+		RequestTargetParam{"/? ", HttpRequestParser::PS_HTTP_VERSION, "/", "",
+						   "EmptyQuery"},
+		RequestTargetParam{"/?search ", HttpRequestParser::PS_HTTP_VERSION, "/",
+						   "search", "KeyOnly"}),
+	[](const ::testing::TestParamInfo<RequestTargetParam>& info)
+	{ return info.param.test_name; });
+
+INSTANTIATE_TEST_SUITE_P(
+	PctEncoded, HttpRequestRequestTargetTest,
+	::testing::Values(
+		RequestTargetParam{"/path%20name ",
+						   HttpRequestParser::PS_HTTP_VERSION, "/path%20name",
+						   "", "PathEncoded"},
+		RequestTargetParam{"/search?q=hello%20world ",
+						   HttpRequestParser::PS_HTTP_VERSION, "/search",
+						   "q=hello%20world", "QueryEncoded"}),
+	[](const ::testing::TestParamInfo<RequestTargetParam>& info)
+	{ return info.param.test_name; });
+
+// ── error cases ──────────────────────────────────────────────────────────────
+
+class HttpRequestRequestTargetErrorTest
+	: public ::testing::TestWithParam<std::pair<std::string, std::string>>
+{
+protected:
+	HttpRequest req;
+	HttpRequestParser req_p{req};
+
+	void SetUp() override
+	{
+		advanceTo(req_p, HttpRequestParser::PS_REQUEST_TARGET);
+	}
+};
+
+TEST_P(HttpRequestRequestTargetErrorTest, Feed)
+{
+	EXPECT_EQ(req_p.feed(GetParam().first.c_str()),
+			  HttpRequestParser::PS_ERROR);
 	EXPECT_EQ(req.path, "");
 	EXPECT_EQ(req.queryStr, "");
 }
 
-}  // namespace
-
-TEST(HttpRequest, RequestTarget)
-{
-	static const std::string sp = " ";
-	// std::string path;
-	// path = "";
-	validate("/", HttpRequestParser::PS_REQUEST_TARGET, "",
-			 "");  // will not process
-	// space
-	validate("/" + sp, HttpRequestParser::PS_HTTP_VERSION, "/", "");
-	validate(" /" + sp, HttpRequestParser::PS_HTTP_VERSION, "/", "");
-	validate("   /" + sp, HttpRequestParser::PS_HTTP_VERSION, "/", "");
-	// with path
-	validate("/dummy.html" + sp, HttpRequestParser::PS_HTTP_VERSION,
-			 "/dummy.html", "");
-	validate("/dummy.com/fire.html" + sp, HttpRequestParser::PS_HTTP_VERSION,
-			 "/dummy.com/fire.html", "");
-
-	validate_error("dummy.html" + sp);
-}
+INSTANTIATE_TEST_SUITE_P(
+	Error, HttpRequestRequestTargetErrorTest,
+	::testing::Values(
+		std::make_pair("dummy.html ", "NoLeadingSlash"),
+		std::make_pair("/path%GG ", "PctEncoded_InvalidHex"),
+		std::make_pair("/path%2 ", "PctEncoded_Incomplete"),
+		std::make_pair("/" + std::string(8192, 'a') + " ", "TooLong"),
+		std::make_pair("/path#fragment ", "Fragment"),
+		std::make_pair("/path[0] ", "SquareBracket"),
+		std::make_pair("/path] ", "SquareBracketClose"),
+		std::make_pair("/path\\file ", "Backslash"),
+		std::make_pair("/path<tag> ", "AngleBracket"),
+		std::make_pair("/path{var} ", "CurlyBrace"),
+		std::make_pair("/path|pipe ", "Pipe"),
+		std::make_pair("/path^caret ", "Caret"),
+		std::make_pair("/path`tick ", "Backtick"),
+		std::make_pair("/path?q=val#anchor ", "QueryFragment"),
+		std::make_pair("/path?q=val[0] ", "QuerySquareBracket"),
+		std::make_pair("/path?q=val\\ue ", "QueryBackslash")),
+	[](const ::testing::TestParamInfo<std::pair<std::string, std::string>>&
+		   info) { return info.param.second; });

@@ -3,6 +3,7 @@
 #include <vector>
 
 #include "../tests/HttpRequestParser/test_http_request_utils.hpp"
+#include "HttpRequest.hpp"
 #include "HttpRequestParser.hpp"
 #include "utils.hpp"
 
@@ -13,7 +14,8 @@
 // body
 TEST(HttpRequest, Basic)
 {
-	HttpRequestParser req_p;
+	HttpRequest req;
+	HttpRequestParser req_p(req);
 
 	assertFeedingSets(
 		req_p, {
@@ -35,7 +37,6 @@ TEST(HttpRequest, Basic)
 				   {"ody", HttpRequestParser::PS_COMPLETE},
 			   });
 
-	const HttpRequest req = req_p.getHttpRequest();
 	EXPECT_EQ(req.method, "GET");
 	EXPECT_EQ(req.path, "/dummy-content.html");
 	EXPECT_EQ(req.queryStr, "q=running+shoes&color=red&size=10");

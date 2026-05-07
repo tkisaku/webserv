@@ -1,40 +1,63 @@
 #include <gtest/gtest.h>
 
-#include <vector>
-
 #include "../tests/HttpRequestParser/test_http_request_utils.hpp"
 #include "HttpRequestParser.hpp"
-static const char* METHODS[] = {"GET", "POST", "DELETE"};
-static const int METHODS_COUNT = 3;
 
-namespace
+struct MethodParam
 {
-void validateMethod(const std::string& method,
-					HttpRequestParser::PhaseState expected_phase,
-					const std::string& expected_method_result)
-{
-	HttpRequestParser req_p;
+	std::string input;
+	HttpRequestParser::PhaseState expected_phase;
+	std::string expected_result;
+};
 
-	AssertSet set = {method + " ", expected_phase};
+class HttpRequestMethodTest : public ::testing::TestWithParam<MethodParam>
+{
+protected:
+	HttpRequest req;
+	HttpRequestParser req_p{req};
+};
+
+TEST_P(HttpRequestMethodTest, Feed)
+{
+	const MethodParam& p = GetParam();
+	AssertSet set = {p.input + " ", p.expected_phase};
 	assertFeedingByChar(req_p, set);
-
-	const HttpRequest req = req_p.getHttpRequest();
-	EXPECT_EQ(req.method, expected_method_result);
-}
-}  // namespace
-
-TEST(HttpRequest, Method_Valid)
-{
-	for (size_t i = 0; i < METHODS_COUNT; i++)
-		validateMethod(METHODS[i], HttpRequestParser::PS_REQUEST_TARGET,
-					   METHODS[i]);
+	EXPECT_EQ(req.method, p.expected_result);
 }
 
-TEST(HttpRequest, Method_Invalid)
-{
-	static const char* INVALID_METHODS[] = {"X", "PUT", "UNKOWN", "SOMETHING"};
-	static const int INVALID_METHODS_COUNT = 4;
+INSTANTIATE_TEST_SUITE_P(
+	Valid, HttpRequestMethodTest,
+	::testing::Values(
+		MethodParam{"GET", HttpRequestParser::PS_REQUEST_TARGET, "GET"},
+		MethodParam{"POST", HttpRequestParser::PS_REQUEST_TARGET, "POST"},
+		MethodParam{"DELETE", HttpRequestParser::PS_REQUEST_TARGET, "DELETE"}),
+	[](const ::testing::TestParamInfo<MethodParam>& info)
+	{ return info.param.input; });
 
-	for (size_t i = 0; i < INVALID_METHODS_COUNT; i++)
-		validateMethod(INVALID_METHODS[i], HttpRequestParser::PS_ERROR, "");
+INSTANTIATE_TEST_SUITE_P(
+	Invalid, HttpRequestMethodTest,
+	::testing::Values(
+		MethodParam{"X", HttpRequestParser::PS_ERROR, ""},
+		MethodParam{"PUT", HttpRequestParser::PS_ERROR, ""},
+		MethodParam{"UNKOWN", HttpRequestParser::PS_ERROR, ""},
+		MethodParam{"SOMETHING", HttpRequestParser::PS_ERROR, ""}),
+	[](const ::testing::TestParamInfo<MethodParam>& info)
+	{ return info.param.input; });
+
+INSTANTIATE_TEST_SUITE_P(
+	Lowercase, HttpRequestMethodTest,
+	::testing::Values(
+		MethodParam{"get", HttpRequestParser::PS_ERROR, ""},
+		MethodParam{"post", HttpRequestParser::PS_ERROR, ""},
+		MethodParam{"delete", HttpRequestParser::PS_ERROR, ""}),
+	[](const ::testing::TestParamInfo<MethodParam>& info)
+	{ return info.param.input; });
+
+TEST(HttpRequest, Method_Incomplete)
+{
+	HttpRequest req;
+	HttpRequestParser req_p(req);
+	AssertSet set = {"GET", HttpRequestParser::PS_METHOD};
+	assertFeedingByChar(req_p, set);
+	EXPECT_EQ(req.method, "");
 }

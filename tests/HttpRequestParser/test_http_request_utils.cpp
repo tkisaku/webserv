@@ -3,26 +3,29 @@
 #include <gtest/gtest.h>
 
 #include "HttpRequestParser.hpp"
-void assertFeedingByChar(HttpRequestParser &req_p, const AssertSet &set)
+
+void assertFeedingByChar(HttpRequestParser& req_p, const AssertSet& set)
 {
-	if ((set.reqStr).empty()) return;
+	if (set.reqStr.empty()) return;
 	HttpRequestParser::PhaseState prevPhase = req_p.getPhase();
-	for (size_t i = 0; i < (set.reqStr).size(); i++)
+	for (size_t i = 0; i < set.reqStr.size(); i++)
 	{
+		SCOPED_TRACE("char[" + std::to_string(i) + "] of \"" + set.reqStr +
+					 "\"");
 		std::string c(1, set.reqStr[i]);
-		HttpRequestParser::PhaseState currentPhase = req_p.feed(c.c_str());
-		if (i == (set.reqStr).size() - 1)
-			EXPECT_EQ(currentPhase, set.nextPhase)
-				<< "failed at char[" << i << "] of input: \"" << set.reqStr
-				<< "\"";
+		HttpRequestParser::PhaseState cur = req_p.feed(c.c_str());
+		if (i == set.reqStr.size() - 1)
+			ASSERT_EQ(cur, set.nextPhase);
 		else
-			EXPECT_EQ(currentPhase, prevPhase)
-				<< "failed at char[" << i << "] of input: \"" << set.reqStr
-				<< "\"";
+			ASSERT_EQ(cur, prevPhase);
 	}
 }
 
-void assertFeedingSets(HttpRequestParser &req_p, std::vector<AssertSet> steps)
+void assertFeedingSets(HttpRequestParser& req_p, std::vector<AssertSet> steps)
 {
-	for (const auto &step : steps) assertFeedingByChar(req_p, step);
+	for (const auto& step : steps)
+	{
+		SCOPED_TRACE("step: \"" + step.reqStr + "\"");
+		ASSERT_NO_FATAL_FAILURE(assertFeedingByChar(req_p, step));
+	}
 }

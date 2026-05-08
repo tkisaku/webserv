@@ -65,12 +65,27 @@ namespace
 		return (std::string(recieveBuffer, static_cast<std::size_t>(recieve_size)));
 	}
 
-// TODO: implement for http server!!
+	void	parse_request(MockRequestParser& parser, const std::string& message)
+	{
+		parser.parse(message);
+	}
+	void	build_response(MockResponseBuilder& builder, const MockHttpRequest& req)
+	{
+		builder.build(req);
+	}
+	bool	is_parse_complete(Connection* conn)
+	{
+		return (conn->req_parser_.step() == MockRequestParser::PS_COMPLETE);
+	}
+	bool	is_cgi(Connection* conn)
+	{
+		return (conn->res_builder_.step() == MockResponseBuilder::BI_REQUEST_CGI);
+	}
+	// TODO: implement for http server!!
 	//int	build_request( /*HttpRequest& req, const std::string& string*/ )
 	//{
 		
 	//}
-
 }  // namespace
 
 // str -> req -> res -> ?cgi connection
@@ -78,12 +93,12 @@ void	Server::process_recieving_request(Connection* conn)
 {
 	std::string	message = recieve(conn->sock_fd);
 	Logger::debug() << "recieved message:" << message;
-	conn->parse_request(message);
-	if (!conn->is_parse_complete())
+	parse_request(conn->req_parser_, message);
+	if (!is_parse_complete(conn))
 		return;
 	Logger::debug() << "parse completed";
-	conn->build_response(conn->req);
-	if (conn->is_cgi())
+	build_response(conn->res_builder_, conn->req);
+	if (is_cgi(conn))
 	{
 		Logger::debug() << "cgi requested";
 		//conn->builder.launch_cgi(conn);
@@ -97,7 +112,7 @@ void	Server::process_recieving_request(Connection* conn)
 	Logger::debug() << "state processed to SENDING_RESPONCE";
 	conn->state = Connection::SENDING_RESPONSE;
 	poller_.modify(conn->sock_fd, Poller::WRITE);
-	// size_t sent等送信用データの初期化
+	conn->sending_offset = 0;
 }
 
 //void Server::process_writing_cgi(Connection* conn)
@@ -150,6 +165,10 @@ namespace
 		return (sent_bytes);
 	}
 
+	bool	is_all_sended(Connection* conn)
+	{
+		return (conn->sending_offset == conn->res.to_str().length());
+	}
 }  // namespace
 
 void Server::process_sending_response(Connection* conn)
@@ -160,15 +179,7 @@ void Server::process_sending_response(Connection* conn)
 		throw (std::runtime_error("failed to send()"));
 	Logger::debug() << "send message \"" << messaage << "\" to client:" << conn->sock_fd;
 	conn->sending_offset += sent_bytes;
-	if (conn->sending_offset < conn->res.to_str().length())
+	if (!is_all_sended(conn))
 		return ;
 	connection_manager_.remove(conn);
-	//std::string res_str = fd->res.to_str();
-	//ssize_t sent_bytes = send(fd->sock_fd, res_str);
-	//if (sent_bytes < 0)
-	//	throw (std::runtime_error("failed to send()"));
-	//// TODO: send offset management here
-	//ssize_t offset = 0;
-	//if (res_str.size() != sent_bytes + offset) return;
-	//connection_manager_.remove(fd);
 }

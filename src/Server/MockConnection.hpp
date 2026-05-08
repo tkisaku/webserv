@@ -69,28 +69,16 @@ struct Connection
 			SENDING_RESPONSE
 		};
 		Connection(int fd): state(RECIEVING_REQUEST), sock_fd(fd), req_parser_(req), res_builder_(res) {}
-		void	parse_request(const std::string& message)
-		{
-			req_parser_.parse(message);
-		}
-		void	build_response(const MockHttpRequest& req)
-		{
-			res_builder_.build(req);
-		}
-		bool	is_parse_complete(void) const { return (req_parser_.step() == MockRequestParser::PS_COMPLETE); }
-		bool	is_cgi(void) const { return (res_builder_.step() == MockResponseBuilder::BI_REQUEST_CGI); }
 		State	state;
 		int		sock_fd;
-		size_t	sending_offset;
 		pid_t	pid;
 		int		cgi_write;
 		int		cgi_read;
 		MockHttpRequest		req;
 		MockHttpResponse	res;
-	private:
 		MockRequestParser	req_parser_;
 		MockResponseBuilder	res_builder_;
+		size_t				sending_offset;
 };
-
 
 #endif

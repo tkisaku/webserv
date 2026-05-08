@@ -32,7 +32,7 @@ namespace
 
 }
 
-Config::Config(IJSONValue* conf_json_value)
+Config::Config(const IJSONValue* conf_json_value)
 :conf_json_value_(conf_json_value)
 {
 	const JSONObject*	obj = dynamic_cast<const JSONObject*>(conf_json_value);

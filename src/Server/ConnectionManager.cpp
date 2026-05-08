@@ -1,6 +1,7 @@
 #include "ConnectionsManager.hpp"
 #include "Logger.hpp"
 #include <stdexcept>
+#include <unistd.h>
 
 namespace
 {
@@ -24,8 +25,9 @@ void	ConnectionsManager::add(Connection* conn)
 	Logger::debug() << "add new connection. sock fd:" << conn->sock_fd;
 }
 
-void	ConnectionsManager::remove(Connection* fd)
+void	ConnectionsManager::remove(Connection* conn)
 {
-	connections_map_.erase(fd->sock_fd);
-	poller_.remove(fd->sock_fd);
+	connections_map_.erase(conn->sock_fd);
+	poller_.remove(conn->sock_fd);
+	close(conn->sock_fd);
 }

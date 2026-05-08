@@ -22,8 +22,9 @@ class MockRequestParser
 		MockRequestParser(MockHttpRequest& req): step_(_PS_IN_PROGESS_), req_(req) {}
 		void	parse(const std::string& message)
 		{
-			req_.body = message;
-			step_ = PS_COMPLETE;
+			req_.body += message;
+			if (req_.body.length() >= 10)
+				step_ = PS_COMPLETE;
 		}
 		Step	step(void) const { return (step_); }
 	private:

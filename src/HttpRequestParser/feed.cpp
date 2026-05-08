@@ -12,23 +12,23 @@ HttpRequestParser::PhaseState HttpRequestParser::feed(const char *buf)
 		prevPhase = phase;
 		switch (phase)
 		{
-			case PS_METHOD:
-				parse_METHOD();
+			case PS_METHOD_AND_SP:
+				parse_METHOD_AND_SP();
 				break;
-			case PS_REQUEST_TARGET:
-				parse_REQUEST_TARGET();
+			case PS_REQUEST_TARGET_AND_SP:
+				parse_REQUEST_TARGET_AND_SP();
 				break;
-			case PS_HTTP_VERSION:
-				parse_HTTP_VERSION();
+			case PS_HTTP_VERSION_AND_CRLF:
+				parse_HTTP_VERSION_AND_CRLF();
 				break;
 			case PS_FIELD_LINE_START:  // phase that judge no field line or not
 				parse_FIELD_LINE_START();
 				break;
-			case PS_FIELD_LINE_NAME:
-				parse_FIELD_LINE_NAME();
+			case PS_FIELD_LINE_NAME_AND_COLON:
+				parse_FIELD_LINE_NAME_AND_COLON();
 				break;
-			case PS_FIELD_LINE_VALUE:
-				parse_FIELD_LINE_VALUE();
+			case PS_FIELD_LINE_VALUE_AND_CRLF:
+				parse_FIELD_LINE_VALUE_CRLF();
 				break;
 			case PS_BODY_START:	 // phase that judge no body or not
 				parse_BODY_START();

@@ -26,7 +26,7 @@ protected:
 
 	void SetUp() override
 	{
-		advanceTo(req_p, HttpRequestParser::PS_HTTP_VERSION);
+		advanceTo(req_p, HttpRequestParser::PS_HTTP_VERSION_AND_CRLF);
 	}
 };
 
@@ -54,9 +54,9 @@ INSTANTIATE_TEST_SUITE_P(
 INSTANTIATE_TEST_SUITE_P(
 	Incomplete, HttpRequestHttpVersionTest,
 	::testing::Values(
-		HttpVersionParam{"HTTP/1.0", HttpRequestParser::PS_HTTP_VERSION, "",
+		HttpVersionParam{"HTTP/1.0", HttpRequestParser::PS_HTTP_VERSION_AND_CRLF, "",
 						 "NoTerminator"},
-		HttpVersionParam{"HTTP/1.0\r", HttpRequestParser::PS_HTTP_VERSION, "",
+		HttpVersionParam{"HTTP/1.0\r", HttpRequestParser::PS_HTTP_VERSION_AND_CRLF, "",
 						 "PartialCRLF"}),
 	[](const ::testing::TestParamInfo<HttpVersionParam>& info)
 	{ return info.param.test_name; });

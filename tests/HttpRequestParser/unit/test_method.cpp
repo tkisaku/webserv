@@ -33,9 +33,9 @@ TEST_P(HttpRequestMethodTest, Feed)
 INSTANTIATE_TEST_SUITE_P(
 	Valid, HttpRequestMethodTest,
 	::testing::Values(
-		MethodParam{"GET", HttpRequestParser::PS_REQUEST_TARGET, "GET"},
-		MethodParam{"POST", HttpRequestParser::PS_REQUEST_TARGET, "POST"},
-		MethodParam{"DELETE", HttpRequestParser::PS_REQUEST_TARGET, "DELETE"}),
+		MethodParam{"GET", HttpRequestParser::PS_REQUEST_TARGET_AND_SP, "GET"},
+		MethodParam{"POST", HttpRequestParser::PS_REQUEST_TARGET_AND_SP, "POST"},
+		MethodParam{"DELETE", HttpRequestParser::PS_REQUEST_TARGET_AND_SP, "DELETE"}),
 	[](const ::testing::TestParamInfo<MethodParam>& info)
 	{ return info.param.input; });
 
@@ -62,7 +62,7 @@ TEST(HttpRequest, Method_Incomplete)
 {
 	HttpRequest req;
 	HttpRequestParser req_p(req);
-	AssertSet set = {"GET", HttpRequestParser::PS_METHOD};
+	AssertSet set = {"GET", HttpRequestParser::PS_METHOD_AND_SP};
 	assertFeedingByChar(req_p, set);
 	EXPECT_EQ(req.method, "");
 }

@@ -30,22 +30,22 @@ inline void advanceTo(HttpRequestParser& p,
 	{
 		switch (p.getPhase())
 		{
-			case HttpRequestParser::PS_METHOD:
+			case HttpRequestParser::PS_METHOD_AND_SP:
 				p.feed(method.c_str());
 				break;
-			case HttpRequestParser::PS_REQUEST_TARGET:
+			case HttpRequestParser::PS_REQUEST_TARGET_AND_SP:
 				p.feed(reqTarget.c_str());
 				break;
-			case HttpRequestParser::PS_HTTP_VERSION:
+			case HttpRequestParser::PS_HTTP_VERSION_AND_CRLF:
 				p.feed(ver.c_str());
 				break;
 			case HttpRequestParser::PS_FIELD_LINE_START:
 				p.feed(fieldLineStart.c_str());
 				break;
-			case HttpRequestParser::PS_FIELD_LINE_NAME:
+			case HttpRequestParser::PS_FIELD_LINE_NAME_AND_COLON:
 				p.feed(fieldLineName.c_str());
 				break;
-			case HttpRequestParser::PS_FIELD_LINE_VALUE:
+			case HttpRequestParser::PS_FIELD_LINE_VALUE_AND_CRLF:
 				p.feed(fieldLineValue.c_str());
 				break;
 			case HttpRequestParser::PS_BODY_START:

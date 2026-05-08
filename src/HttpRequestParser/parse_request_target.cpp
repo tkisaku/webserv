@@ -3,103 +3,57 @@
 
 #include "HttpRequestParser.hpp"
 
-
 namespace
 {
-// TODO: there should be better logic
-
-bool isPctEncoded(const std::string &s, size_t i)
-{
-	return s[i] == '%' && i + 2 < s.size() &&
-		   std::isxdigit((unsigned char)s[i + 1]) &&
-		   std::isxdigit((unsigned char)s[i + 2]);
-}
-
-bool isUnreserved(unsigned char c)
-{
-	// return std::isalnum(c) || c=='-' || c=='.' || c=='_' || c=='~';
-	return std::isalnum(c) || (std::strchr("-._~", c) != NULL);
-}
-
-bool isSubDelims(unsigned char c)
-{
-	return std::strchr("!$&'()*+,;=", c) != NULL;
-}
-
-bool isPchar(const std::string &s, size_t i, size_t &advance)
-{
-	if (isPctEncoded(s, i))
-	{
-		advance = 3;
-		return true;
-	}
-
-	unsigned char c = s[i];
-	if (isUnreserved(c) || isSubDelims(c) || c == ':' || c == '@')
-	{
-		advance = 1;
-		return true;
-	}
-	return false;
-}
-bool validateAbsolutePath(const std::string &path)
+bool isAbsolutePath(const std::string& path)
 {
 	if (path.empty() || path[0] != '/') return false;
-	size_t i = 0;
-	while (i < path.size())
+
+	std::string::const_iterator it = path.begin() + 1;
+
+	while (it != path.end())
 	{
-		if (path[i] == '/')
+		if (*it == '/')
 		{
-			i++;
+			++it;
 			continue;
 		}
-		size_t advance;
-		if (isPchar(path, i, advance))	// TODO: feel like this is shit
-		{
-			i += advance;
-			continue;
-		};
-		return false;
+
+		int consumed = isPchar(it, path.end());
+		if (consumed == 0) return false;
+		it += consumed;
 	}
 	return true;
 }
 
-bool validateQueryStr(const std::string &queryStr)
+bool isQueryStr(const std::string& queryStr)
 {
-	size_t i = 0;
-	while (i < queryStr.size())
+	std::string::const_iterator it = queryStr.begin();
+	while (it != queryStr.end())
 	{
-		if (queryStr[i] == '/' || queryStr[i] == '?')
+		if (*it == '/' || *it == '?')
 		{
-			i++;
+			it++;
 			continue;
 		}
-		size_t advance;
-		if (isPchar(queryStr, i, advance))	// TODO: feel like this is shit
-		{
-			i += advance;
-			continue;
-		};
-		return false;
+
+		int consumed = isPchar(it, queryStr.end());
+		if (consumed == 0) return false;
+		it += consumed;
 	}
 	return true;
 }
 
 }  // namespace
 
-// TODO: implement later
-// INFO: only implement origin-form, no absolute-form
-void HttpRequestParser::parse_REQUEST_TARGET()
+const size_t CLIENT_MAX_URI_SIZE = 8192;
+void HttpRequestParser::parse_REQUEST_TARGET_AND_SP()
 {
-	consume_prefix_ows();
-	const size_t CLIENT_MAX_URI_SIZE =
-		8192;  // TODO: add client_max_uri_size for ideal config
-	if (tmpToken.size() > CLIENT_MAX_URI_SIZE) return setError(SC_URI_TOO_LONG);
-	std::string::size_type spPos = tmpToken.find(' ');
-	if (spPos == std::string::npos) return;
+	std::string::size_type sp_pos = tmpToken.find(' ');
+	if (sp_pos == std::string::npos) return;
+	if (sp_pos > CLIENT_MAX_URI_SIZE) return setError(SC_URI_TOO_LONG);
 
-	std::string reqTarget = tmpToken.substr(0, spPos);
-	tmpToken.erase(0, spPos + 1);  // TODO
+	std::string reqTarget = tmpToken.substr(0, sp_pos);
 
 	std::string path, queryStr;
 	std::string::size_type questionPos = reqTarget.find('?');
@@ -110,10 +64,11 @@ void HttpRequestParser::parse_REQUEST_TARGET()
 		path = reqTarget.substr(0, questionPos);
 		queryStr = reqTarget.substr(questionPos + 1);
 	}
-	if (!validateAbsolutePath(path) || !validateQueryStr(queryStr))
+	if (!isAbsolutePath(path) || !isQueryStr(queryStr))
 		return setError(SC_BAD_REQUEST);
 
+	tmpToken.erase(0, sp_pos + 1);
 	req.path = path;
 	req.queryStr = queryStr;
-	phase = PS_HTTP_VERSION;
+	phase = PS_HTTP_VERSION_AND_CRLF;
 }

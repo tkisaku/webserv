@@ -5,20 +5,22 @@
 static const char* METHODS[] = {"GET", "POST", "DELETE"};
 static const int METHODS_COUNT = 3;
 
-void HttpRequestParser::parse_METHOD()
+void HttpRequestParser::parse_METHOD_AND_SP()
 {
-	//TODO: this is shit
-	size_t spacePos = tmpToken.find(' ');
-	if (spacePos == std::string::npos) return;
-
+	int invalid_count = 0;
 	for (size_t i = 0; i < METHODS_COUNT; ++i)
 	{
-		if (consumeToken(METHODS[i]) == MACTCHED)
+		switch (consumeToken(std::string(METHODS[i], ' ')))
 		{
-			req.method = METHODS[i];
-			phase = PS_REQUEST_TARGET;
-			return;
+			case MACTCHED:
+				req.method = METHODS[i];
+				phase = PS_REQUEST_TARGET_AND_SP;
+				return;
+			case NEED_MORE:
+			case INVALID:
+				invalid_count++;
+				break;
 		}
 	}
-	return setError(SC_BAD_REQUEST);
+	if (invalid_count == METHODS_COUNT) setError(SC_BAD_REQUEST);
 }

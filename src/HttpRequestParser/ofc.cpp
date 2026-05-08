@@ -1,7 +1,7 @@
 #include "HttpRequestParser.hpp"
 
 HttpRequestParser::HttpRequestParser(HttpRequest &req)
-	: req(req), phase(PS_METHOD), tmpToken(), tmpName(), contentLength(0)
+	: req(req), phase(PS_METHOD_AND_SP), tmpToken(), tmpName(), contentLength(0)
 {
 }
 

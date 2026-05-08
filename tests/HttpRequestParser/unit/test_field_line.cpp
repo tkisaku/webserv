@@ -57,8 +57,8 @@ TEST_P(HttpRequestFieldLineTest, Feed)
 	SCOPED_TRACE("header: " + p.name + ": " + p.value);
 
 	std::vector<AssertSet> steps = {
-		{std::string(1, p.name[0]), HttpRequestParser::PS_FIELD_LINE_NAME},
-		{p.name.substr(1) + ":", HttpRequestParser::PS_FIELD_LINE_VALUE},
+		{std::string(1, p.name[0]), HttpRequestParser::PS_FIELD_LINE_NAME_AND_COLON},
+		{p.name.substr(1) + ":", HttpRequestParser::PS_FIELD_LINE_VALUE_AND_CRLF},
 		{" " + p.value + "\r\n", HttpRequestParser::PS_FIELD_LINE_START},
 	};
 	assertFeedingSets(req_p, steps);
@@ -146,16 +146,16 @@ TEST_F(FieldLineFixture, FieldLine_Multiple)
 
 TEST_F(FieldLineFixture, FieldLine_Incomplete_Name)
 {
-	// No ':' yet → parser stays in PS_FIELD_LINE_NAME
+	// No ':' yet → parser stays in PS_FIELD_LINE_NAME_AND_COLON
 	req_p.feed("H");  // START → NAME
-	EXPECT_EQ(req_p.feed("ost"), HttpRequestParser::PS_FIELD_LINE_NAME);
+	EXPECT_EQ(req_p.feed("ost"), HttpRequestParser::PS_FIELD_LINE_NAME_AND_COLON);
 }
 
 TEST_F(FieldLineFixture, FieldLine_Incomplete_Value)
 {
-	// Colon + space received but no CRLF yet → stays in PS_FIELD_LINE_VALUE
+	// Colon + space received but no CRLF yet → stays in PS_FIELD_LINE_VALUE_AND_CRLF
 	req_p.feed("Host: partial");
-	EXPECT_EQ(req_p.getPhase(), HttpRequestParser::PS_FIELD_LINE_VALUE);
+	EXPECT_EQ(req_p.getPhase(), HttpRequestParser::PS_FIELD_LINE_VALUE_AND_CRLF);
 }
 
 TEST_F(FieldLineFixture, FieldLine_DuplicateKey)

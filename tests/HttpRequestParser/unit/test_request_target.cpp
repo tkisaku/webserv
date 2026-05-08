@@ -28,7 +28,7 @@ protected:
 
 	void SetUp() override
 	{
-		advanceTo(req_p, HttpRequestParser::PS_REQUEST_TARGET);
+		advanceTo(req_p, HttpRequestParser::PS_REQUEST_TARGET_AND_SP);
 	}
 };
 
@@ -44,18 +44,18 @@ TEST_P(HttpRequestRequestTargetTest, Feed)
 INSTANTIATE_TEST_SUITE_P(
 	Basic, HttpRequestRequestTargetTest,
 	::testing::Values(
-		RequestTargetParam{"/", HttpRequestParser::PS_REQUEST_TARGET, "", "",
+		RequestTargetParam{"/", HttpRequestParser::PS_REQUEST_TARGET_AND_SP, "", "",
 						   "IncompleteRoot"},
-		RequestTargetParam{"/ ", HttpRequestParser::PS_HTTP_VERSION, "/", "",
+		RequestTargetParam{"/ ", HttpRequestParser::PS_HTTP_VERSION_AND_CRLF, "/", "",
 						   "Root"},
-		RequestTargetParam{" / ", HttpRequestParser::PS_HTTP_VERSION, "/", "",
+		RequestTargetParam{" / ", HttpRequestParser::PS_HTTP_VERSION_AND_CRLF, "/", "",
 						   "Root_OWS"},
-		RequestTargetParam{"   / ", HttpRequestParser::PS_HTTP_VERSION, "/", "",
+		RequestTargetParam{"   / ", HttpRequestParser::PS_HTTP_VERSION_AND_CRLF, "/", "",
 						   "Root_MultiOWS"},
-		RequestTargetParam{"/dummy.html ", HttpRequestParser::PS_HTTP_VERSION,
+		RequestTargetParam{"/dummy.html ", HttpRequestParser::PS_HTTP_VERSION_AND_CRLF,
 						   "/dummy.html", "", "File"},
 		RequestTargetParam{"/dummy.com/fire.html ",
-						   HttpRequestParser::PS_HTTP_VERSION,
+						   HttpRequestParser::PS_HTTP_VERSION_AND_CRLF,
 						   "/dummy.com/fire.html", "", "NestedPath"}),
 	[](const ::testing::TestParamInfo<RequestTargetParam>& info)
 	{ return info.param.test_name; });
@@ -64,13 +64,13 @@ INSTANTIATE_TEST_SUITE_P(
 	QueryString, HttpRequestRequestTargetTest,
 	::testing::Values(
 		RequestTargetParam{"/path?key=value ",
-						   HttpRequestParser::PS_HTTP_VERSION, "/path",
+						   HttpRequestParser::PS_HTTP_VERSION_AND_CRLF, "/path",
 						   "key=value", "SingleParam"},
-		RequestTargetParam{"/path?a=1&b=2 ", HttpRequestParser::PS_HTTP_VERSION,
+		RequestTargetParam{"/path?a=1&b=2 ", HttpRequestParser::PS_HTTP_VERSION_AND_CRLF,
 						   "/path", "a=1&b=2", "MultiParam"},
-		RequestTargetParam{"/? ", HttpRequestParser::PS_HTTP_VERSION, "/", "",
+		RequestTargetParam{"/? ", HttpRequestParser::PS_HTTP_VERSION_AND_CRLF, "/", "",
 						   "EmptyQuery"},
-		RequestTargetParam{"/?search ", HttpRequestParser::PS_HTTP_VERSION, "/",
+		RequestTargetParam{"/?search ", HttpRequestParser::PS_HTTP_VERSION_AND_CRLF, "/",
 						   "search", "KeyOnly"}),
 	[](const ::testing::TestParamInfo<RequestTargetParam>& info)
 	{ return info.param.test_name; });
@@ -79,10 +79,10 @@ INSTANTIATE_TEST_SUITE_P(
 	PctEncoded, HttpRequestRequestTargetTest,
 	::testing::Values(
 		RequestTargetParam{"/path%20name ",
-						   HttpRequestParser::PS_HTTP_VERSION, "/path%20name",
+						   HttpRequestParser::PS_HTTP_VERSION_AND_CRLF, "/path%20name",
 						   "", "PathEncoded"},
 		RequestTargetParam{"/search?q=hello%20world ",
-						   HttpRequestParser::PS_HTTP_VERSION, "/search",
+						   HttpRequestParser::PS_HTTP_VERSION_AND_CRLF, "/search",
 						   "q=hello%20world", "QueryEncoded"}),
 	[](const ::testing::TestParamInfo<RequestTargetParam>& info)
 	{ return info.param.test_name; });
@@ -98,7 +98,7 @@ protected:
 
 	void SetUp() override
 	{
-		advanceTo(req_p, HttpRequestParser::PS_REQUEST_TARGET);
+		advanceTo(req_p, HttpRequestParser::PS_REQUEST_TARGET_AND_SP);
 	}
 };
 

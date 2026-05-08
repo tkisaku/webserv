@@ -9,22 +9,18 @@
 #include "HttpRequest.hpp"
 #include "HttpStatusCode.hpp"
 #define CRLF "\r\n"
-// TODO:
-// extern const std::string CRLF_;
-// TODO: get, post, delete
-extern const std::vector<std::string> methods;
 
 class HttpRequestParser
 {
 	public:
 	enum PhaseState
 	{
-		PS_METHOD,
-		PS_REQUEST_TARGET,
-		PS_HTTP_VERSION,
+		PS_METHOD_AND_SP,
+		PS_REQUEST_TARGET_AND_SP,
+		PS_HTTP_VERSION_AND_CRLF,
 		PS_FIELD_LINE_START,  // phase that judge no field line or not
-		PS_FIELD_LINE_NAME,
-		PS_FIELD_LINE_VALUE,
+		PS_FIELD_LINE_NAME_AND_COLON,
+		PS_FIELD_LINE_VALUE_AND_CRLF,
 		PS_BODY_START,	// phase that judge no body or not
 		PS_BODY,		// count until Content-Length to determine body is fed
 				  // sufficiently.
@@ -39,6 +35,7 @@ class HttpRequestParser
 
 	PhaseState feed(const char *buf);
 	PhaseState getPhase();
+	bool isCompleted();
 
 	private:
 	enum ConsumeResult
@@ -50,15 +47,15 @@ class HttpRequestParser
 
 	void setError(HttpStatusCode code);
 	ConsumeResult consumeToken(const std::string &token);
-	void consume_prefix_ows();
+	void consume_prefix_ows();	// return consumed or not
 	void storeField(const std::string &name, const std::string &value);
 
-	void parse_METHOD();
-	void parse_REQUEST_TARGET();
-	void parse_HTTP_VERSION();
+	void parse_METHOD_AND_SP();
+	void parse_REQUEST_TARGET_AND_SP();
+	void parse_HTTP_VERSION_AND_CRLF();
 	void parse_FIELD_LINE_START();
-	void parse_FIELD_LINE_NAME();
-	void parse_FIELD_LINE_VALUE();
+	void parse_FIELD_LINE_NAME_AND_COLON();
+	void parse_FIELD_LINE_VALUE_CRLF();
 	void parse_BODY_START();
 	void parse_BODY();
 
@@ -69,5 +66,10 @@ class HttpRequestParser
 	std::string tmpName;   // tmp buf for header. ex) Host:
 	size_t contentLength;
 };
+
+bool isOws(char c);
+int isPchar(std::string::const_iterator it, std::string::const_iterator end);
+
+bool isTchar(unsigned char c);
 
 #endif

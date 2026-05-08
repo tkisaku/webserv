@@ -18,24 +18,25 @@ TEST(HttpRequest, Basic)
 	HttpRequestParser req_p(req);
 
 	assertFeedingSets(
-		req_p, {
-				   // request-line
-				   {"GET ", HttpRequestParser::PS_REQUEST_TARGET},
-				   {"/dummy-content.html?q=running+shoes&color=red&size=10 ",
-					HttpRequestParser::PS_HTTP_VERSION},
-				   {"HTTP/1.0\r\n", HttpRequestParser::PS_FIELD_LINE_START},
-				   // field-line
-				   {"k", HttpRequestParser::PS_FIELD_LINE_NAME},
-				   {"ey:", HttpRequestParser::PS_FIELD_LINE_VALUE},
-				   {" value\r\n", HttpRequestParser::PS_FIELD_LINE_START},
-				   {"C", HttpRequestParser::PS_FIELD_LINE_NAME},
-				   {"ontent-Length:", HttpRequestParser::PS_FIELD_LINE_VALUE},
-				   {" 4\r\n", HttpRequestParser::PS_FIELD_LINE_START},
-				   {"\r\n", HttpRequestParser::PS_BODY_START},
-				   // body
-				   {"b", HttpRequestParser::PS_BODY},
-				   {"ody", HttpRequestParser::PS_COMPLETE},
-			   });
+		req_p,
+		{
+			// request-line
+			{"GET ", HttpRequestParser::PS_REQUEST_TARGET_AND_SP},
+			{"/dummy-content.html?q=running+shoes&color=red&size=10 ",
+			 HttpRequestParser::PS_HTTP_VERSION_AND_CRLF},
+			{"HTTP/1.0\r\n", HttpRequestParser::PS_FIELD_LINE_START},
+			// field-line
+			{"k", HttpRequestParser::PS_FIELD_LINE_NAME_AND_COLON},
+			{"ey:", HttpRequestParser::PS_FIELD_LINE_VALUE_AND_CRLF},
+			{" value\r\n", HttpRequestParser::PS_FIELD_LINE_START},
+			{"C", HttpRequestParser::PS_FIELD_LINE_NAME_AND_COLON},
+			{"ontent-Length:", HttpRequestParser::PS_FIELD_LINE_VALUE_AND_CRLF},
+			{" 4\r\n", HttpRequestParser::PS_FIELD_LINE_START},
+			{"\r\n", HttpRequestParser::PS_BODY_START},
+			// body
+			{"b", HttpRequestParser::PS_BODY},
+			{"ody", HttpRequestParser::PS_COMPLETE},
+		});
 
 	EXPECT_EQ(req.method, "GET");
 	EXPECT_EQ(req.path, "/dummy-content.html");

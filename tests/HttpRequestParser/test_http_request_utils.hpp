@@ -13,8 +13,7 @@ struct AssertSet
 	std::string reqStr;
 	HttpRequestParser::PhaseState nextPhase;
 };
-void assertFeedingByChar(HttpRequestParser& req_p, const AssertSet& set);
-
+void assertFeedingSet(HttpRequestParser& req_p, const AssertSet& set);
 void assertFeedingSets(HttpRequestParser& req_p, std::vector<AssertSet> steps);
 
 inline void advanceTo(HttpRequestParser& p,

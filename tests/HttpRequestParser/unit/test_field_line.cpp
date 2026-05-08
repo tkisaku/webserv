@@ -128,7 +128,7 @@ TEST_F(FieldLineFixture, FieldLine_EndOfHeaders)
 {
 	// Bare CRLF at FIELD_LINE_START ends the header section → BODY_START
 	AssertSet set = {"\r\n", HttpRequestParser::PS_BODY_START};
-	assertFeedingByChar(req_p, set);
+	assertFeedingSet(req_p, set);
 }
 
 TEST_F(FieldLineFixture, FieldLine_Multiple)

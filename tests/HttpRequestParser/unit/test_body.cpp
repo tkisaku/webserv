@@ -33,7 +33,7 @@ TEST_F(BodyFixture, Body_Incomplete)
 	// Fewer bytes than Content-Length → stays in PS_BODY waiting for more
 	advanceToBody(req_p, 5);
 	AssertSet set = {"hel", HttpRequestParser::PS_BODY};
-	assertFeedingByChar(req_p, set);
+	assertFeedingSet(req_p, set);
 	EXPECT_EQ(req.body, "");
 }
 

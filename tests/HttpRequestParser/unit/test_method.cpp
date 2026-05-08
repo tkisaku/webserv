@@ -26,7 +26,7 @@ TEST_P(HttpRequestMethodTest, Feed)
 {
 	const MethodParam& p = GetParam();
 	AssertSet set = {p.input + " ", p.expected_phase};
-	assertFeedingByChar(req_p, set);
+	assertFeedingSet(req_p, set);
 	EXPECT_EQ(req.method, p.expected_result);
 }
 
@@ -63,6 +63,6 @@ TEST(HttpRequest, Method_Incomplete)
 	HttpRequest req;
 	HttpRequestParser req_p(req);
 	AssertSet set = {"GET", HttpRequestParser::PS_METHOD_AND_SP};
-	assertFeedingByChar(req_p, set);
+	assertFeedingSet(req_p, set);
 	EXPECT_EQ(req.method, "");
 }

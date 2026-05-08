@@ -36,7 +36,7 @@ TEST_P(HttpRequestRequestTargetTest, Feed)
 {
 	const RequestTargetParam& p = GetParam();
 	AssertSet set = {p.input, p.expected_phase};
-	assertFeedingByChar(req_p, set);
+	assertFeedingSet(req_p, set);
 	EXPECT_EQ(req.path, p.expected_path);
 	EXPECT_EQ(req.queryStr, p.expected_query);
 }

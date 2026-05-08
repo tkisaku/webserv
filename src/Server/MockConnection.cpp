@@ -100,4 +100,6 @@ bool	MockResponseBuilder::read_cgi(Connection* conn)
 void	MockResponseBuilder::kill_cgi(Connection* conn)
 {
 	kill(conn->cgi_pid, SIGKILL);
+	waitpid(-1, 0, 0);
+	// waitpid(-1, NULL, WNOHANG) ???
 }

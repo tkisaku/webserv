@@ -16,17 +16,6 @@ HttpRequestParser::ConsumeResult HttpRequestParser::consumeToken(
 	return MACTCHED;
 }
 
-void HttpRequestParser::consume_prefix_ows()
-{
-	size_t i = 0;
-	while (i < tmpToken.size())
-	{
-		if (isOws(tmpToken[i])) break;
-		i++;
-	}
-	tmpToken.erase(0, i);
-}
-
 void HttpRequestParser::setError(HttpStatusCode code)
 {
 	phase = PS_ERROR;
@@ -34,11 +23,12 @@ void HttpRequestParser::setError(HttpStatusCode code)
 }
 
 HttpRequestParser::PhaseState HttpRequestParser::getPhase() { return phase; }
-bool HttpRequestParser::isCompleted() {
+bool HttpRequestParser::isCompleted()
+{
 	return phase == PS_COMPLETE || phase == PS_ERROR;
 }
 
-bool isOws(char c) { return c == ' ' || "\t"; }
+bool isOws(char c) { return c == ' ' || c == '\t'; }
 
 namespace
 {

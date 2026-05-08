@@ -25,13 +25,20 @@ static bool allOf(const std::string &s, bool (*pred)(unsigned char))
 		if (!pred(static_cast<unsigned char>(s[i]))) return false;
 	return true;
 }
+
+template <typename Pred>
+void remove_prefix(std::string &s, Pred target)
+{
+	std::string::size_type removeSize = 0;
+	while (removeSize < s.size() && target(s[removeSize])) removeSize++;
+	s.erase(0, removeSize);
+}
 template <typename Pred>
 void remove_suffix(std::string &s, Pred target)
 {
 	std::string::size_type pos = s.size();
 
-	while (pos > 0 && target(s[pos - 1]))
-		--pos;
+	while (pos > 0 && target(s[pos - 1])) --pos;
 
 	s.erase(pos);
 }
@@ -49,10 +56,10 @@ void HttpRequestParser::parse_FIELD_LINE_NAME_AND_COLON()
 
 void HttpRequestParser::parse_FIELD_LINE_VALUE_CRLF()
 {
-	consume_prefix_ows();
 	std::string::size_type crlfPos = tmpToken.find(CRLF);
 	if (crlfPos == std::string::npos) return;  // NEED_MORE
 	std::string value = tmpToken.substr(0, crlfPos);
+	remove_prefix(value, isOws);
 	remove_suffix(value, isOws);
 	if (!allOf(value, isTchar)) return setError(SC_BAD_REQUEST);
 	storeField(tmpName, value);

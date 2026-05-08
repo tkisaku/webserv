@@ -10,13 +10,14 @@ void HttpRequestParser::parse_METHOD_AND_SP()
 	int invalid_count = 0;
 	for (size_t i = 0; i < METHODS_COUNT; ++i)
 	{
-		switch (consumeToken(std::string(METHODS[i], ' ')))
+		switch (consumeToken(std::string(METHODS[i]) + ' '))
 		{
 			case MACTCHED:
 				req.method = METHODS[i];
 				phase = PS_REQUEST_TARGET_AND_SP;
 				return;
 			case NEED_MORE:
+				break;
 			case INVALID:
 				invalid_count++;
 				break;

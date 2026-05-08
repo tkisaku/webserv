@@ -9,13 +9,14 @@ void HttpRequestParser::parse_HTTP_VERSION_AND_CRLF()
 
 	for (size_t i = 0; i < VERSIONS_COUNT; ++i)
 	{
-		switch (consumeToken(std::string(VERSIONS[i], CRLF)))
+		switch (consumeToken(std::string(VERSIONS[i]) + CRLF))
 		{
 			case MACTCHED:
 				req.httpVersion = VERSIONS[0];
 				phase = PS_FIELD_LINE_START;
 				return;
 			case NEED_MORE:
+				break;
 			case INVALID:
 				invalid_count++;
 				break;

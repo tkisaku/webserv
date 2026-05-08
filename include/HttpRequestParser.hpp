@@ -47,7 +47,6 @@ class HttpRequestParser
 
 	void setError(HttpStatusCode code);
 	ConsumeResult consumeToken(const std::string &token);
-	void consume_prefix_ows();	// return consumed or not
 	void storeField(const std::string &name, const std::string &value);
 
 	void parse_METHOD_AND_SP();

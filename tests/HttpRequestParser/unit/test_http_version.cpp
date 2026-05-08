@@ -14,7 +14,7 @@ struct HttpVersionParam
 
 void PrintTo(const HttpVersionParam& p, std::ostream* os)
 {
-	*os << "\"" << p.input << "\"";
+	*os << "\"" << escapeStr(p.input) << "\"";
 }
 
 class HttpRequestHttpVersionTest

@@ -20,7 +20,7 @@ void PrintTo(const HttpVersionParam& p, std::ostream* os)
 class HttpRequestHttpVersionTest
 	: public ::testing::TestWithParam<HttpVersionParam>
 {
-protected:
+	protected:
 	HttpRequest req;
 	HttpRequestParser req_p{req};
 
@@ -42,21 +42,20 @@ INSTANTIATE_TEST_SUITE_P(
 	::testing::Values(
 		HttpVersionParam{"HTTP/1.0\r\n", HttpRequestParser::PS_FIELD_LINE_START,
 						 "HTTP/1.0", "HTTP10"},
-		HttpVersionParam{" HTTP/1.0\r\n",
-						 HttpRequestParser::PS_ERROR, "HTTP/1.0",
-						 "Additional_Space"},
-		HttpVersionParam{"\tHTTP/1.0\r\n",
-						 HttpRequestParser::PS_ERROR, "HTTP/1.0",
-						 "Tab"}),
+		HttpVersionParam{"HTTP/1.1\r\n", HttpRequestParser::PS_FIELD_LINE_START,
+						 "HTTP/1.0", "HTTP11"}
+		),
 	[](const ::testing::TestParamInfo<HttpVersionParam>& info)
 	{ return info.param.test_name; });
 
 INSTANTIATE_TEST_SUITE_P(
 	Incomplete, HttpRequestHttpVersionTest,
 	::testing::Values(
-		HttpVersionParam{"HTTP/1.0", HttpRequestParser::PS_HTTP_VERSION_AND_CRLF, "",
+		HttpVersionParam{"HTTP/1.0",
+						 HttpRequestParser::PS_HTTP_VERSION_AND_CRLF, "",
 						 "NoTerminator"},
-		HttpVersionParam{"HTTP/1.0\r", HttpRequestParser::PS_HTTP_VERSION_AND_CRLF, "",
+		HttpVersionParam{"HTTP/1.0\r",
+						 HttpRequestParser::PS_HTTP_VERSION_AND_CRLF, "",
 						 "PartialCRLF"}),
 	[](const ::testing::TestParamInfo<HttpVersionParam>& info)
 	{ return info.param.test_name; });
@@ -64,8 +63,10 @@ INSTANTIATE_TEST_SUITE_P(
 INSTANTIATE_TEST_SUITE_P(
 	Invalid, HttpRequestHttpVersionTest,
 	::testing::Values(
-		HttpVersionParam{"HTTP/1.1\r\n", HttpRequestParser::PS_ERROR, "",
-						 "Unsupported_1_1"},
+		HttpVersionParam{" HTTP/1.0\r\n", HttpRequestParser::PS_ERROR, "",
+						 "Additional_Space"},
+		HttpVersionParam{"\tHTTP/1.0\r\n", HttpRequestParser::PS_ERROR, "",
+						 "Tab"},
 		HttpVersionParam{"HTTP/0.9\r\n", HttpRequestParser::PS_ERROR, "",
 						 "Unsupported_0_9"},
 		HttpVersionParam{"\r\n", HttpRequestParser::PS_ERROR, "", "Empty"},

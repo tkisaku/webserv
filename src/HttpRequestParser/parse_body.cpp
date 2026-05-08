@@ -12,6 +12,7 @@ void HttpRequestParser::parse_BODY_START()
 	}
 	phase = PS_BODY;
 }
+
 void HttpRequestParser::parse_BODY()
 {
 	if (tmpToken.size() < contentLength) return;

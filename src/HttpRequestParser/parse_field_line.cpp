@@ -61,7 +61,6 @@ void HttpRequestParser::parse_FIELD_LINE_VALUE_CRLF()
 	std::string value = tmpToken.substr(0, crlfPos);
 	remove_prefix(value, isOws);
 	remove_suffix(value, isOws);
-	if (!allOf(value, isTchar)) return setError(SC_BAD_REQUEST);
 	storeField(tmpName, value);
 
 	if (phase == PS_ERROR) return;	// storeField signalled an error

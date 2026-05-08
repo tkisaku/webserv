@@ -32,28 +32,6 @@ void Server::process_state(Connection* conn, int fired_fd)
 
 namespace
 {
-//Connection* accept(int fd)
-//{
-//	struct sockaddr_in new_addr;
-//	unsigned int addr_size = sizeof(new_addr);
-//	int new_fd =
-//		::accept(fd, reinterpret_cast<struct sockaddr*>(&new_addr), &addr_size);
-//	if (new_fd < 0) std::runtime_error("accept() failed");
-//	// TODO: implement out
-//	// std::cout << "accepted new socket " << *this << std::endl;   return (new
-//	return new Connection(fd, Connection::RECIEVING_REQUEST);
-//}
-}  // namespace
-
-//void Server::process_listening_clinet(Connection* fd)
-//{
-//	if (fd->state != Connection::LISTENING_CLINENT) return;
-//	Connection* new_connection = accept(fd->sock_fd_);
-//	connection_manager_.add(new_connection);
-//}
-
-namespace
-{
 	std::string recieve(int fd)
 	{
 		static const std::size_t RECIEVE_BUF_SIZE = 10;
@@ -69,26 +47,23 @@ namespace
 	{
 		parser.parse(message);
 	}
+
 	void	build_response(MockResponseBuilder& builder, const MockHttpRequest& req)
 	{
 		builder.build(req);
 	}
+
 	bool	is_parse_complete(Connection* conn)
 	{
 		return (conn->req_parser_.step() == MockRequestParser::PS_COMPLETE);
 	}
+
 	bool	is_cgi(Connection* conn)
 	{
 		return (conn->res_builder_.step() == MockResponseBuilder::BI_REQUEST_CGI);
 	}
-	// TODO: implement for http server!!
-	//int	build_request( /*HttpRequest& req, const std::string& string*/ )
-	//{
-		
-	//}
-}  // namespace
+}	// namespace
 
-// str -> req -> res -> ?cgi connection
 void	Server::process_recieving_request(Connection* conn)
 {
 	std::string	message = recieve(conn->sock_fd);

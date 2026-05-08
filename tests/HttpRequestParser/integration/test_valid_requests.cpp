@@ -12,7 +12,7 @@
 // Content-Length: 4
 //
 // body
-TEST(HttpRequest, Basic)
+TEST(HttpRequestIntegration, Basic)
 {
 	HttpRequest req;
 	HttpRequestParser req_p(req);

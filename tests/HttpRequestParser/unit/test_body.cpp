@@ -3,16 +3,16 @@
 #include "../tests/HttpRequestParser/test_http_request_utils.hpp"
 #include "HttpRequestParser.hpp"
 
-// BodyFixture owns req and req_p.  Each test advances to the required phase
+// HttpRequestBody owns req and req_p.  Each test advances to the required phase
 // itself because the starting state differs (advanceTo vs advanceToBody(N)).
-class BodyFixture : public ::testing::Test
+class HttpRequestBody : public ::testing::Test
 {
 protected:
 	HttpRequest req;
 	HttpRequestParser req_p{req};
 };
 
-TEST_F(BodyFixture, Body_NoContentLength)
+TEST_F(HttpRequestBody, NoContentLength)
 {
 	// Without a Content-Length header the request is complete after headers
 	advanceTo(req_p, HttpRequestParser::PS_BODY_START);
@@ -20,7 +20,7 @@ TEST_F(BodyFixture, Body_NoContentLength)
 	EXPECT_EQ(req.body, "");
 }
 
-TEST_F(BodyFixture, Body_Complete)
+TEST_F(HttpRequestBody, Complete)
 {
 	// Exactly Content-Length bytes → PS_COMPLETE, body set verbatim
 	advanceToBody(req_p, 5);
@@ -28,7 +28,7 @@ TEST_F(BodyFixture, Body_Complete)
 	EXPECT_EQ(req.body, "hello");
 }
 
-TEST_F(BodyFixture, Body_Incomplete)
+TEST_F(HttpRequestBody, Incomplete)
 {
 	// Fewer bytes than Content-Length → stays in PS_BODY waiting for more
 	advanceToBody(req_p, 5);
@@ -37,7 +37,7 @@ TEST_F(BodyFixture, Body_Incomplete)
 	EXPECT_EQ(req.body, "");
 }
 
-TEST_F(BodyFixture, Body_FedInChunks)
+TEST_F(HttpRequestBody, FedInChunks)
 {
 	// Body arriving in multiple feed() calls must assemble correctly
 	advanceToBody(req_p, 5);
@@ -47,7 +47,7 @@ TEST_F(BodyFixture, Body_FedInChunks)
 	EXPECT_EQ(req.body, "hello");
 }
 
-TEST_F(BodyFixture, Body_ExactLength_Trimmed)
+TEST_F(HttpRequestBody, ExactLengthTrimmed)
 {
 	// Only the first Content-Length bytes are captured; any surplus is ignored
 	advanceToBody(req_p, 3);
@@ -55,7 +55,7 @@ TEST_F(BodyFixture, Body_ExactLength_Trimmed)
 	EXPECT_EQ(req.body, "hel");
 }
 
-TEST_F(BodyFixture, Body_NonPrintable)
+TEST_F(HttpRequestBody, NonPrintable)
 {
 	// Body may contain non-printable bytes as long as there is no NUL
 	advanceToBody(req_p, 4);
@@ -65,7 +65,7 @@ TEST_F(BodyFixture, Body_NonPrintable)
 	EXPECT_EQ(req.body, bin);
 }
 
-TEST_F(BodyFixture, Body_ZeroContentLength)
+TEST_F(HttpRequestBody, ZeroContentLength)
 {
 	// Content-Length: 0 is parsed without error at field-line level but
 	// parse_BODY_START treats contentLength == 0 as an error (current behaviour)

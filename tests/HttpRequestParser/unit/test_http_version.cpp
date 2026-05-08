@@ -43,11 +43,11 @@ INSTANTIATE_TEST_SUITE_P(
 		HttpVersionParam{"HTTP/1.0\r\n", HttpRequestParser::PS_FIELD_LINE_START,
 						 "HTTP/1.0", "HTTP10"},
 		HttpVersionParam{" HTTP/1.0\r\n",
-						 HttpRequestParser::PS_FIELD_LINE_START, "HTTP/1.0",
-						 "OWS_Space"},
+						 HttpRequestParser::PS_ERROR, "HTTP/1.0",
+						 "Additional_Space"},
 		HttpVersionParam{"\tHTTP/1.0\r\n",
-						 HttpRequestParser::PS_FIELD_LINE_START, "HTTP/1.0",
-						 "OWS_Tab"}),
+						 HttpRequestParser::PS_ERROR, "HTTP/1.0",
+						 "Tab"}),
 	[](const ::testing::TestParamInfo<HttpVersionParam>& info)
 	{ return info.param.test_name; });
 

@@ -15,14 +15,14 @@ void PrintTo(const MethodParam& p, std::ostream* os)
 	*os << "\"" << p.input << "\"";
 }
 
-class HttpRequestMethodTest : public ::testing::TestWithParam<MethodParam>
+class HttpRequestMethod : public ::testing::TestWithParam<MethodParam>
 {
 protected:
 	HttpRequest req;
 	HttpRequestParser req_p{req};
 };
 
-TEST_P(HttpRequestMethodTest, Feed)
+TEST_P(HttpRequestMethod, Feed)
 {
 	const MethodParam& p = GetParam();
 	AssertSet set = {p.input + " ", p.expected_phase};
@@ -31,7 +31,7 @@ TEST_P(HttpRequestMethodTest, Feed)
 }
 
 INSTANTIATE_TEST_SUITE_P(
-	Valid, HttpRequestMethodTest,
+	Valid, HttpRequestMethod,
 	::testing::Values(
 		MethodParam{"GET", HttpRequestParser::PS_REQUEST_TARGET_AND_SP, "GET"},
 		MethodParam{"POST", HttpRequestParser::PS_REQUEST_TARGET_AND_SP, "POST"},
@@ -40,7 +40,7 @@ INSTANTIATE_TEST_SUITE_P(
 	{ return info.param.input; });
 
 INSTANTIATE_TEST_SUITE_P(
-	Invalid, HttpRequestMethodTest,
+	Invalid, HttpRequestMethod,
 	::testing::Values(
 		MethodParam{"X", HttpRequestParser::PS_ERROR, ""},
 		MethodParam{"PUT", HttpRequestParser::PS_ERROR, ""},
@@ -50,7 +50,7 @@ INSTANTIATE_TEST_SUITE_P(
 	{ return info.param.input; });
 
 INSTANTIATE_TEST_SUITE_P(
-	Lowercase, HttpRequestMethodTest,
+	Lowercase, HttpRequestMethod,
 	::testing::Values(
 		MethodParam{"get", HttpRequestParser::PS_ERROR, ""},
 		MethodParam{"post", HttpRequestParser::PS_ERROR, ""},
@@ -58,7 +58,7 @@ INSTANTIATE_TEST_SUITE_P(
 	[](const ::testing::TestParamInfo<MethodParam>& info)
 	{ return info.param.input; });
 
-TEST(HttpRequest, Method_Incomplete)
+TEST(HttpRequestMethod, Incomplete)
 {
 	HttpRequest req;
 	HttpRequestParser req_p(req);

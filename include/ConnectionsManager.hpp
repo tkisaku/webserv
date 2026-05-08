@@ -10,12 +10,8 @@ class ConnectionsManager
 {
 	public:
 		ConnectionsManager(Poller& plr) : poller_(plr) {};
-		void	add(Connection* fd);
-		void	remove(Connection* fd);
-		//void	register_cgi_in(Connection* fd);
-		//void	register_cgi_out(Connection* fd);
-		//void	unregister_cgi_in(Connection* fd);
-		//void	unregister_cgi_out(Connection* fd);
+		void	add(Connection* conn, int fd, Poller::Event event);
+		void	remove(int fd);
 		const std::map<int, Connection*>&	connections_map(void) const { return (connections_map_); }
 		//Connection*	get(int socket_fd);
 	private:

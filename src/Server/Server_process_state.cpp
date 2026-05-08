@@ -14,17 +14,17 @@ void Server::process_state(Connection* conn, int fired_fd)
 		case (Connection::SENDING_RESPONSE):
 			process_sending_response(conn);
 			break;
-		//case (Connection::State::IO_CGI):
-		//	if (fd->cgi_write_ == fired_fd)
-		//	{
-		//		process_writing_cgi(fd);
-		//		break;
-		//	}
-		//	else if (fd->cgi_read_ == fired_fd)
-		//	{
-		//		process_reading_cgi(fd);
-		//		break;
-		//	}
+		case (Connection::IO_CGI):
+			if (conn->cgi_write == fired_fd)
+			{
+				process_writing_cgi(conn);
+				break;
+			}
+			else if (conn->cgi_read == fired_fd)
+			{
+				process_reading_cgi(conn);
+				break;
+			}
 		default:
 			throw std::runtime_error("unexpect state of Connection");
 	}
@@ -37,7 +37,7 @@ namespace
 		static const std::size_t RECIEVE_BUF_SIZE = 10;
 		char recieveBuffer[RECIEVE_BUF_SIZE];
 		ssize_t recieve_size;
-		recieve_size = recv(fd, recieveBuffer, RECIEVE_BUF_SIZE,0); // TODO: set non blocking here
+		recieve_size = recv(fd, recieveBuffer, RECIEVE_BUF_SIZE,0);
 		if (recieve_size < 0)
 			throw (std::runtime_error("recv() failed or connection closed prematurely"));
 		return (std::string(recieveBuffer, static_cast<std::size_t>(recieve_size)));
@@ -55,12 +55,12 @@ namespace
 
 	bool	is_parse_complete(Connection* conn)
 	{
-		return (conn->req_parser_.step() == MockRequestParser::PS_COMPLETE);
+		return (conn->req_parser.step() == MockRequestParser::PS_COMPLETE);
 	}
 
 	bool	is_cgi(Connection* conn)
 	{
-		return (conn->res_builder_.step() == MockResponseBuilder::BI_REQUEST_CGI);
+		return (conn->res_builder.step() == MockResponseBuilder::BI_REQUEST_CGI);
 	}
 }	// namespace
 
@@ -68,20 +68,21 @@ void	Server::process_recieving_request(Connection* conn)
 {
 	std::string	message = recieve(conn->sock_fd);
 	Logger::debug() << "recieved message:" << message;
-	parse_request(conn->req_parser_, message);
+	parse_request(conn->req_parser, message);
 	if (!is_parse_complete(conn))
 		return;
 	Logger::debug() << "parse completed";
-	build_response(conn->res_builder_, conn->req);
+	build_response(conn->res_builder, conn->req);
 	if (is_cgi(conn))
 	{
 		Logger::debug() << "cgi requested";
-		//conn->builder.launch_cgi(conn);
-		//connection_manager_.register_cgi_in(conn);
-		//connection_manager_.register_cgi_out(conn);
-		// add cgi conn to poller. don't remove client conn from poller
-		Logger::debug() << "state processed to IO_CGI";
+		conn->res_builder.launch_cgi(conn);
+		Logger::debug() << "launched cgi process";
+		connection_manager_.add(conn, conn->cgi_read, Poller::READ);
+		connection_manager_.add(conn, conn->cgi_write, Poller::WRITE);
+		Logger::debug() << "add cgi pipefd: R:" << conn->cgi_read << " and W:" << conn->cgi_write;
 		conn->state = Connection::IO_CGI;
+		Logger::debug() << "state processed to IO_CGI";
 		return;
 	}
 	Logger::debug() << "state processed to SENDING_RESPONCE";
@@ -90,46 +91,53 @@ void	Server::process_recieving_request(Connection* conn)
 	conn->sending_offset = 0;
 }
 
-//void Server::process_writing_cgi(Connection* conn)
-//{
-//	try
-//	{
-//		if (conn->builder_.write_cgi(conn))
-//			connection_manager_.unregister_cgi_in(conn);
-//	}
-//	catch (const std::exception& e)
-//	{
-//		std::cerr << e.what() << '\n';
-//		if (conn->cgi_write_ != -1) connection_manager_.unregister_cgi_in(conn);
-//		if (conn->cgi_read_ != -1) connection_manager_.unregister_cgi_out(conn);
-//		conn->builder_.close_cgi(conn);
-//		// エラーレスポンス作成
-//		conn->state = Connection::SENDING_RESPONSE;
-//	}
-//}
+void Server::process_writing_cgi(Connection* conn)
+{
+	try
+	{
+		Logger::debug() << "recieved event WRITE_CGI";
+		if (conn->res_builder.write_cgi(conn))
+			connection_manager_.remove(conn->cgi_write);
+	}
+	catch (const std::exception& e)
+	{
+		std::cerr << e.what() << '\n';
+		connection_manager_.remove(conn->cgi_read);
+		connection_manager_.remove(conn->cgi_write);
+		conn->res_builder.kill_cgi(conn);
+		// エラーレスポンス作成
+		conn->state = Connection::SENDING_RESPONSE;
+		poller_.modify(conn->sock_fd, Poller::WRITE);
+		conn->sending_offset = 0;
+	}
+}
 
-//void Server::process_reading_cgi(Connection* conn)
-//{
-//	try
-//	{
-//		if (conn->builder_.read_cgi(conn))
-//		{
-//			if (conn->cgi_write_ != -1) connection_manager_.unregister_cgi_in(conn);
-//		if (conn->cgi_read_ != -1) connection_manager_.unregister_cgi_out(conn);
-//			conn->builder_.close_cgi(conn);
-//			conn->state = Connection::SENDING_RESPONSE;
-//		}
-//	}
-//	catch (const std::exception& e)
-//	{
-//		std::cerr << e.what() << '\n';
-//		if (conn->cgi_write_ != -1) connection_manager_.unregister_cgi_in(conn);
-//		if (conn->cgi_read_ != -1) connection_manager_.unregister_cgi_out(conn);
-//		conn->builder_.close_cgi(conn);
-//		// エラーレスポンス作成
-//		conn->state = Connection::SENDING_RESPONSE;
-//	}
-//}
+void Server::process_reading_cgi(Connection* conn)
+{
+	try
+	{
+		Logger::debug() << "recieved event READ_CGI";
+		if (conn->res_builder.read_cgi(conn))
+		{
+			connection_manager_.remove(conn->cgi_read);
+			conn->res_builder.kill_cgi(conn);
+			Logger::debug() << "state processed SENDING_RESPONSE";
+			conn->state = Connection::SENDING_RESPONSE;
+			poller_.modify(conn->sock_fd, Poller::WRITE);
+			conn->sending_offset = 0;
+		}
+	}
+	catch (const std::exception& e)
+	{
+		std::cerr << e.what() << '\n';
+		connection_manager_.remove(conn->cgi_read);
+		conn->res_builder.kill_cgi(conn);
+		// エラーレスポンス作成
+		conn->state = Connection::SENDING_RESPONSE;
+		poller_.modify(conn->sock_fd, Poller::WRITE);
+		conn->sending_offset = 0;
+	}
+}
 
 namespace
 {
@@ -156,5 +164,5 @@ void Server::process_sending_response(Connection* conn)
 	conn->sending_offset += sent_bytes;
 	if (!is_all_sended(conn))
 		return ;
-	connection_manager_.remove(conn);
+	connection_manager_.remove(conn->sock_fd);
 }

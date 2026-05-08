@@ -1,0 +1,103 @@
+#include "MockConnection.hpp"
+#include "Logger.hpp"
+#include <cstdlib>
+
+void	MockRequestParser::parse(const std::string& message)
+{
+	req_.body += message;
+	if (req_.body.length() >= 10)
+		step_ = PS_COMPLETE;
+}
+
+
+void	MockResponseBuilder::build(const MockHttpRequest& req)
+{
+	if (req.body.find("cgi") != std::string::npos)
+	{
+		step_ = BI_REQUEST_CGI;
+		return ;
+	}
+	res_.body = req.body;
+	step_ = BI_COMPLETE;
+}
+
+namespace
+{
+	int	create_cgi_process(pid_t& cgi_pid, int& write_to_cgi, int& read_from_cgi)
+	{
+		int	pipe_fd_to_cgi[2];
+		int	pipe_fd_from_cgi[2];
+		if (pipe(pipe_fd_to_cgi) < 0)
+			throw std::runtime_error("pipe() failed");
+		if (pipe(pipe_fd_from_cgi) < 0)
+			throw std::runtime_error("pipe() failed");
+		pid_t	pid = fork();
+		if (pid < 0)
+			throw std::runtime_error("fork() failed");
+		if (pid == 0)
+		{
+			close(pipe_fd_to_cgi[1]);
+			close(pipe_fd_from_cgi[0]);
+			int cgi_stdin = pipe_fd_to_cgi[0];
+			int cgi_stdout = pipe_fd_from_cgi[1];
+			if (dup2(cgi_stdin, STDIN_FILENO) < 0)
+				exit(1);
+			close(cgi_stdin);
+			if (dup2(cgi_stdout, STDOUT_FILENO) < 0)
+				exit(1);
+			close(cgi_stdout);
+			char * const argv[] = { (char *)"./cgi_test.py", (char *)0 };
+			execve("./cgi_test.py", argv, NULL);
+			exit(0);
+		}
+		close(pipe_fd_to_cgi[0]);
+		close(pipe_fd_from_cgi[1]);
+		cgi_pid = pid;
+		write_to_cgi = pipe_fd_to_cgi[1];
+		read_from_cgi = pipe_fd_from_cgi[0];
+		return (0);
+	}
+}
+
+void	MockResponseBuilder::launch_cgi(Connection* conn)
+{
+	create_cgi_process(conn->cgi_pid, conn->cgi_write, conn->cgi_read);
+	//waitpid(cgi_pid, NULL, 0); // 待っちゃだめ
+	step_ = BI_PROCESSING_CGI;
+	cgi_rd_buf_ = "";
+	cgi_wt_offset_ = 0;
+}
+
+bool	MockResponseBuilder::write_cgi(Connection* conn)
+{
+	ssize_t wr_size = write(conn->cgi_write, conn->req.body.c_str(), conn->req.body.length());
+	if (wr_size < 0)
+		throw std::runtime_error("cgi_write() failed");
+	cgi_wt_offset_ += wr_size;
+	if (cgi_wt_offset_ < conn->req.body.length())
+		return (false);
+	Logger::debug() << "ResBuilder:write to cgi: " << conn->req.body;
+	step_ = BI_PROCESSING_CGI;
+	return (true);
+}
+
+bool	MockResponseBuilder::read_cgi(Connection* conn)
+{
+	char	rdbuf[4094];
+	ssize_t	rd_size = read(conn->cgi_read, rdbuf, 4094);
+	if (rd_size < 0)
+		throw (std::runtime_error("cgi read() failed"));
+	std::string	recieved_buf(rdbuf, rd_size);
+	Logger::debug() << "ResBuilder:recieved from cgi: " << recieved_buf;
+	cgi_rd_buf_ += recieved_buf;
+	if (false) // ここで読み切ったかのチェック
+		return (false);
+	res_.body = cgi_rd_buf_;
+	step_ = BI_COMPLETE;
+	return (true);
+}
+
+void	MockResponseBuilder::kill_cgi(Connection* conn)
+{
+	kill(conn->cgi_pid, SIGKILL);
+}

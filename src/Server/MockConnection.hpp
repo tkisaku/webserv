@@ -4,6 +4,8 @@
 # include <string>
 # include <stdexcept>
 # include <sys/types.h>
+# include <sys/wait.h>
+# include <unistd.h>
 
 struct MockHttpRequest
 {
@@ -20,12 +22,7 @@ class MockRequestParser
 			PS_COMPLETE
 		};
 		MockRequestParser(MockHttpRequest& req): step_(_PS_IN_PROGESS_), req_(req) {}
-		void	parse(const std::string& message)
-		{
-			req_.body += message;
-			if (req_.body.length() >= 10)
-				step_ = PS_COMPLETE;
-		}
+		void	parse(const std::string& message);
 		Step	step(void) const { return (step_); }
 	private:
 		Step				step_;
@@ -38,6 +35,8 @@ struct MockHttpResponse
 	std::string	body;
 };
 
+struct Connection;
+
 class MockResponseBuilder
 {
 	public:
@@ -48,14 +47,16 @@ class MockResponseBuilder
 			BI_COMPLETE
 		};
 		MockResponseBuilder(MockHttpResponse& res): res_(res) {}
-		void	build(const MockHttpRequest& req)
-		{
-			res_.body = req.body;
-			step_ = BI_COMPLETE;
-		}
+		void	build(const MockHttpRequest& req);
+		void	launch_cgi(Connection* conn);
+		bool	write_cgi(Connection* conn);
+		bool	read_cgi(Connection* conn);
+		void	kill_cgi(Connection* conn);
 		Step	step(void) const { return (step_); }
 	private:
 		Step				step_;
+		std::string			cgi_rd_buf_;
+		size_t				cgi_wt_offset_;
 		MockHttpResponse&	res_;
 };
 
@@ -69,16 +70,16 @@ struct Connection
 			IO_CGI,
 			SENDING_RESPONSE
 		};
-		Connection(int fd): state(RECIEVING_REQUEST), sock_fd(fd), req_parser_(req), res_builder_(res) {}
+		Connection(int fd): state(RECIEVING_REQUEST), sock_fd(fd), req_parser(req), res_builder(res) {}
 		State	state;
 		int		sock_fd;
-		pid_t	pid;
+		pid_t	cgi_pid;
 		int		cgi_write;
 		int		cgi_read;
 		MockHttpRequest		req;
 		MockHttpResponse	res;
-		MockRequestParser	req_parser_;
-		MockResponseBuilder	res_builder_;
+		MockRequestParser	req_parser;
+		MockResponseBuilder	res_builder;
 		size_t				sending_offset;
 };
 

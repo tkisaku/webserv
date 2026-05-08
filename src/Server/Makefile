@@ -4,6 +4,7 @@ SRCS	=	server_main.cpp \
 			Server.cpp \
 			Server_process_state.cpp \
 			ConnectionManager.cpp \
+			MockConnection.cpp \
 			../config/Config.cpp \
 			../Poller/Poller.cpp \
 			../Logger/Logger.cpp \

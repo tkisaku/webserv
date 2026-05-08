@@ -109,7 +109,8 @@ void	Server::start(void)
 			{
 				if (listen_fd_port_map_.find(*it) != listen_fd_port_map_.end())
 				{
-					connection_manager_.add(new Connection(accept_connection_fd(*it)));
+					Connection*	new_conection = new Connection(accept_connection_fd(*it));
+					connection_manager_.add(new_conection, new_conection->sock_fd, Poller::READ);
 					continue ;
 				}
 				if (connection_manager_.connections_map().find(*it) != connection_manager_.connections_map().end())

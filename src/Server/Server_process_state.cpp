@@ -32,7 +32,7 @@ void Server::process_state(Connection* conn, int fired_fd)
 
 namespace
 {
-	std::string recieve(int fd)
+	std::string	recieve(int fd)
 	{
 		static const std::size_t RECIEVE_BUF_SIZE = 10;
 		char recieveBuffer[RECIEVE_BUF_SIZE];

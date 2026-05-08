@@ -5,10 +5,13 @@
 #include <sys/socket.h>
 #include <sys/types.h>
 #include <unistd.h>
+#include <fcntl.h>
+
 #include <iostream>
 #include <stdexcept>
 #include <string>
 #include <cstring>
+
 
 namespace
 {
@@ -38,6 +41,21 @@ namespace
 		return (fd);
 	}
 
+	void	set_nonblocking(int fd)
+	{
+		int flags = fcntl(fd, F_GETFL, 0);
+		if (flags == -1)
+		{
+			close(fd);
+			std::runtime_error("fcntl() failed");
+		}
+		if (fcntl(fd, F_SETFL, flags | O_NONBLOCK) == -1)
+		{
+			close(fd);
+			std::runtime_error("fcntl() failed");
+		}
+	}
+
 	int	accept_connection_fd(int listen_fd)
 	{
 		struct sockaddr_in new_addr;
@@ -45,6 +63,8 @@ namespace
 		int new_fd = accept(listen_fd, reinterpret_cast<struct sockaddr*>(&new_addr), &addr_size);
 		if (new_fd < 0) std::runtime_error("accept() failed");
 		Logger::debug() << "accept new socket fd:" << new_fd;
+		set_nonblocking(new_fd);
+		Logger::debug() << "set non-blocking";
 		return (new_fd);
 	}
 }

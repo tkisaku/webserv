@@ -23,7 +23,7 @@ int server_core(const std::string& conf_file_name)
 	}
 	catch (std::exception& e)
 	{
-		std::cerr << e.what() << std::endl;
+		std::cerr << e.what() << ":" << strerror(errno) << std::endl;
 		return (1);
 	}
 }

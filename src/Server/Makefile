@@ -1,15 +1,15 @@
 NAME	=	server_module
 
-SRCS	=	src/server_main.cpp \
-			src/Server.cpp \
-			src/Server_process_state.cpp \
-			src/ConnectionManager.cpp \
-			src/MockConnection.cpp \
+SRCS	=	./src/server_main.cpp \
+			./src/Server.cpp \
+			./src/Server_process_state.cpp \
+			./src/ConnectionManager.cpp \
+			./src/MockConnection.cpp \
 			../config/Config.cpp \
 			../Poller/Poller.cpp \
 			../Logger/Logger.cpp \
 
-VPATH	=	. : ../config : ../Poller : ../Logger
+VPATH	=	./src : ../config : ../Poller : ../Logger
 
 INCDIRS	=	../../include \
 			./include

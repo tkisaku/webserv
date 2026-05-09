@@ -46,8 +46,8 @@ namespace
 			if (dup2(cgi_stdout, STDOUT_FILENO) < 0)
 				exit(1);
 			close(cgi_stdout);
-			char * const argv[] = { (char *)"./cgi_test.py", (char *)0 };
-			execve("./cgi_test.py", argv, NULL);
+			char * const argv[] = { (char *)"./cgi/cgi_test.py", (char *)0 };
+			execve("./cgi/cgi_test.py", argv, NULL);
 			exit(0);
 		}
 		close(pipe_fd_to_cgi[0]);

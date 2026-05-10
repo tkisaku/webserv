@@ -1,5 +1,6 @@
 #include "Server.hpp"
 #include "Logger.hpp"
+#include "HttpError.hpp"
 #include <string>
 #include <sys/socket.h>
 
@@ -114,7 +115,7 @@ void	Server::process_recieving_request(Connection* conn)
 	}
 	catch (const HttpError& e)
 	{
-		build_error_response(conn->res_builder, e.code);
+		build_error_response(conn->res_builder, e.status_code);
 	}
 	process_to_SENDING_RESPONSE(conn, poller_);
 }
@@ -135,7 +136,7 @@ void Server::process_writing_cgi(Connection* conn)
 		connection_manager_.remove(conn->cgi_write);
 		conn->res_builder.kill_cgi(conn);
 		Logger::debug() << "killed CGI process";
-		build_error_response(conn->res_builder, e.code);
+		build_error_response(conn->res_builder, e.status_code);
 		process_to_SENDING_RESPONSE(conn, poller_);
 	}
 }
@@ -157,7 +158,7 @@ void Server::process_reading_cgi(Connection* conn)
 		connection_manager_.remove(conn->cgi_read);
 		conn->res_builder.kill_cgi(conn);
 		Logger::debug() << "killed CGI process";
-		build_error_response(conn->res_builder, e.code);
+		build_error_response(conn->res_builder, e.status_code);
 	}
 	process_to_SENDING_RESPONSE(conn, poller_);
 }

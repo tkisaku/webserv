@@ -1,6 +1,7 @@
 #include "MockConnection.hpp"
 #include "Logger.hpp"
 #include <cstdlib>
+#include <sstream>
 
 void	MockRequestParser::parse(const std::string& message)
 {
@@ -18,6 +19,14 @@ void	MockResponseBuilder::build(const HttpRequest& req)
 		return ;
 	}
 	res_.body = req.body;
+	step_ = BI_COMPLETE;
+}
+
+void	MockResponseBuilder::build_error(int error_status_code)
+{
+	std::stringstream	ss;
+	ss << error_status_code;
+	res_.body = "it's Error response!!" + ss.str();
 	step_ = BI_COMPLETE;
 }
 

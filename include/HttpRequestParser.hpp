@@ -8,6 +8,7 @@
 #include <string>
 #include <vector>
 
+#include "HttpError.hpp"
 #include "HttpRequest.hpp"
 #include "HttpStatusCode.hpp"
 #define CRLF "\r\n"
@@ -36,17 +37,6 @@ class HttpRequestParser
 
 	PhaseState feed(const char *buf);
 	bool isCompleted();
-
-	class Error : public std::runtime_error
-	{
-		public:
-		int status_code;
-		Error(HttpStatusCode status_code)
-			: std::runtime_error(getStatusMessage(status_code)),
-			  status_code(status_code)
-		{
-		}
-	};
 
 	private:
 	enum ConsumeResult

@@ -87,7 +87,6 @@ namespace
 
 	int	accept_connection_fd(int listen_fd)
 	{
-		int new_fd = -1;
 		try
 		{
 			struct sockaddr_in new_addr;

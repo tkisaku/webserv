@@ -106,9 +106,9 @@ TEST_P(HttpRequestRequestTargetErrorTest, ThrowsError)
 	try
 	{
 		req_p.feed(p.input.c_str());
-		FAIL() << "Expected HttpRequestParser::Error";
+		FAIL() << "Expected HttpError";
 	}
-	catch (const HttpRequestParser::Error& e)
+	catch (const HttpError& e)
 	{
 		EXPECT_EQ(e.status_code, p.expected_status_code);
 	}

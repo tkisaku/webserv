@@ -8,9 +8,29 @@ SRCS	=	./src/server_main.cpp \
 			../config/Config.cpp \
 			../Poller/Poller.cpp \
 			../Logger/Logger.cpp \
+<<<<<<< HEAD
 			../HttpRequestParser/* \
 
 VPATH	=	./src : ../config : ../Poller : ../Logger : ../HttpRequestParser
+=======
+			../HttpRequestParser/feed.cpp \
+			../HttpRequestParser/ofc.cpp \
+			../HttpRequestParser/parse_body.cpp \
+			../HttpRequestParser/parse_field_line.cpp \
+			../HttpRequestParser/parse_http_version.cpp \
+			../HttpRequestParser/parse_method.cpp \
+			../HttpRequestParser/parse_request_target.cpp \
+			../HttpRequestParser/utils.cpp \
+			../utils/to_lower.cpp \
+			../HttpStatusCode/HttpStatusCode.cpp \
+
+VPATH	=	./src \
+			: ../config : ../Poller \
+			: ../Logger  \
+			: ../HttpRequestParser \
+			: ../utils \
+			: ../HttpStatusCode \
+>>>>>>> main
 
 INCDIRS	=	../../include \
 			./include
@@ -18,7 +38,7 @@ INCDIRS	=	../../include \
 INC_FLAGS = $(patsubst %, -I%, $(INCDIRS))
 
 OBJDIR	=	obj
-OBJS	=	$(addprefix $(OBJDIR)/, $(notdir $(SRCS:.cpp=.o)))
+OBJS	= $(addprefix $(OBJDIR)/, $(notdir $(SRCS:.cpp=.o)))
 
 CXX		=	c++
 CXXFLUG	=	$(INC_FLAGS) -Wall -Werror -Wextra -std=c++98 -pedantic-errors

@@ -47,25 +47,34 @@ namespace
 		if (flags == -1)
 		{
 			close(fd);
-			std::runtime_error("fcntl() failed");
+			throw std::runtime_error("fcntl() failed");
 		}
 		if (fcntl(fd, F_SETFL, flags | O_NONBLOCK) == -1)
 		{
 			close(fd);
-			std::runtime_error("fcntl() failed");
+			throw std::runtime_error("fcntl() failed");
 		}
 	}
 
 	int	accept_connection_fd(int listen_fd)
 	{
-		struct sockaddr_in new_addr;
-		unsigned int addr_size = sizeof(new_addr);
-		int new_fd = accept(listen_fd, reinterpret_cast<struct sockaddr*>(&new_addr), &addr_size);
-		if (new_fd < 0) std::runtime_error("accept() failed");
-		Logger::debug() << "accept new socket fd:" << new_fd;
-		set_nonblocking(new_fd);
-		Logger::debug() << "set non-blocking";
-		return (new_fd);
+		int new_fd = -1;
+		try
+		{
+			struct sockaddr_in new_addr;
+			unsigned int addr_size = sizeof(new_addr);
+			int new_fd = accept(listen_fd, reinterpret_cast<struct sockaddr*>(&new_addr), &addr_size);
+			if (new_fd < 0) throw std::runtime_error("accept() failed");
+			Logger::debug() << "accept new socket fd:" << new_fd;
+			set_nonblocking(new_fd);
+			Logger::debug() << "set non-blocking";
+			return (new_fd);
+		}
+		catch (std::exception& e)
+		{
+			Logger::error() << e.what();
+			return (-1);
+		}
 	}
 }
 
@@ -110,7 +119,10 @@ void	Server::start(void)
 			{
 				if (listen_fd_port_map_.find(*it) != listen_fd_port_map_.end())
 				{
-					Connection*	new_conection = new Connection(accept_connection_fd(*it));
+					int	new_fd = accept_connection_fd(*it);
+					if (new_fd < 0)
+						continue ;
+					Connection*	new_conection = new Connection(new_fd);
 					connection_manager_.add(new_conection, new_conection->sock_fd, Poller::READ);
 					continue ;
 				}
@@ -122,7 +134,6 @@ void	Server::start(void)
 					continue ;
 				}
 				Logger::error() << "unregisterd socket fd:" << *it;
-				throw (std::logic_error(""));
 			}
 		}
 	}

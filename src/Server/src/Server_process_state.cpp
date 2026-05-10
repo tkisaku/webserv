@@ -3,30 +3,36 @@
 #include <string>
 #include <sys/socket.h>
 
-void Server::process_state(Connection* conn, int fired_fd)
+void	Server::process_state(Connection* conn, int fired_fd)
 {
-	(void)fired_fd;
-	switch (conn->state)
+	try
 	{
-		case (Connection::RECIEVING_REQUEST):
-			process_recieving_request(conn);
-			break;
-		case (Connection::SENDING_RESPONSE):
-			process_sending_response(conn);
-			break;
-		case (Connection::IO_CGI):
-			if (conn->cgi_write == fired_fd)
-			{
-				process_writing_cgi(conn);
+		switch (conn->state)
+		{
+			case (Connection::RECIEVING_REQUEST):
+				process_recieving_request(conn);
 				break;
-			}
-			else if (conn->cgi_read == fired_fd)
-			{
-				process_reading_cgi(conn);
+			case (Connection::SENDING_RESPONSE):
+				process_sending_response(conn);
 				break;
-			}
-		default:
-			throw std::runtime_error("unexpect state of Connection");
+			case (Connection::IO_CGI):
+				if (conn->cgi_write == fired_fd)
+				{
+					process_writing_cgi(conn);
+					break;
+				}
+				else if (conn->cgi_read == fired_fd)
+				{
+					process_reading_cgi(conn);
+					break;
+				}
+			default:
+				throw std::runtime_error("unexpect state of Connection");
+		}
+	}
+	catch (std::exception& e)
+	{
+		Logger::error() << e.what();
 	}
 }
 

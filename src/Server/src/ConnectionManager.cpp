@@ -9,7 +9,7 @@ ConnectionsManager::~ConnectionsManager()
 	{
 		if (it->first >= 0)
 			close(it->first);
-		delete connections_map_[it->first];
+		delete (it->second);
 	}
 }
 
@@ -26,9 +26,12 @@ void	ConnectionsManager::add(Connection* conn, int fd, Poller::Event event)
 void	ConnectionsManager::remove(int fd)
 {
 	Logger::debug() << "remove fd:" << fd;
+	if (connections_map_.find(fd) == connections_map_.end())
+		return ;
 	delete connections_map_[fd];
 	connections_map_.erase(fd);
 	poller_.remove(fd);
 	if (fd >= 0)
-		close(fd);
+		if (close(fd) == -1)
+			Logger::error() << "close() failed";
 }

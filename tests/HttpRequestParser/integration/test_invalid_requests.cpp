@@ -32,7 +32,7 @@ TEST(HttpRequestIntegration, Invalid)
 	{
 		req_p.feed(" Host:");
 	}
-	catch (HttpRequestParser::Error &e)
+	catch (HttpError &e)
 	{
 		EXPECT_EQ(e.status_code, SC_BAD_REQUEST);
 	}

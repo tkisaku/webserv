@@ -84,9 +84,9 @@ TEST_P(HttpRequestFieldLineError, ThrowsError)
 	try
 	{
 		req_p.feed(p.input.c_str());
-		FAIL() << "Expected HttpRequestParser::Error";
+		FAIL() << "Expected HttpError";
 	}
-	catch (const HttpRequestParser::Error& e)
+	catch (const HttpError& e)
 	{
 		EXPECT_EQ(e.status_code, p.expected_status_code);
 	}
@@ -210,9 +210,9 @@ TEST_F(HttpRequestFieldLineFixture, ContentLength_Duplicate_DifferentValue)
 	try
 	{
 		req_p.feed("Content-Length: 10\r\n");
-		FAIL() << "Expected HttpRequestParser::Error";
+		FAIL() << "Expected HttpError";
 	}
-	catch (const HttpRequestParser::Error& e)
+	catch (const HttpError& e)
 	{
 		EXPECT_EQ(e.status_code, SC_BAD_REQUEST);
 	}

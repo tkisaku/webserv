@@ -1,24 +1,11 @@
+// TODO: Set-Cookie
 #include <gtest/gtest.h>
 
 #include <vector>
 
 #include "../tests/HttpRequestParser/test_http_request_utils.hpp"
 #include "HttpRequestParser.hpp"
-
-// ── shared fixture base
-// ───────────────────────────────────────────────────────
-
-class HttpRequestFieldLineFixture : public ::testing::Test
-{
-	protected:
-	HttpRequest req;
-	HttpRequestParser req_p{req};
-
-	void SetUp() override
-	{
-		advanceTo(req_p, HttpRequestParser::PS_FIELD_LINE_START);
-	}
-};
+#include "HttpStatusCode.hpp"
 
 // ── valid header cases ────────────────────────────────────────────────────
 
@@ -31,17 +18,43 @@ struct FieldLineParam
 	const char* test_name;
 };
 
+struct FieldLineErrorParam
+{
+	std::string input;
+	int expected_status_code;
+	const char* test_name;
+};
+
 void PrintTo(const FieldLineParam& p, std::ostream* os)
 {
 	*os << p.name << ": " << p.value;
 }
 
-class HttpRequestFieldLine : public ::testing::TestWithParam<FieldLineParam>
-{
-	protected:
-	HttpRequest req;
-	HttpRequestParser req_p{req};
+// ── shared fixture base
+// ───────────────────────────────────────────────────────
 
+class HttpRequestFieldLineFixture : public HttpRequestParserBase
+{
+protected:
+	void SetUp() override
+	{
+		advanceTo(req_p, HttpRequestParser::PS_FIELD_LINE_START);
+	}
+};
+
+class HttpRequestFieldLine : public HttpRequestParserFixture<FieldLineParam>
+{
+protected:
+	void SetUp() override
+	{
+		advanceTo(req_p, HttpRequestParser::PS_FIELD_LINE_START);
+	}
+};
+
+class HttpRequestFieldLineError
+	: public HttpRequestParserFixture<FieldLineErrorParam>
+{
+protected:
 	void SetUp() override
 	{
 		advanceTo(req_p, HttpRequestParser::PS_FIELD_LINE_START);
@@ -64,6 +77,28 @@ TEST_P(HttpRequestFieldLine, Feed)
 
 	ASSERT_GT(req.headers.count(p.expected_key), 0u);
 	EXPECT_EQ(req.headers.at(p.expected_key), p.expected_val);
+}
+
+TEST_P(HttpRequestFieldLineError, ThrowsError)
+{
+	const FieldLineErrorParam& p = GetParam();
+	try
+	{
+		req_p.feed(p.input.c_str());
+		FAIL() << "Expected HttpRequestParser::Error";
+	}
+	catch (const HttpRequestParser::Error& e)
+	{
+		EXPECT_EQ(e.status_code, p.expected_status_code);
+	}
+	catch (const std::exception& e)
+	{
+		FAIL() << "Internal error: " << e.what();
+	}
+	catch (...)
+	{
+		FAIL() << "Internal error: unknown exception";
+	}
 }
 
 INSTANTIATE_TEST_SUITE_P(
@@ -92,35 +127,14 @@ INSTANTIATE_TEST_SUITE_P(
 	[](const ::testing::TestParamInfo<FieldLineParam>& info)
 	{ return info.param.test_name; });
 
-// ── error cases
-// ───────────────────────────────────────────────────────────────
-
-class HttpRequestFieldLineError
-	: public ::testing::TestWithParam<std::pair<std::string, std::string>>
-{
-	protected:
-	HttpRequest req;
-	HttpRequestParser req_p{req};
-
-	void SetUp() override
-	{
-		advanceTo(req_p, HttpRequestParser::PS_FIELD_LINE_START);
-	}
-};
-
-TEST_P(HttpRequestFieldLineError, Feed)
-{
-	EXPECT_EQ(req_p.feed(GetParam().first.c_str()),
-			  HttpRequestParser::PS_ERROR);
-}
-
 INSTANTIATE_TEST_SUITE_P(
 	ContentLengthInvalid, HttpRequestFieldLineError,
-	::testing::Values(std::make_pair("Content-Length: abc\r\n", "NonNumeric"),
-					  std::make_pair("Content-Length: 01\r\n", "LeadingZero"),
-					  std::make_pair("Content-Length: 1.5\r\n", "Decimal")),
-	[](const ::testing::TestParamInfo<std::pair<std::string, std::string>>&
-		   info) { return info.param.second; });
+	::testing::Values(
+		FieldLineErrorParam{"Content-Length: abc\r\n", SC_BAD_REQUEST, "NonNumeric"},
+		FieldLineErrorParam{"Content-Length: 01\r\n", SC_BAD_REQUEST, "LeadingZero"},
+		FieldLineErrorParam{"Content-Length: 1.5\r\n", SC_BAD_REQUEST, "Decimal"}),
+	[](const ::testing::TestParamInfo<FieldLineErrorParam>& info)
+	{ return info.param.test_name; });
 
 // ── standalone tests
 // ──────────────────────────────────────────────────────────
@@ -187,6 +201,21 @@ TEST_F(HttpRequestFieldLineFixture, ContentLength_Duplicate_DifferentValue)
 {
 	// Conflicting Content-Length values → error
 	req_p.feed("Content-Length: 5\r\n");
-	EXPECT_EQ(req_p.feed("Content-Length: 10\r\n"),
-			  HttpRequestParser::PS_ERROR);
+	try
+	{
+		req_p.feed("Content-Length: 10\r\n");
+		FAIL() << "Expected HttpRequestParser::Error";
+	}
+	catch (const HttpRequestParser::Error& e)
+	{
+		EXPECT_EQ(e.status_code, SC_BAD_REQUEST);
+	}
+	catch (const std::exception& e)
+	{
+		FAIL() << "Internal error: " << e.what();
+	}
+	catch (...)
+	{
+		FAIL() << "Internal error: unknown exception";
+	}
 }

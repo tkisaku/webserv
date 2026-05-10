@@ -37,11 +37,11 @@ class HttpRequestParser
 	PhaseState feed(const char *buf);
 	bool isCompleted();
 
-	class SyntaxError : public std::runtime_error
+	class Error : public std::runtime_error
 	{
 		public:
 		int status_code;
-		SyntaxError(HttpStatusCode status_code)
+		Error(HttpStatusCode status_code)
 			: std::runtime_error(getStatusMessage(status_code)),
 			  status_code(status_code)
 		{

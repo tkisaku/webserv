@@ -2,6 +2,7 @@
 
 #include "../tests/HttpRequestParser/test_http_request_utils.hpp"
 #include "HttpRequestParser.hpp"
+#include "HttpStatusCode.hpp"
 
 // ── valid cases ──────────────────────────────────────────────────────────────
 
@@ -20,12 +21,9 @@ void PrintTo(const RequestTargetParam& p, std::ostream* os)
 }
 
 class HttpRequestRequestTargetTest
-	: public ::testing::TestWithParam<RequestTargetParam>
+	: public HttpRequestParserFixture<RequestTargetParam>
 {
 protected:
-	HttpRequest req;
-	HttpRequestParser req_p{req};
-
 	void SetUp() override
 	{
 		advanceTo(req_p, HttpRequestParser::PS_REQUEST_TARGET_AND_SP);
@@ -48,8 +46,6 @@ INSTANTIATE_TEST_SUITE_P(
 						   "IncompleteRoot"},
 		RequestTargetParam{"/ ", HttpRequestParser::PS_HTTP_VERSION_AND_CRLF, "/", "",
 						   "Root"},
-		RequestTargetParam{" / ", HttpRequestParser::PS_ERROR, "", "",
-						   "Root_Space"},
 		RequestTargetParam{"/dummy.html ", HttpRequestParser::PS_HTTP_VERSION_AND_CRLF,
 						   "/dummy.html", "", "File"},
 		RequestTargetParam{"/dummy.com/fire.html ",
@@ -87,45 +83,65 @@ INSTANTIATE_TEST_SUITE_P(
 
 // ── error cases ──────────────────────────────────────────────────────────────
 
+struct RequestTargetErrorParam
+{
+	std::string input;
+	int expected_status_code;
+	const char* test_name;
+};
+
 class HttpRequestRequestTargetErrorTest
-	: public ::testing::TestWithParam<std::pair<std::string, std::string>>
+	: public HttpRequestParserFixture<RequestTargetErrorParam>
 {
 protected:
-	HttpRequest req;
-	HttpRequestParser req_p{req};
-
 	void SetUp() override
 	{
 		advanceTo(req_p, HttpRequestParser::PS_REQUEST_TARGET_AND_SP);
 	}
 };
 
-TEST_P(HttpRequestRequestTargetErrorTest, Feed)
+TEST_P(HttpRequestRequestTargetErrorTest, ThrowsError)
 {
-	EXPECT_EQ(req_p.feed(GetParam().first.c_str()),
-			  HttpRequestParser::PS_ERROR);
-	EXPECT_EQ(req.path, "");
-	EXPECT_EQ(req.queryStr, "");
+	const RequestTargetErrorParam& p = GetParam();
+	try
+	{
+		req_p.feed(p.input.c_str());
+		FAIL() << "Expected HttpRequestParser::Error";
+	}
+	catch (const HttpRequestParser::Error& e)
+	{
+		EXPECT_EQ(e.status_code, p.expected_status_code);
+	}
+	catch (const std::exception& e)
+	{
+		FAIL() << "Internal error: " << e.what();
+	}
+	catch (...)
+	{
+		FAIL() << "Internal error: unknown exception";
+	}
 }
 
 INSTANTIATE_TEST_SUITE_P(
 	Error, HttpRequestRequestTargetErrorTest,
 	::testing::Values(
-		std::make_pair("dummy.html ", "NoLeadingSlash"),
-		std::make_pair("/path%GG ", "PctEncoded_InvalidHex"),
-		std::make_pair("/path%2 ", "PctEncoded_Incomplete"),
-		std::make_pair("/" + std::string(8192, 'a') + " ", "TooLong"),
-		std::make_pair("/path#fragment ", "Fragment"),
-		std::make_pair("/path[0] ", "SquareBracket"),
-		std::make_pair("/path] ", "SquareBracketClose"),
-		std::make_pair("/path\\file ", "Backslash"),
-		std::make_pair("/path<tag> ", "AngleBracket"),
-		std::make_pair("/path{var} ", "CurlyBrace"),
-		std::make_pair("/path|pipe ", "Pipe"),
-		std::make_pair("/path^caret ", "Caret"),
-		std::make_pair("/path`tick ", "Backtick"),
-		std::make_pair("/path?q=val#anchor ", "QueryFragment"),
-		std::make_pair("/path?q=val[0] ", "QuerySquareBracket"),
-		std::make_pair("/path?q=val\\ue ", "QueryBackslash")),
-	[](const ::testing::TestParamInfo<std::pair<std::string, std::string>>&
-		   info) { return info.param.second; });
+		RequestTargetErrorParam{" / ", SC_BAD_REQUEST, "Root_Space"},
+		RequestTargetErrorParam{"dummy.html ", SC_BAD_REQUEST, "NoLeadingSlash"},
+		RequestTargetErrorParam{"/path%GG ", SC_BAD_REQUEST, "PctEncoded_InvalidHex"},
+		RequestTargetErrorParam{"/path%2 ", SC_BAD_REQUEST, "PctEncoded_Incomplete"},
+		RequestTargetErrorParam{"/" + std::string(8192, 'a') + " ", SC_URI_TOO_LONG,
+								"TooLong"},
+		RequestTargetErrorParam{"/path#fragment ", SC_BAD_REQUEST, "Fragment"},
+		RequestTargetErrorParam{"/path[0] ", SC_BAD_REQUEST, "SquareBracket"},
+		RequestTargetErrorParam{"/path] ", SC_BAD_REQUEST, "SquareBracketClose"},
+		RequestTargetErrorParam{"/path\\file ", SC_BAD_REQUEST, "Backslash"},
+		RequestTargetErrorParam{"/path<tag> ", SC_BAD_REQUEST, "AngleBracket"},
+		RequestTargetErrorParam{"/path{var} ", SC_BAD_REQUEST, "CurlyBrace"},
+		RequestTargetErrorParam{"/path|pipe ", SC_BAD_REQUEST, "Pipe"},
+		RequestTargetErrorParam{"/path^caret ", SC_BAD_REQUEST, "Caret"},
+		RequestTargetErrorParam{"/path`tick ", SC_BAD_REQUEST, "Backtick"},
+		RequestTargetErrorParam{"/path?q=val#anchor ", SC_BAD_REQUEST, "QueryFragment"},
+		RequestTargetErrorParam{"/path?q=val[0] ", SC_BAD_REQUEST, "QuerySquareBracket"},
+		RequestTargetErrorParam{"/path?q=val\\ue ", SC_BAD_REQUEST, "QueryBackslash"}),
+	[](const ::testing::TestParamInfo<RequestTargetErrorParam>& info)
+	{ return info.param.test_name; });

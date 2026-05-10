@@ -52,7 +52,7 @@ enum HttpStatusCode
 	// SC_UPGRADE_REQUIRED    = 426,
 
 	// 5xx Server Error
-	SC_INTERNAL_SERVER_ERROR = 500,
+	SC_INTERNAL_SERVER_ERROR = 500
 	// SC_NOT_IMPLEMENTED       = 501,
 	// SC_BAD_GATEWAY           = 502,
 	// SC_SERVICE_UNAVAILABLE   = 503,

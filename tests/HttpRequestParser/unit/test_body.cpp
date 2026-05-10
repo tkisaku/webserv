@@ -5,11 +5,8 @@
 
 // HttpRequestBody owns req and req_p.  Each test advances to the required phase
 // itself because the starting state differs (advanceTo vs advanceToBody(N)).
-class HttpRequestBody : public ::testing::Test
+class HttpRequestBody : public HttpRequestParserBase
 {
-protected:
-	HttpRequest req;
-	HttpRequestParser req_p{req};
 };
 
 TEST_F(HttpRequestBody, NoContentLength)

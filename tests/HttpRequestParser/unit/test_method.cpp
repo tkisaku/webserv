@@ -2,6 +2,7 @@
 
 #include "../tests/HttpRequestParser/test_http_request_utils.hpp"
 #include "HttpRequestParser.hpp"
+#include "HttpStatusCode.hpp"
 
 struct MethodParam
 {
@@ -10,16 +11,33 @@ struct MethodParam
 	std::string expected_result;
 };
 
+struct InvalidMethodParam
+{
+	std::string input;
+	int expected_status_code;
+};
+
+template <typename T>
+std::string InputParamName(const ::testing::TestParamInfo<T>& info)
+{
+	return info.param.input;
+}
+
 void PrintTo(const MethodParam& p, std::ostream* os)
 {
 	*os << "\"" << p.input << "\"";
 }
 
-class HttpRequestMethod : public ::testing::TestWithParam<MethodParam>
+void PrintTo(const InvalidMethodParam& p, std::ostream* os)
 {
-protected:
-	HttpRequest req;
-	HttpRequestParser req_p{req};
+	*os << "\"" << p.input << "\"";
+}
+
+class HttpRequestMethod : public HttpRequestParserFixture<MethodParam>
+{
+};
+class HttpRequestMethodInvalid : public HttpRequestParserFixture<InvalidMethodParam>
+{
 };
 
 TEST_P(HttpRequestMethod, Feed)
@@ -30,33 +48,52 @@ TEST_P(HttpRequestMethod, Feed)
 	EXPECT_EQ(req.method, p.expected_result);
 }
 
+TEST_P(HttpRequestMethodInvalid, ThrowsError)
+{
+	const InvalidMethodParam& p = GetParam();
+	try
+	{
+		req_p.feed((p.input + " ").c_str());
+		FAIL() << "Expected HttpRequestParser::Error";
+	}
+	catch (const HttpRequestParser::Error& e)
+	{
+		EXPECT_EQ(e.status_code, p.expected_status_code);
+	}
+	catch (const std::exception& e)
+	{
+		FAIL() << "Internal error: " << e.what();
+	}
+	catch (...)
+	{
+		FAIL() << "Internal error: unknown exception";
+	}
+}
+
 INSTANTIATE_TEST_SUITE_P(
 	Valid, HttpRequestMethod,
 	::testing::Values(
 		MethodParam{"GET", HttpRequestParser::PS_REQUEST_TARGET_AND_SP, "GET"},
 		MethodParam{"POST", HttpRequestParser::PS_REQUEST_TARGET_AND_SP, "POST"},
 		MethodParam{"DELETE", HttpRequestParser::PS_REQUEST_TARGET_AND_SP, "DELETE"}),
-	[](const ::testing::TestParamInfo<MethodParam>& info)
-	{ return info.param.input; });
+	InputParamName<MethodParam>);
 
 INSTANTIATE_TEST_SUITE_P(
-	Invalid, HttpRequestMethod,
+	Invalid, HttpRequestMethodInvalid,
 	::testing::Values(
-		MethodParam{"X", HttpRequestParser::PS_ERROR, ""},
-		MethodParam{"PUT", HttpRequestParser::PS_ERROR, ""},
-		MethodParam{"UNKOWN", HttpRequestParser::PS_ERROR, ""},
-		MethodParam{"SOMETHING", HttpRequestParser::PS_ERROR, ""}),
-	[](const ::testing::TestParamInfo<MethodParam>& info)
-	{ return info.param.input; });
+		InvalidMethodParam{"X", SC_BAD_REQUEST},
+		InvalidMethodParam{"PUT", SC_BAD_REQUEST},
+		InvalidMethodParam{"UNKOWN", SC_BAD_REQUEST},
+		InvalidMethodParam{"SOMETHING", SC_BAD_REQUEST}),
+	InputParamName<InvalidMethodParam>);
 
 INSTANTIATE_TEST_SUITE_P(
-	Lowercase, HttpRequestMethod,
+	Lowercase, HttpRequestMethodInvalid,
 	::testing::Values(
-		MethodParam{"get", HttpRequestParser::PS_ERROR, ""},
-		MethodParam{"post", HttpRequestParser::PS_ERROR, ""},
-		MethodParam{"delete", HttpRequestParser::PS_ERROR, ""}),
-	[](const ::testing::TestParamInfo<MethodParam>& info)
-	{ return info.param.input; });
+		InvalidMethodParam{"get", SC_BAD_REQUEST},
+		InvalidMethodParam{"post", SC_BAD_REQUEST},
+		InvalidMethodParam{"delete", SC_BAD_REQUEST}),
+	InputParamName<InvalidMethodParam>);
 
 TEST(HttpRequestMethod, Incomplete)
 {

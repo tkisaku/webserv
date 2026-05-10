@@ -51,7 +51,7 @@ void HttpRequestParser::parse_REQUEST_TARGET_AND_SP()
 {
 	std::string::size_type sp_pos = tmpToken.find(' ');
 	if (sp_pos == std::string::npos) return;
-	if (sp_pos > CLIENT_MAX_URI_SIZE) throw SyntaxError(SC_URI_TOO_LONG);
+	if (sp_pos > CLIENT_MAX_URI_SIZE) throw Error(SC_URI_TOO_LONG);
 
 	std::string reqTarget = tmpToken.substr(0, sp_pos);
 
@@ -65,7 +65,7 @@ void HttpRequestParser::parse_REQUEST_TARGET_AND_SP()
 		queryStr = reqTarget.substr(questionPos + 1);
 	}
 	if (!isAbsolutePath(path) || !isQueryStr(queryStr))
-		throw SyntaxError(SC_BAD_REQUEST);
+		throw Error(SC_BAD_REQUEST);
 
 	tmpToken.erase(0, sp_pos + 1);
 	req.path = path;

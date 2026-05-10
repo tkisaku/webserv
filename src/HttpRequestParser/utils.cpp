@@ -4,7 +4,6 @@
 #include "HttpRequestParser.hpp"
 #include "HttpStatusCode.hpp"
 
-// TODO: consumeToken -> consumePrefixToken
 HttpRequestParser::ConsumeResult HttpRequestParser::consumeToken(
 	const std::string &prefix)
 {
@@ -16,16 +15,9 @@ HttpRequestParser::ConsumeResult HttpRequestParser::consumeToken(
 	return MACTCHED;
 }
 
-void HttpRequestParser::setError(HttpStatusCode code)
-{
-	phase = PS_ERROR;
-	req.statusCode = code;
-}
-
-HttpRequestParser::PhaseState HttpRequestParser::getPhase() { return phase; }
 bool HttpRequestParser::isCompleted()
 {
-	return phase == PS_COMPLETE || phase == PS_ERROR;
+	return phase == PS_COMPLETE;
 }
 
 bool isOws(char c) { return c == ' ' || c == '\t'; }

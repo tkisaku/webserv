@@ -1,5 +1,3 @@
-// TODO: if chunked is set, return erro because it's not supporeted
-// TODO: if HTTP/1.1 is requested, procces it and response it as HTTP/1.0
 
 #ifndef HTTP_REQUEST_HPP
 #define HTTP_REQUEST_HPP
@@ -22,8 +20,6 @@ struct HttpRequest
 	std::vector<std::string> setCookieHeaders;
 
 	std::string body;
-
-	HttpStatusCode statusCode;
 };
 
 #endif

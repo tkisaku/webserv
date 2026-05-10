@@ -157,8 +157,7 @@ TEST_F(HttpRequestFieldLineFixture, Incomplete_Value)
 {
 	// Colon + space received but no CRLF yet → stays in
 	// PS_FIELD_LINE_VALUE_AND_CRLF
-	req_p.feed("Host: partial");
-	EXPECT_EQ(req_p.getPhase(),
+	EXPECT_EQ(req_p.feed("Host: partial"),
 			  HttpRequestParser::PS_FIELD_LINE_VALUE_AND_CRLF);
 }
 

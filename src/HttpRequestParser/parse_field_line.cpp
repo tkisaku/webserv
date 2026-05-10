@@ -1,5 +1,7 @@
 #include <errno.h>
 
+#include <stdexcept>
+
 #include "HttpRequestParser.hpp"
 #include "HttpStatusCode.hpp"
 #include "utils.hpp"
@@ -50,7 +52,7 @@ void HttpRequestParser::parse_FIELD_LINE_NAME_AND_COLON()
 	std::string name = tmpToken.substr(0, colonPos);
 	tmpToken.erase(0, colonPos + sizeof(':'));
 	tmpName = toLower(name);
-	if (!allOf(tmpName, isTchar)) return setError(SC_BAD_REQUEST);
+	if (!allOf(tmpName, isTchar)) throw SyntaxError(SC_BAD_REQUEST);
 	phase = PS_FIELD_LINE_VALUE_AND_CRLF;
 }
 
@@ -63,8 +65,6 @@ void HttpRequestParser::parse_FIELD_LINE_VALUE_CRLF()
 	remove_suffix(value, isOws);
 	storeField(tmpName, value);
 
-	if (phase == PS_ERROR) return;	// storeField signalled an error
-
 	tmpName = "";
 	tmpToken.erase(0, crlfPos + sizeof(CRLF) - 1);
 
@@ -73,19 +73,18 @@ void HttpRequestParser::parse_FIELD_LINE_VALUE_CRLF()
 
 namespace
 {
-bool myStrtoul(const std::string &value, size_t &out)
+size_t myStrtoul(const std::string &dst)
 {
-	if (value.empty()) return false;
-	if (value.size() > 1 && value[0] == '0') return false;
+	if (dst.empty()) return 0;
+	if (dst.size() > 1 && dst[0] == '0') return 0;
 
 	char *end;
-	unsigned long n = std::strtoul(value.c_str(), &end, 10);
+	unsigned long n = std::strtoul(dst.c_str(), &end, 10);
 
-	if (*end != '\0') return false;
-	if (errno == ERANGE) return false;
+	if (*end != '\0' || errno == ERANGE)
+		throw std::runtime_error("std::strtoul got error.");
 
-	out = static_cast<size_t>(n);
-	return true;
+	return static_cast<size_t>(n);
 }
 }  // namespace
 
@@ -99,11 +98,10 @@ void HttpRequestParser::storeField(const std::string &name,
 		if (req.headers.count(normalizedName))
 		{
 			if (req.headers.at(normalizedName) != value)
-				return setError(SC_BAD_REQUEST);
+				throw SyntaxError(SC_BAD_REQUEST);
 			return;	 // identical duplicate – silently ignore
 		}
-		// TODO: error handling is shit
-		if (!myStrtoul(value, contentLength)) return setError(SC_BAD_REQUEST);
+		contentLength = myStrtoul(value);
 		req.headers[normalizedName] = value;
 		return;
 	}

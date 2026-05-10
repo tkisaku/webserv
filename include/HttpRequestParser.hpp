@@ -1,3 +1,5 @@
+// TODO: test: unit test needs more, interation should be more
+
 #ifndef HTTP_REQUEST_PARSER_HPP
 #define HTTP_REQUEST_PARSER_HPP
 
@@ -24,8 +26,7 @@ class HttpRequestParser
 		PS_BODY_START,	// phase that judge no body or not
 		PS_BODY,		// count until Content-Length to determine body is fed
 				  // sufficiently.
-		PS_COMPLETE,
-		PS_ERROR
+		PS_COMPLETE
 	};
 
 	HttpRequestParser(HttpRequest &req);
@@ -34,8 +35,18 @@ class HttpRequestParser
 	~HttpRequestParser();
 
 	PhaseState feed(const char *buf);
-	PhaseState getPhase();
 	bool isCompleted();
+
+	class SyntaxError : public std::runtime_error
+	{
+		public:
+		int status_code;
+		SyntaxError(HttpStatusCode status_code)
+			: std::runtime_error(getStatusMessage(status_code)),
+			  status_code(status_code)
+		{
+		}
+	};
 
 	private:
 	enum ConsumeResult
@@ -45,7 +56,6 @@ class HttpRequestParser
 		INVALID
 	};
 
-	void setError(HttpStatusCode code);
 	ConsumeResult consumeToken(const std::string &token);
 	void storeField(const std::string &name, const std::string &value);
 
@@ -58,7 +68,6 @@ class HttpRequestParser
 	void parse_BODY_START();
 	void parse_BODY();
 
-	// TODO
 	HttpRequest &req;
 	PhaseState phase;
 	std::string tmpToken;  // temporary buffer before determination

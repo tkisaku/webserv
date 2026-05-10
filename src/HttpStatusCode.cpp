@@ -45,7 +45,7 @@ static const HttpStatusCodeSet STATUS_TABLE[] = {
 	// {SC_LENGTH_REQUIRED,     "Length Required"},
 	// {SC_PRECOND_FAILED,      "Precondition Failed"},
 	// {SC_CONTENT_TOO_LARGE,   "Content Too Large"},
-	{SC_URI_TOO_LONG, "URI Too Long"}
+	{SC_URI_TOO_LONG, "URI Too Long"},
 	// {SC_UNSUPPORTED_MEDIA,   "Unsupported Media Type"},
 	// {SC_RANGE_NOT_SATIS,     "Range Not Satisfiable"},
 	// {SC_EXPECTATION_FAILED,  "Expectation Failed"},
@@ -53,7 +53,7 @@ static const HttpStatusCodeSet STATUS_TABLE[] = {
 	// {SC_UPGRADE_REQUIRED,    "Upgrade Required"},
 
 	// 5xx Server Error
-	// {SC_INTERNAL_SERVER_ERROR, "Internal Server Error"},
+	{SC_INTERNAL_SERVER_ERROR, "Internal Server Error"}
 	// {SC_NOT_IMPLEMENTED,       "Not Implemented"},
 	// {SC_BAD_GATEWAY,           "Bad Gateway"},
 	// {SC_SERVICE_UNAVAILABLE,   "Service Unavailable"},

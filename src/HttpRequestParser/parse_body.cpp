@@ -19,5 +19,4 @@ void HttpRequestParser::parse_BODY()
 	req.body = tmpToken.substr(0, contentLength);
 	tmpToken.erase(0, contentLength);
 	phase = PS_COMPLETE;
-	req.statusCode = SC_OK;
 }

@@ -1,4 +1,3 @@
-// TODO: refact handling error
 #include "HttpRequestParser.hpp"
 
 HttpRequestParser::PhaseState HttpRequestParser::feed(const char *buf)
@@ -7,8 +6,7 @@ HttpRequestParser::PhaseState HttpRequestParser::feed(const char *buf)
 
 	tmpToken += buf;
 
-	while (phase != HttpRequestParser::PS_COMPLETE &&
-		   phase != HttpRequestParser::PS_ERROR && !tmpToken.empty())
+	while (phase != HttpRequestParser::PS_COMPLETE && !tmpToken.empty())
 	{
 		prevPhase = phase;
 		switch (phase)

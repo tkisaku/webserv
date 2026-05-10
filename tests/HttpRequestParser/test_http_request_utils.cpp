@@ -42,41 +42,39 @@ void advanceTo(HttpRequestParser& p, HttpRequestParser::PhaseState target)
 							 fieldLineStart = "F", fieldLineName = "ire:",
 							 fieldLineValue = " water\r\n", bodyStart = "b",
 							 body = "ody";
-
-	while (p.getPhase() != target)
-	{
-		switch (p.getPhase())
+	HttpRequestParser::PhaseState currentPhase =
+		HttpRequestParser::PS_METHOD_AND_SP;
+	while (currentPhase != target) switch (currentPhase)
 		{
 			case HttpRequestParser::PS_METHOD_AND_SP:
-				p.feed(method.c_str());
+				currentPhase = p.feed(method.c_str());
 				break;
 			case HttpRequestParser::PS_REQUEST_TARGET_AND_SP:
-				p.feed(reqTarget.c_str());
+				currentPhase = p.feed(reqTarget.c_str());
 				break;
 			case HttpRequestParser::PS_HTTP_VERSION_AND_CRLF:
-				p.feed(ver.c_str());
+				currentPhase = p.feed(ver.c_str());
 				break;
 			case HttpRequestParser::PS_FIELD_LINE_START:
 				if (target >= HttpRequestParser::PS_BODY_START)
-					p.feed("\r\n");
+					currentPhase = p.feed("\r\n");
 				else
-					p.feed(fieldLineStart.c_str());
+					currentPhase = p.feed(fieldLineStart.c_str());
 				break;
 			case HttpRequestParser::PS_FIELD_LINE_NAME_AND_COLON:
-				p.feed(fieldLineName.c_str());
+				currentPhase = p.feed(fieldLineName.c_str());
 				break;
 			case HttpRequestParser::PS_FIELD_LINE_VALUE_AND_CRLF:
-				p.feed(fieldLineValue.c_str());
+				currentPhase = p.feed(fieldLineValue.c_str());
 				break;
 			case HttpRequestParser::PS_BODY_START:
 				break;
 			case HttpRequestParser::PS_BODY:
-				p.feed(body.c_str());
+				currentPhase = p.feed(body.c_str());
 				break;
 			default:
 				return;
 		}
-	}
 }
 
 void advanceToBody(HttpRequestParser& p, size_t contentLength)

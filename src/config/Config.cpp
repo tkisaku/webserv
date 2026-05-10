@@ -30,35 +30,10 @@ namespace
 		return (std::floor(d) == d);
 	}
 
-	bool	is_listen_duplicated(const std::vector<int>& listens)
-	{
-		std::set<int> seen_ports;
-		for (std::vector<int>::const_iterator it = listens.begin(); it != listens.end(); ++it)
-		{
-			if (seen_ports.find(*it) != seen_ports.end())
-				return (true);
-			seen_ports.insert(*it);
-		}
-		return (false);
-	}
-
-	bool	is_listen_duplicated_with_servers(const std::vector<ServerConf>& servers)
-	{
-		std::set<int> seen_ports;
-		for (std::vector<ServerConf>::const_iterator server_it = servers.begin(); server_it != servers.end(); ++server_it)
-		{
-			for (std::vector<int>::const_iterator listen_it = server_it->listens().begin(); listen_it != server_it->listens().end(); ++listen_it)
-			{
-				if (seen_ports.find(*listen_it) != seen_ports.end())
-					return (true);
-				seen_ports.insert(*listen_it);
-			}
-		}
-		return (false);
-	}
 }
 
 Config::Config(const IJSONValue* conf_json_value)
+:conf_json_value_(conf_json_value)
 {
 	const JSONObject*	obj = dynamic_cast<const JSONObject*>(conf_json_value);
 	if (!obj)
@@ -71,20 +46,26 @@ Config::Config(const IJSONValue* conf_json_value)
 		JSONObject* serv_obj = dynamic_cast<JSONObject*>(*it);
 		if (!serv_obj)
 			throw std::invalid_argument("invalid value in array of \"servers\"");
-		servers_.push_back(*serv_obj);
+		ServerConf	serv_conf(*serv_obj);
+		for (std::set<int>::const_iterator it = serv_conf.listens().begin(); it != serv_conf.listens().end(); ++it)
+		{
+			if (servers_.find(*it) != servers_.end())
+				throw std::invalid_argument("dupulicatoin of listen port with other servers");
+			servers_.insert(std::make_pair(*it, serv_conf));
+		}
+		
 	}
-	if (is_listen_duplicated_with_servers(servers_))
-		throw std::invalid_argument("dupulicatoin of listen port");
+
 }
 
 std::ostream&	operator<<(std::ostream& os, const Config& conf)
 {
 	os << "[";
-	for (std::vector<ServerConf>::const_iterator it = conf.servers().begin(); it != conf.servers().end(); ++it)
+	for (std::map<int, ServerConf>::const_iterator it = conf.servers().begin(); it != conf.servers().end(); ++it)
 	{
 		if (it != conf.servers().begin())
 			os << ", ";
-		os << *it;
+		os << it->second;
 	}
 	os << "]";
 	return (os);
@@ -104,7 +85,7 @@ std::ostream&	operator<<(std::ostream& os, const ServerConf& server_conf)
 	os << "{";
 	os << "client max body size:" << server_conf.client_max_body_size() << ", ";
 	os << "listen:";
-	for (std::vector<int>::const_iterator it = server_conf.listens().begin(); it != server_conf.listens().end(); ++it)
+	for (std::set<int>::const_iterator it = server_conf.listens().begin(); it != server_conf.listens().end(); ++it)
 		os << *it << ", ";
 	os << "error pages:";
 	for (std::map<int, std::string>::const_iterator it = server_conf.error_pages().begin(); it != server_conf.error_pages().end(); ++it)
@@ -127,7 +108,7 @@ namespace
 		std::memset(&addr, 0, sizeof(addr));
 		addr.sin_family = AF_INET;
 		addr.sin_port = htons(static_cast<uint16_t>(port));
-		addr.sin_addr.s_addr = INADDR_ANY;
+		addr.sin_addr.s_addr = htonl(INADDR_ANY);
 		int result = bind(fd, (struct sockaddr*)&addr, sizeof(addr));
 		close(fd);
 		return (result == 0);
@@ -153,10 +134,10 @@ void ServerConf::set_listens_(const JSONObject& obj)
 		}
 		if (!is_integer(listen_number->data()) || listen_number->data() < 1024 || 65535 < listen_number->data())
 			throw std::runtime_error("invalid value in \"listen\"");
-		listens_.push_back(listen_number->data());
+		if (listens_.count(listen_number->data()))
+			throw std::invalid_argument("dupulicatoin of listen port");
+		listens_.insert(listen_number->data());
 	}
-	if (is_listen_duplicated(listens_))
-		throw std::invalid_argument("dupulicatoin of listen port");
 }
 
 void ServerConf::set_client_max_body_size_(const JSONObject& obj)

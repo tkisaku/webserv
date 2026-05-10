@@ -12,7 +12,6 @@
 #include <string>
 #include <cstring>
 
-
 namespace
 {
 	void	init_socket_address(struct sockaddr_in &addr, unsigned short port_number)
@@ -40,7 +39,37 @@ namespace
 			throw std::runtime_error("listen() failed");
 		return (fd);
 	}
+}
 
+Server::Server(const Config& config)
+:poller_(), connection_manager_(poller_), config_(config)
+{
+	try
+	{
+		for (std::map<int, ServerConf>::const_iterator it = config_.servers().begin(); it != config_.servers().end(); ++it)
+		{
+			int	port_number = it->first;
+			int	listen_sock_fd = open_listen_sock_fd(port_number);
+			listen_fd_port_map_.insert(std::make_pair(listen_sock_fd, port_number));
+			poller_.add(listen_sock_fd, Poller::READ);
+		}
+	}
+	catch (std::runtime_error& e)
+	{
+		for (std::map<int, int>::iterator it = listen_fd_port_map_.begin(); it != listen_fd_port_map_.end(); ++it)
+			close(it->second);
+		throw ;
+	}
+}
+
+Server::~Server()
+{
+	for (std::map<int, int>::iterator it = listen_fd_port_map_.begin(); it != listen_fd_port_map_.end(); ++it)
+		close(it->second);
+}
+
+namespace
+{
 	void	set_nonblocking(int fd)
 	{
 		int flags = fcntl(fd, F_GETFL, 0);
@@ -76,33 +105,6 @@ namespace
 			return (-1);
 		}
 	}
-}
-
-Server::Server(const Config& config)
-:poller_(), connection_manager_(poller_), config_(config)
-{
-	try
-	{
-		for (std::map<int, ServerConf>::const_iterator it = config_.servers().begin(); it != config_.servers().end(); ++it)
-		{
-			int	port_number = it->first;
-			int	listen_sock_fd = open_listen_sock_fd(port_number);
-			listen_fd_port_map_.insert(std::make_pair(listen_sock_fd, port_number));
-			poller_.add(listen_sock_fd, Poller::READ);
-		}
-	}
-	catch (std::runtime_error& e)
-	{
-		for (std::map<int, int>::iterator it = listen_fd_port_map_.begin(); it != listen_fd_port_map_.end(); ++it)
-			close(it->second);
-		throw ;
-	}
-}
-
-Server::~Server()
-{
-	for (std::map<int, int>::iterator it = listen_fd_port_map_.begin(); it != listen_fd_port_map_.end(); ++it)
-		close(it->second);
 }
 
 void	Server::start(void)

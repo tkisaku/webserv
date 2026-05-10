@@ -6,12 +6,13 @@
 #include <iostream>
 #include <stdexcept>
 
-int server_core(const std::string& conf_file_name)
+int	server_core(const std::string& conf_file_name)
 {
-	Logger::setLevel(DEBUG_LEVEL);
+	Logger::set_level(DEBUG_LEVEL);
+	Logger::set_output_stream(std::cout);
 	try
 	{
-		std::ifstream ifs(conf_file_name.c_str());
+		std::ifstream	ifs(conf_file_name.c_str());
 		if (!ifs) throw std::runtime_error("file open failed");
 		Logger::debug() << "success to open file" << conf_file_name;
 		Config	config(JSONParser()(ifs));

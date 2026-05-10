@@ -12,9 +12,6 @@ void	Server::process_state(Connection* conn, int fired_fd)
 			case (Connection::RECIEVING_REQUEST):
 				process_recieving_request(conn);
 				break;
-			case (Connection::SENDING_RESPONSE):
-				process_sending_response(conn);
-				break;
 			case (Connection::IO_CGI):
 				if (conn->cgi_write == fired_fd)
 				{
@@ -26,6 +23,9 @@ void	Server::process_state(Connection* conn, int fired_fd)
 					process_reading_cgi(conn);
 					break;
 				}
+			case (Connection::SENDING_RESPONSE):
+				process_sending_response(conn);
+				break;
 			default:
 				throw std::runtime_error("unexpect state of Connection");
 		}
@@ -59,6 +59,20 @@ namespace
 		builder.build(req);
 	}
 
+	void	build_error_response(MockResponseBuilder& builder, int error_status_code)
+	{
+		builder.build_error(error_status_code);
+	}
+
+	void	launch_cgi(Connection* conn, ConnectionsManager& manager)
+	{
+		conn->res_builder.launch_cgi(conn);
+		Logger::debug() << "launched cgi process";
+		manager.add(conn, conn->cgi_read, Poller::READ);
+		manager.add(conn, conn->cgi_write, Poller::WRITE);
+		Logger::debug() << "add cgi pipefd: R:" << conn->cgi_read << " and W:" << conn->cgi_write;
+	}
+
 	bool	is_parse_complete(Connection* conn)
 	{
 		return (conn->req_parser.step() == MockRequestParser::PS_COMPLETE);
@@ -73,23 +87,26 @@ namespace
 void	Server::process_recieving_request(Connection* conn)
 {
 	std::string	message = recieve(conn->sock_fd);
-	Logger::debug() << "recieved message:" << message;
-	parse_request(conn->req_parser, message);
-	if (!is_parse_complete(conn))
-		return;
-	Logger::debug() << "parse completed";
-	build_response(conn->res_builder, conn->req);
-	if (is_cgi(conn))
+	try
 	{
-		Logger::debug() << "cgi requested";
-		conn->res_builder.launch_cgi(conn);
-		Logger::debug() << "launched cgi process";
-		connection_manager_.add(conn, conn->cgi_read, Poller::READ);
-		connection_manager_.add(conn, conn->cgi_write, Poller::WRITE);
-		Logger::debug() << "add cgi pipefd: R:" << conn->cgi_read << " and W:" << conn->cgi_write;
-		conn->state = Connection::IO_CGI;
-		Logger::debug() << "state processed to IO_CGI";
-		return;
+		Logger::debug() << "recieved message:" << message;
+		parse_request(conn->req_parser, message);
+		if (!is_parse_complete(conn))
+			return;
+		Logger::debug() << "parse completed";
+		build_response(conn->res_builder, conn->req);
+		if (is_cgi(conn))
+		{
+			Logger::debug() << "cgi requested";
+			launch_cgi(conn, connection_manager_);
+			conn->state = Connection::IO_CGI;
+			Logger::debug() << "state processed to IO_CGI";
+			return;
+		}
+	}
+	catch (const HttpError& e)
+	{
+		build_error_response(conn->res_builder, e.code);
 	}
 	Logger::debug() << "state processed to SENDING_RESPONCE";
 	conn->state = Connection::SENDING_RESPONSE;
@@ -105,14 +122,16 @@ void Server::process_writing_cgi(Connection* conn)
 		if (conn->res_builder.write_cgi(conn))
 			connection_manager_.remove(conn->cgi_write);
 	}
-	catch (const std::exception& e)
+	catch (HttpError& e)
 	{
-		std::cerr << e.what() << '\n';
+		Logger::debug() << e.what();
 		connection_manager_.remove(conn->cgi_read);
 		connection_manager_.remove(conn->cgi_write);
 		conn->res_builder.kill_cgi(conn);
-		// エラーレスポンス作成
+		Logger::debug() << "killed CGI process";
+		build_error_response(conn->res_builder, e.code);
 		conn->state = Connection::SENDING_RESPONSE;
+		Logger::debug() << "state processed to SENDING_RESPONCE";
 		poller_.modify(conn->sock_fd, Poller::WRITE);
 		conn->sending_offset = 0;
 	}
@@ -123,26 +142,24 @@ void Server::process_reading_cgi(Connection* conn)
 	try
 	{
 		Logger::debug() << "recieved event READ_CGI";
-		if (conn->res_builder.read_cgi(conn))
-		{
-			connection_manager_.remove(conn->cgi_read);
-			conn->res_builder.kill_cgi(conn);
-			Logger::debug() << "state processed SENDING_RESPONSE";
-			conn->state = Connection::SENDING_RESPONSE;
-			poller_.modify(conn->sock_fd, Poller::WRITE);
-			conn->sending_offset = 0;
-		}
-	}
-	catch (const std::exception& e)
-	{
-		std::cerr << e.what() << '\n';
+		if (!conn->res_builder.read_cgi(conn)) // true is cgi done
+			return ;
 		connection_manager_.remove(conn->cgi_read);
 		conn->res_builder.kill_cgi(conn);
-		// エラーレスポンス作成
-		conn->state = Connection::SENDING_RESPONSE;
-		poller_.modify(conn->sock_fd, Poller::WRITE);
-		conn->sending_offset = 0;
+		Logger::debug() << "killed CGI process";
 	}
+	catch (HttpError& e)
+	{
+		Logger::debug() << e.what();
+		connection_manager_.remove(conn->cgi_read);
+		conn->res_builder.kill_cgi(conn);
+		Logger::debug() << "killed CGI process";
+		build_error_response(conn->res_builder, e.code);
+	}
+	conn->state = Connection::SENDING_RESPONSE;
+	Logger::debug() << "state processed to SENDING_RESPONCE";
+	poller_.modify(conn->sock_fd, Poller::WRITE);
+	conn->sending_offset = 0;
 }
 
 namespace

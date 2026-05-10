@@ -26,6 +26,11 @@ int server_core(const std::string& conf_file_name)
 		std::cerr << e.what() << ":" << strerror(errno) << std::endl;
 		return (1);
 	}
+	catch (...)
+	{
+		std::cerr << "Unknown Error:" << strerror(errno) << std::endl;
+		return (1);
+	}
 }
 
 int main(int argc, char* argv[])

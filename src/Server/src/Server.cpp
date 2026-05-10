@@ -70,14 +70,15 @@ namespace
 }
 
 Server::Server(const Config& config)
-:connection_manager_(poller_), config_(config)
+:poller_(), connection_manager_(poller_), config_(config)
 {
 	try
 	{
 		for (std::map<int, ServerConf>::const_iterator it = config_.servers().begin(); it != config_.servers().end(); ++it)
 		{
-			int	listen_sock_fd = open_listen_sock_fd(it->first);
-			listen_fd_port_map_.insert(std::make_pair(listen_sock_fd, it->first));
+			int	port_number = it->first;
+			int	listen_sock_fd = open_listen_sock_fd(port_number);
+			listen_fd_port_map_.insert(std::make_pair(listen_sock_fd, port_number));
 			poller_.add(listen_sock_fd, Poller::READ);
 		}
 	}
@@ -104,7 +105,7 @@ void	Server::start(void)
 	{
 		while (1)
 		{
-			std::vector<int>	fired_fd = poller_.poll(1);
+			std::vector<int>	fired_fd = poller_.poll(0);
 			for (std::vector<int>::iterator it = fired_fd.begin(); it != fired_fd.end(); it++)
 			{
 				if (listen_fd_port_map_.find(*it) != listen_fd_port_map_.end())

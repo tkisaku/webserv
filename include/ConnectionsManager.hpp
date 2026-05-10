@@ -10,10 +10,10 @@ class ConnectionsManager
 {
 	public:
 		ConnectionsManager(Poller& plr) : poller_(plr) {};
+		~ConnectionsManager();
 		void	add(Connection* conn, int fd, Poller::Event event);
 		void	remove(int fd);
 		const std::map<int, Connection*>&	connections_map(void) const { return (connections_map_); }
-		//Connection*	get(int socket_fd);
 	private:
 		std::map<int, Connection*>	connections_map_;
 		Poller&						poller_;

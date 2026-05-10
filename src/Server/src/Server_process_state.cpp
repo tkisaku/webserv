@@ -143,7 +143,7 @@ namespace
 {
 	std::size_t send(int fd, const std::string& message)
 	{
-		ssize_t sent_bytes = ::send(fd, message.c_str(), message.length(), 0);
+		ssize_t sent_bytes = ::send(fd, message.c_str(), message.length(), MSG_NOSIGNAL);
 		if (sent_bytes < 0) throw std::runtime_error("send() failed");
 		return (sent_bytes);
 	}

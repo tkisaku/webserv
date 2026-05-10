@@ -44,11 +44,11 @@ class Logger
 		static LogStream	info();
 		static LogStream	warn();
 		static LogStream	error();
-		static void setLevel(LogLevel level) { current_level_ = level; }
-		static void setOutputStream(std::ostream& os) { os_ptr_ = &os; }
+		static void set_level(LogLevel level) { current_level_ = level; }
+		static void set_output_stream(std::ostream& os) { os_ptr_ = &os; }
 	private:
-		static LogLevel current_level_;
-		static std::ostream* os_ptr_;
+		static LogLevel			current_level_;
+		static std::ostream*	os_ptr_;
 };
 
 #endif

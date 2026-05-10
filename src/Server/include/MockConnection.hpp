@@ -7,6 +7,13 @@
 # include <sys/wait.h>
 # include <unistd.h>
 
+class HttpError: public std::exception
+{
+	public:
+		int	code;
+		const char *	what();
+};
+
 struct MockHttpRequest
 {
 	std::string	body;
@@ -48,6 +55,7 @@ class MockResponseBuilder
 		};
 		MockResponseBuilder(MockHttpResponse& res): res_(res) {}
 		void	build(const MockHttpRequest& req);
+		void	build_error(int error_status_code);
 		void	launch_cgi(Connection* conn);
 		bool	write_cgi(Connection* conn);
 		bool	read_cgi(Connection* conn);

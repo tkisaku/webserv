@@ -10,12 +10,12 @@ Logger::LogStream	Logger::debug()
 
 Logger::LogStream	Logger::info()
 {
-	return LogStream(*os_ptr_, "INFO ", current_level_ <= INFO_LEVEL);
+	return LogStream(*os_ptr_, "INFO", current_level_ <= INFO_LEVEL);
 }
 
 Logger::LogStream	Logger::warn()
 {
-	return LogStream(*os_ptr_, "WARNING ", current_level_ <= WARNING_LEVEL);
+	return LogStream(*os_ptr_, "WARNING", current_level_ <= WARNING_LEVEL);
 }
 
 Logger::LogStream	Logger::error()

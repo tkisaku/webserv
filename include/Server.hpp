@@ -24,8 +24,8 @@ class Server
 		void	process_reading_cgi(Connection* fd);
 		Poller				poller_;
 		ConnectionsManager	connection_manager_;
-		std::map<int, int>	listen_fd_port_map_;
 		const Config&		config_;
+		std::map<int, int>	listen_fd_port_map_;
 };
 
 #endif

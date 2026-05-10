@@ -12,7 +12,6 @@
 #include <string>
 #include <cstring>
 
-
 namespace
 {
 	void	init_socket_address(struct sockaddr_in &addr, unsigned short port_number)
@@ -40,44 +39,18 @@ namespace
 			throw std::runtime_error("listen() failed");
 		return (fd);
 	}
-
-	void	set_nonblocking(int fd)
-	{
-		int flags = fcntl(fd, F_GETFL, 0);
-		if (flags == -1)
-		{
-			close(fd);
-			std::runtime_error("fcntl() failed");
-		}
-		if (fcntl(fd, F_SETFL, flags | O_NONBLOCK) == -1)
-		{
-			close(fd);
-			std::runtime_error("fcntl() failed");
-		}
-	}
-
-	int	accept_connection_fd(int listen_fd)
-	{
-		struct sockaddr_in new_addr;
-		unsigned int addr_size = sizeof(new_addr);
-		int new_fd = accept(listen_fd, reinterpret_cast<struct sockaddr*>(&new_addr), &addr_size);
-		if (new_fd < 0) std::runtime_error("accept() failed");
-		Logger::debug() << "accept new socket fd:" << new_fd;
-		set_nonblocking(new_fd);
-		Logger::debug() << "set non-blocking";
-		return (new_fd);
-	}
 }
 
 Server::Server(const Config& config)
-:connection_manager_(poller_), config_(config)
+:poller_(), connection_manager_(poller_), config_(config)
 {
 	try
 	{
 		for (std::map<int, ServerConf>::const_iterator it = config_.servers().begin(); it != config_.servers().end(); ++it)
 		{
-			int	listen_sock_fd = open_listen_sock_fd(it->first);
-			listen_fd_port_map_.insert(std::make_pair(listen_sock_fd, it->first));
+			int	port_number = it->first;
+			int	listen_sock_fd = open_listen_sock_fd(port_number);
+			listen_fd_port_map_.insert(std::make_pair(listen_sock_fd, port_number));
 			poller_.add(listen_sock_fd, Poller::READ);
 		}
 	}
@@ -95,6 +68,45 @@ Server::~Server()
 		close(it->second);
 }
 
+namespace
+{
+	void	set_nonblocking(int fd)
+	{
+		int flags = fcntl(fd, F_GETFL, 0);
+		if (flags == -1)
+		{
+			close(fd);
+			throw std::runtime_error("fcntl() failed");
+		}
+		if (fcntl(fd, F_SETFL, flags | O_NONBLOCK) == -1)
+		{
+			close(fd);
+			throw std::runtime_error("fcntl() failed");
+		}
+	}
+
+	int	accept_connection_fd(int listen_fd)
+	{
+		int new_fd = -1;
+		try
+		{
+			struct sockaddr_in new_addr;
+			unsigned int addr_size = sizeof(new_addr);
+			int new_fd = accept(listen_fd, reinterpret_cast<struct sockaddr*>(&new_addr), &addr_size);
+			if (new_fd < 0) throw std::runtime_error("accept() failed");
+			Logger::debug() << "accept new socket fd:" << new_fd;
+			set_nonblocking(new_fd);
+			Logger::debug() << "set non-blocking";
+			return (new_fd);
+		}
+		catch (std::exception& e)
+		{
+			Logger::error() << e.what();
+			return (-1);
+		}
+	}
+}
+
 void	Server::start(void)
 {
 	Logger::debug() << "server start the event loop";
@@ -104,12 +116,15 @@ void	Server::start(void)
 	{
 		while (1)
 		{
-			std::vector<int>	fired_fd = poller_.poll(1);
+			std::vector<int>	fired_fd = poller_.poll(0);
 			for (std::vector<int>::iterator it = fired_fd.begin(); it != fired_fd.end(); it++)
 			{
 				if (listen_fd_port_map_.find(*it) != listen_fd_port_map_.end())
 				{
-					Connection*	new_conection = new Connection(accept_connection_fd(*it));
+					int	new_fd = accept_connection_fd(*it);
+					if (new_fd < 0)
+						continue ;
+					Connection*	new_conection = new Connection(new_fd);
 					connection_manager_.add(new_conection, new_conection->sock_fd, Poller::READ);
 					continue ;
 				}
@@ -121,7 +136,6 @@ void	Server::start(void)
 					continue ;
 				}
 				Logger::error() << "unregisterd socket fd:" << *it;
-				throw (std::logic_error(""));
 			}
 		}
 	}

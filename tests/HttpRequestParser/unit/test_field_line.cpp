@@ -142,14 +142,12 @@ INSTANTIATE_TEST_SUITE_P(
 
 TEST_F(HttpRequestFieldLineFixture, EndOfHeaders)
 {
-	// Bare CRLF at FIELD_LINE_START ends the header section → BODY_START
 	AssertSet set = {"\r\n", HttpRequestParser::PS_BODY_START};
 	assertFeedingSet(req_p, set);
 }
 
 TEST_F(HttpRequestFieldLineFixture, Multiple)
 {
-	// Multiple header lines all accumulate in req.headers
 	req_p.feed("Host: example.com\r\n");
 	req_p.feed("Content-Type: text/plain\r\n");
 	EXPECT_EQ(req_p.feed("\r\n"), HttpRequestParser::PS_BODY_START);
@@ -162,7 +160,6 @@ TEST_F(HttpRequestFieldLineFixture, Multiple)
 
 TEST_F(HttpRequestFieldLineFixture, Incomplete_Name)
 {
-	// No ':' yet → parser stays in PS_FIELD_LINE_NAME_AND_COLON
 	req_p.feed("H");  // START → NAME
 	EXPECT_EQ(req_p.feed("ost"),
 			  HttpRequestParser::PS_FIELD_LINE_NAME_AND_COLON);
@@ -170,15 +167,12 @@ TEST_F(HttpRequestFieldLineFixture, Incomplete_Name)
 
 TEST_F(HttpRequestFieldLineFixture, Incomplete_Value)
 {
-	// Colon + space received but no CRLF yet → stays in
-	// PS_FIELD_LINE_VALUE_AND_CRLF
 	EXPECT_EQ(req_p.feed("Host: partial"),
 			  HttpRequestParser::PS_FIELD_LINE_VALUE_AND_CRLF);
 }
 
 TEST_F(HttpRequestFieldLineFixture, DuplicateKey)
 {
-	// Duplicate non-Content-Length headers must be combined with ','
 	req_p.feed("Accept: text/html\r\n");
 	req_p.feed("Accept: application/json\r\n");
 	EXPECT_EQ(req_p.feed("\r\n"), HttpRequestParser::PS_BODY_START);
@@ -189,7 +183,6 @@ TEST_F(HttpRequestFieldLineFixture, DuplicateKey)
 
 TEST_F(HttpRequestFieldLineFixture, ContentLength_Duplicate_SameValue)
 {
-	// Identical Content-Length repeated → silently ignored
 	req_p.feed("Content-Length: 5\r\n");
 	EXPECT_EQ(req_p.feed("Content-Length: 5\r\n"),
 			  HttpRequestParser::PS_FIELD_LINE_START);
@@ -213,7 +206,6 @@ TEST_F(HttpRequestFieldLineFixture, SetCookie)
 
 TEST_F(HttpRequestFieldLineFixture, ContentLength_Duplicate_DifferentValue)
 {
-	// Conflicting Content-Length values → error
 	req_p.feed("Content-Length: 5\r\n");
 	try
 	{

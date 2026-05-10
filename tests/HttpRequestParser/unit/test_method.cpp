@@ -15,6 +15,7 @@ struct InvalidMethodParam
 {
 	std::string input;
 	int expected_status_code;
+	const char* test_name;
 };
 
 template <typename T>
@@ -81,19 +82,22 @@ INSTANTIATE_TEST_SUITE_P(
 INSTANTIATE_TEST_SUITE_P(
 	Invalid, HttpRequestMethodInvalid,
 	::testing::Values(
-		InvalidMethodParam{"X", SC_BAD_REQUEST},
-		InvalidMethodParam{"PUT", SC_BAD_REQUEST},
-		InvalidMethodParam{"UNKOWN", SC_BAD_REQUEST},
-		InvalidMethodParam{"SOMETHING", SC_BAD_REQUEST}),
-	InputParamName<InvalidMethodParam>);
+		InvalidMethodParam{"X", SC_BAD_REQUEST, "SingleChar"},
+		InvalidMethodParam{"PUT", SC_BAD_REQUEST, "PUT"},
+		InvalidMethodParam{"UNKOWN", SC_BAD_REQUEST, "UNKOWN"},
+		InvalidMethodParam{"SOMETHING", SC_BAD_REQUEST, "SOMETHING"},
+		InvalidMethodParam{" GET", SC_BAD_REQUEST, "SpaceBeforeMethod"}),
+	[](const ::testing::TestParamInfo<InvalidMethodParam>& info)
+	{ return info.param.test_name; });
 
 INSTANTIATE_TEST_SUITE_P(
 	Lowercase, HttpRequestMethodInvalid,
 	::testing::Values(
-		InvalidMethodParam{"get", SC_BAD_REQUEST},
-		InvalidMethodParam{"post", SC_BAD_REQUEST},
-		InvalidMethodParam{"delete", SC_BAD_REQUEST}),
-	InputParamName<InvalidMethodParam>);
+		InvalidMethodParam{"get", SC_BAD_REQUEST, "get"},
+		InvalidMethodParam{"post", SC_BAD_REQUEST, "post"},
+		InvalidMethodParam{"delete", SC_BAD_REQUEST, "delete"}),
+	[](const ::testing::TestParamInfo<InvalidMethodParam>& info)
+	{ return info.param.test_name; });
 
 TEST(HttpRequestMethod, Incomplete)
 {

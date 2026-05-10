@@ -11,7 +11,6 @@ class HttpRequestBody : public HttpRequestParserBase
 
 TEST_F(HttpRequestBody, NoContentLength)
 {
-	// Without a Content-Length header the request is complete after headers
 	advanceTo(req_p, HttpRequestParser::PS_BODY_START);
 	EXPECT_EQ(req_p.feed("\r\n"), HttpRequestParser::PS_COMPLETE);
 	EXPECT_EQ(req.body, "");
@@ -19,7 +18,6 @@ TEST_F(HttpRequestBody, NoContentLength)
 
 TEST_F(HttpRequestBody, Complete)
 {
-	// Exactly Content-Length bytes → PS_COMPLETE, body set verbatim
 	advanceToBody(req_p, 5);
 	EXPECT_EQ(req_p.feed("hello"), HttpRequestParser::PS_COMPLETE);
 	EXPECT_EQ(req.body, "hello");
@@ -27,7 +25,6 @@ TEST_F(HttpRequestBody, Complete)
 
 TEST_F(HttpRequestBody, Incomplete)
 {
-	// Fewer bytes than Content-Length → stays in PS_BODY waiting for more
 	advanceToBody(req_p, 5);
 	AssertSet set = {"hel", HttpRequestParser::PS_BODY};
 	assertFeedingSet(req_p, set);
@@ -36,7 +33,6 @@ TEST_F(HttpRequestBody, Incomplete)
 
 TEST_F(HttpRequestBody, FedInChunks)
 {
-	// Body arriving in multiple feed() calls must assemble correctly
 	advanceToBody(req_p, 5);
 	req_p.feed("he");
 	req_p.feed("ll");
@@ -46,7 +42,6 @@ TEST_F(HttpRequestBody, FedInChunks)
 
 TEST_F(HttpRequestBody, ExactLengthTrimmed)
 {
-	// Only the first Content-Length bytes are captured; any surplus is ignored
 	advanceToBody(req_p, 3);
 	EXPECT_EQ(req_p.feed("helloworld"), HttpRequestParser::PS_COMPLETE);
 	EXPECT_EQ(req.body, "hel");
@@ -54,7 +49,6 @@ TEST_F(HttpRequestBody, ExactLengthTrimmed)
 
 TEST_F(HttpRequestBody, NonPrintable)
 {
-	// Body may contain non-printable bytes as long as there is no NUL
 	advanceToBody(req_p, 4);
 	const char data[] = {'\xFF', '\xFE', '\x0D', '\x0A'};
 	std::string bin(data, sizeof(data));

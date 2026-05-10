@@ -1,4 +1,3 @@
-// TODO: Set-Cookie
 #include <gtest/gtest.h>
 
 #include <vector>
@@ -35,7 +34,7 @@ void PrintTo(const FieldLineParam& p, std::ostream* os)
 
 class HttpRequestFieldLineFixture : public HttpRequestParserBase
 {
-protected:
+	protected:
 	void SetUp() override
 	{
 		advanceTo(req_p, HttpRequestParser::PS_FIELD_LINE_START);
@@ -44,7 +43,7 @@ protected:
 
 class HttpRequestFieldLine : public HttpRequestParserFixture<FieldLineParam>
 {
-protected:
+	protected:
 	void SetUp() override
 	{
 		advanceTo(req_p, HttpRequestParser::PS_FIELD_LINE_START);
@@ -54,7 +53,7 @@ protected:
 class HttpRequestFieldLineError
 	: public HttpRequestParserFixture<FieldLineErrorParam>
 {
-protected:
+	protected:
 	void SetUp() override
 	{
 		advanceTo(req_p, HttpRequestParser::PS_FIELD_LINE_START);
@@ -129,10 +128,12 @@ INSTANTIATE_TEST_SUITE_P(
 
 INSTANTIATE_TEST_SUITE_P(
 	ContentLengthInvalid, HttpRequestFieldLineError,
-	::testing::Values(
-		FieldLineErrorParam{"Content-Length: abc\r\n", SC_BAD_REQUEST, "NonNumeric"},
-		FieldLineErrorParam{"Content-Length: 01\r\n", SC_BAD_REQUEST, "LeadingZero"},
-		FieldLineErrorParam{"Content-Length: 1.5\r\n", SC_BAD_REQUEST, "Decimal"}),
+	::testing::Values(FieldLineErrorParam{"Content-Length: abc\r\n",
+										  SC_BAD_REQUEST, "NonNumeric"},
+					  FieldLineErrorParam{"Content-Length: 01\r\n",
+										  SC_BAD_REQUEST, "LeadingZero"},
+					  FieldLineErrorParam{"Content-Length: 1.5\r\n",
+										  SC_BAD_REQUEST, "Decimal"}),
 	[](const ::testing::TestParamInfo<FieldLineErrorParam>& info)
 	{ return info.param.test_name; });
 
@@ -195,6 +196,19 @@ TEST_F(HttpRequestFieldLineFixture, ContentLength_Duplicate_SameValue)
 
 	ASSERT_GT(req.headers.count("content-length"), 0u);
 	EXPECT_EQ(req.headers.at("content-length"), "5");
+}
+
+TEST_F(HttpRequestFieldLineFixture, SetCookie)
+{
+	req_p.feed("Set-Cookie: sessionId=38afes7a8\r\n");
+	EXPECT_EQ(
+		req_p.feed(
+			"Set-Cookie: id=a3fWa; Expires=Wed, 21 Oct 2025 07:28:00 GMT\r\n"),
+		HttpRequestParser::PS_FIELD_LINE_START);
+
+	EXPECT_EQ(req.setCookieHeaders[0], "set-cookie: sessionId=38afes7a8");
+	EXPECT_EQ(req.setCookieHeaders[1],
+			  "set-cookie: id=a3fWa; Expires=Wed, 21 Oct 2025 07:28:00 GMT");
 }
 
 TEST_F(HttpRequestFieldLineFixture, ContentLength_Duplicate_DifferentValue)

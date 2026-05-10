@@ -107,7 +107,7 @@ void HttpRequestParser::storeField(const std::string &name,
 	}
 	else if (normalizedName == "set-cookie")
 	{
-		req.setCookieHeaders.push_back(value);
+		req.setCookieHeaders.push_back(name + ": " + value);
 		return;
 	}
 	if (req.headers.count(normalizedName))

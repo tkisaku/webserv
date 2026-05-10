@@ -7,13 +7,6 @@
 # include <sys/wait.h>
 # include <unistd.h>
 
-class HttpError: public std::exception
-{
-	public:
-		int	code;
-		const char *	what();
-};
-
 struct MockHttpRequest
 {
 	std::string	body;

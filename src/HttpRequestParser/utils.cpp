@@ -3,6 +3,7 @@
 
 #include "HttpRequestParser.hpp"
 #include "HttpStatusCode.hpp"
+#include "Logger.hpp"
 
 HttpRequestParser::ConsumeResult HttpRequestParser::consumeToken(
 	const std::string &prefix)
@@ -17,6 +18,7 @@ HttpRequestParser::ConsumeResult HttpRequestParser::consumeToken(
 
 bool HttpRequestParser::isCompleted()
 {
+	Logger::debug() << phase;
 	return phase == PS_COMPLETE;
 }
 

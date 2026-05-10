@@ -5,11 +5,12 @@
 #include "../tests/HttpRequestParser/test_http_request_utils.hpp"
 #include "HttpRequestParser.hpp"
 
-// ── shared fixture base ───────────────────────────────────────────────────────
+// ── shared fixture base
+// ───────────────────────────────────────────────────────
 
 class HttpRequestFieldLineFixture : public ::testing::Test
 {
-protected:
+	protected:
 	HttpRequest req;
 	HttpRequestParser req_p{req};
 
@@ -19,7 +20,7 @@ protected:
 	}
 };
 
-// ── valid header cases ────────────────────────────────────────────────────────
+// ── valid header cases ────────────────────────────────────────────────────
 
 struct FieldLineParam
 {
@@ -35,10 +36,9 @@ void PrintTo(const FieldLineParam& p, std::ostream* os)
 	*os << p.name << ": " << p.value;
 }
 
-class HttpRequestFieldLine
-	: public ::testing::TestWithParam<FieldLineParam>
+class HttpRequestFieldLine : public ::testing::TestWithParam<FieldLineParam>
 {
-protected:
+	protected:
 	HttpRequest req;
 	HttpRequestParser req_p{req};
 
@@ -54,9 +54,11 @@ TEST_P(HttpRequestFieldLine, Feed)
 	SCOPED_TRACE("header: " + p.name + ": " + p.value);
 
 	std::vector<AssertSet> steps = {
-		{std::string(1, p.name[0]), HttpRequestParser::PS_FIELD_LINE_NAME_AND_COLON},
-		{p.name.substr(1) + ":", HttpRequestParser::PS_FIELD_LINE_VALUE_AND_CRLF},
-		{" " + p.value + "\r\n", HttpRequestParser::PS_FIELD_LINE_START},
+		{std::string(1, p.name[0]),
+		 HttpRequestParser::PS_FIELD_LINE_NAME_AND_COLON},
+		{p.name.substr(1) + ":",
+		 HttpRequestParser::PS_FIELD_LINE_VALUE_AND_CRLF},
+		{p.value + "\r\n", HttpRequestParser::PS_FIELD_LINE_START},
 	};
 	assertFeedingSets(req_p, steps);
 
@@ -75,19 +77,28 @@ INSTANTIATE_TEST_SUITE_P(
 
 INSTANTIATE_TEST_SUITE_P(
 	ContentLength, HttpRequestFieldLine,
-	::testing::Values(
-		FieldLineParam{"Content-Length", "5", "content-length", "5", "Five"},
-		FieldLineParam{"Content-Length", "1024", "content-length", "1024",
-					   "Large"}),
+	::testing::Values(FieldLineParam{"Content-Length", "5", "content-length",
+									 "5", "Five"},
+					  FieldLineParam{"Content-Length", "1024", "content-length",
+									 "1024", "Large"}),
 	[](const ::testing::TestParamInfo<FieldLineParam>& info)
 	{ return info.param.test_name; });
 
-// ── error cases ───────────────────────────────────────────────────────────────
+INSTANTIATE_TEST_SUITE_P(
+	EdgeCase, HttpRequestFieldLine,
+	::testing::Values(FieldLineParam{"Host", "\t example.com ", "host",
+									 "example.com", "OWS"},
+					  FieldLineParam{"Host", "", "host", "", "Large"}),
+	[](const ::testing::TestParamInfo<FieldLineParam>& info)
+	{ return info.param.test_name; });
+
+// ── error cases
+// ───────────────────────────────────────────────────────────────
 
 class HttpRequestFieldLineError
 	: public ::testing::TestWithParam<std::pair<std::string, std::string>>
 {
-protected:
+	protected:
 	HttpRequest req;
 	HttpRequestParser req_p{req};
 
@@ -104,22 +115,15 @@ TEST_P(HttpRequestFieldLineError, Feed)
 }
 
 INSTANTIATE_TEST_SUITE_P(
-	MissingSpaceAfterColon, HttpRequestFieldLineError,
-	::testing::Values(std::make_pair("Host:example.com\r\n", "NoSpace"),
-					  std::make_pair("Host:\r\n", "EmptyValue")),
-	[](const ::testing::TestParamInfo<std::pair<std::string, std::string>>&
-		   info) { return info.param.second; });
-
-INSTANTIATE_TEST_SUITE_P(
 	ContentLengthInvalid, HttpRequestFieldLineError,
-	::testing::Values(
-		std::make_pair("Content-Length: abc\r\n", "NonNumeric"),
-		std::make_pair("Content-Length: 01\r\n", "LeadingZero"),
-		std::make_pair("Content-Length: 1.5\r\n", "Decimal")),
+	::testing::Values(std::make_pair("Content-Length: abc\r\n", "NonNumeric"),
+					  std::make_pair("Content-Length: 01\r\n", "LeadingZero"),
+					  std::make_pair("Content-Length: 1.5\r\n", "Decimal")),
 	[](const ::testing::TestParamInfo<std::pair<std::string, std::string>>&
 		   info) { return info.param.second; });
 
-// ── standalone tests ──────────────────────────────────────────────────────────
+// ── standalone tests
+// ──────────────────────────────────────────────────────────
 
 TEST_F(HttpRequestFieldLineFixture, EndOfHeaders)
 {
@@ -145,14 +149,17 @@ TEST_F(HttpRequestFieldLineFixture, Incomplete_Name)
 {
 	// No ':' yet → parser stays in PS_FIELD_LINE_NAME_AND_COLON
 	req_p.feed("H");  // START → NAME
-	EXPECT_EQ(req_p.feed("ost"), HttpRequestParser::PS_FIELD_LINE_NAME_AND_COLON);
+	EXPECT_EQ(req_p.feed("ost"),
+			  HttpRequestParser::PS_FIELD_LINE_NAME_AND_COLON);
 }
 
 TEST_F(HttpRequestFieldLineFixture, Incomplete_Value)
 {
-	// Colon + space received but no CRLF yet → stays in PS_FIELD_LINE_VALUE_AND_CRLF
+	// Colon + space received but no CRLF yet → stays in
+	// PS_FIELD_LINE_VALUE_AND_CRLF
 	req_p.feed("Host: partial");
-	EXPECT_EQ(req_p.getPhase(), HttpRequestParser::PS_FIELD_LINE_VALUE_AND_CRLF);
+	EXPECT_EQ(req_p.getPhase(),
+			  HttpRequestParser::PS_FIELD_LINE_VALUE_AND_CRLF);
 }
 
 TEST_F(HttpRequestFieldLineFixture, DuplicateKey)

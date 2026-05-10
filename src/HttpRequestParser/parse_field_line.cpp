@@ -66,7 +66,7 @@ void HttpRequestParser::parse_FIELD_LINE_VALUE_CRLF()
 	if (phase == PS_ERROR) return;	// storeField signalled an error
 
 	tmpName = "";
-	tmpToken.erase(0, crlfPos + sizeof(CRLF));
+	tmpToken.erase(0, crlfPos + sizeof(CRLF) - 1);
 
 	phase = PS_FIELD_LINE_START;
 }

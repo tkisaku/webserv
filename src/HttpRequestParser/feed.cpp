@@ -1,3 +1,4 @@
+// TODO: refact handling error
 #include "HttpRequestParser.hpp"
 
 HttpRequestParser::PhaseState HttpRequestParser::feed(const char *buf)

@@ -57,7 +57,10 @@ void advanceTo(HttpRequestParser& p, HttpRequestParser::PhaseState target)
 				p.feed(ver.c_str());
 				break;
 			case HttpRequestParser::PS_FIELD_LINE_START:
-				p.feed(fieldLineStart.c_str());
+				if (target >= HttpRequestParser::PS_BODY_START)
+					p.feed("\r\n");
+				else
+					p.feed(fieldLineStart.c_str());
 				break;
 			case HttpRequestParser::PS_FIELD_LINE_NAME_AND_COLON:
 				p.feed(fieldLineName.c_str());
@@ -66,7 +69,6 @@ void advanceTo(HttpRequestParser& p, HttpRequestParser::PhaseState target)
 				p.feed(fieldLineValue.c_str());
 				break;
 			case HttpRequestParser::PS_BODY_START:
-				p.feed(bodyStart.c_str());
 				break;
 			case HttpRequestParser::PS_BODY:
 				p.feed(body.c_str());

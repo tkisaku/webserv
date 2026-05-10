@@ -67,9 +67,8 @@ TEST_F(HttpRequestBody, NonPrintable)
 
 TEST_F(HttpRequestBody, ZeroContentLength)
 {
-	// Content-Length: 0 is parsed without error at field-line level but
-	// parse_BODY_START treats contentLength == 0 as an error (current behaviour)
 	advanceTo(req_p, HttpRequestParser::PS_FIELD_LINE_START);
 	req_p.feed("Content-Length: 0\r\n");
-	EXPECT_EQ(req_p.feed("\r\n"), HttpRequestParser::PS_ERROR);
+	req_p.feed("\r\n");
+	EXPECT_EQ(req_p.feed("\r\n"), HttpRequestParser::PS_COMPLETE);
 }

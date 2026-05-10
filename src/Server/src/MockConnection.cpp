@@ -10,9 +10,9 @@ void	MockRequestParser::parse(const std::string& message)
 }
 
 
-void	MockResponseBuilder::build(const MockHttpRequest& req)
+void	MockResponseBuilder::build(const HttpRequest& req)
 {
-	if (req.body.find("cgi") != std::string::npos)
+	if (req.path.find(".py") != std::string::npos)
 	{
 		step_ = BI_REQUEST_CGI;
 		return ;

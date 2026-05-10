@@ -49,12 +49,12 @@ namespace
 		return (std::string(recieveBuffer, static_cast<std::size_t>(recieve_size)));
 	}
 
-	void	parse_request(MockRequestParser& parser, const std::string& message)
+	void	parse_request(HttpRequestParser& parser, const std::string& message)
 	{
-		parser.parse(message);
+		parser.feed(message.c_str());
 	}
 
-	void	build_response(MockResponseBuilder& builder, const MockHttpRequest& req)
+	void	build_response(MockResponseBuilder& builder, const HttpRequest& req)
 	{
 		builder.build(req);
 	}
@@ -75,7 +75,7 @@ namespace
 
 	bool	is_parse_complete(Connection* conn)
 	{
-		return (conn->req_parser.step() == MockRequestParser::PS_COMPLETE);
+		return (conn->req_parser.isCompleted());
 	}
 
 	bool	is_cgi(Connection* conn)

@@ -8,8 +8,9 @@ SRCS	=	./src/server_main.cpp \
 			../config/Config.cpp \
 			../Poller/Poller.cpp \
 			../Logger/Logger.cpp \
+			../HttpRequestParser/* \
 
-VPATH	=	./src : ../config : ../Poller : ../Logger
+VPATH	=	./src : ../config : ../Poller : ../Logger : ../HttpRequestParser
 
 INCDIRS	=	../../include \
 			./include

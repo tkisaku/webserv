@@ -7,12 +7,8 @@
 # include <sys/wait.h>
 # include <unistd.h>
 
-class HttpError: public std::exception
-{
-	public:
-		int	code;
-		const char *	what();
-};
+# include "HttpRequest.hpp"
+# include "HttpRequestParser.hpp"
 
 struct MockHttpRequest
 {
@@ -54,7 +50,7 @@ class MockResponseBuilder
 			BI_COMPLETE
 		};
 		MockResponseBuilder(MockHttpResponse& res): res_(res) {}
-		void	build(const MockHttpRequest& req);
+		void	build(const HttpRequest& req);
 		void	build_error(int error_status_code);
 		void	launch_cgi(Connection* conn);
 		bool	write_cgi(Connection* conn);
@@ -84,9 +80,9 @@ struct Connection
 		pid_t	cgi_pid;
 		int		cgi_write;
 		int		cgi_read;
-		MockHttpRequest		req;
+		HttpRequest			req;
 		MockHttpResponse	res;
-		MockRequestParser	req_parser;
+		HttpRequestParser	req_parser;
 		MockResponseBuilder	res_builder;
 		size_t				sending_offset;
 };

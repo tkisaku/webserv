@@ -18,7 +18,8 @@ void	MockResponseBuilder::build(const HttpRequest& req)
 		step_ = BI_REQUEST_CGI;
 		return ;
 	}
-	res_.body = req.body;
+	res_.body = "[RESPONSE]";
+	res_.body += req.body;
 	step_ = BI_COMPLETE;
 }
 

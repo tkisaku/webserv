@@ -47,6 +47,8 @@ namespace
 		recieve_size = recv(fd, recieveBuffer, RECIEVE_BUF_SIZE,0);
 		if (recieve_size < 0)
 			throw (std::runtime_error("recv() failed or connection closed prematurely"));
+		if (recieve_size == 0)
+			throw (std::runtime_error("recieved EOF"));
 		return (std::string(recieveBuffer, static_cast<std::size_t>(recieve_size)));
 	}
 
@@ -115,7 +117,13 @@ void	Server::process_recieving_request(Connection* conn)
 	}
 	catch (const HttpError& e)
 	{
+		Logger::error() << e.what();
 		build_error_response(conn->res_builder, e.status_code);
+	}
+	catch (const std::runtime_error& e)
+	{
+		connection_manager_.remove(conn->sock_fd);
+		return ;
 	}
 	process_to_SENDING_RESPONSE(conn, poller_);
 }

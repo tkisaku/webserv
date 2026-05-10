@@ -7,12 +7,9 @@
 # include <sys/wait.h>
 # include <unistd.h>
 
-<<<<<<< HEAD
 # include "HttpRequest.hpp"
 # include "HttpRequestParser.hpp"
 
-=======
->>>>>>> main
 struct MockHttpRequest
 {
 	std::string	body;

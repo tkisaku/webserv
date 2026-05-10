@@ -8,11 +8,6 @@ SRCS	=	./src/server_main.cpp \
 			../config/Config.cpp \
 			../Poller/Poller.cpp \
 			../Logger/Logger.cpp \
-<<<<<<< HEAD
-			../HttpRequestParser/* \
-
-VPATH	=	./src : ../config : ../Poller : ../Logger : ../HttpRequestParser
-=======
 			../HttpRequestParser/feed.cpp \
 			../HttpRequestParser/ofc.cpp \
 			../HttpRequestParser/parse_body.cpp \
@@ -30,7 +25,6 @@ VPATH	=	./src \
 			: ../HttpRequestParser \
 			: ../utils \
 			: ../HttpStatusCode \
->>>>>>> main
 
 INCDIRS	=	../../include \
 			./include

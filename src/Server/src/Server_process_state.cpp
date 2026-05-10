@@ -82,13 +82,21 @@ namespace
 	{
 		return (conn->res_builder.step() == MockResponseBuilder::BI_REQUEST_CGI);
 	}
+
+	void	process_to_SENDING_RESPONSE(Connection* conn, Poller& poller)
+	{
+		conn->state = Connection::SENDING_RESPONSE;
+		Logger::debug() << "state processed to SENDING_RESPONCE";
+		poller.modify(conn->sock_fd, Poller::WRITE);
+		conn->sending_offset = 0;
+	}
 }	// namespace
 
 void	Server::process_recieving_request(Connection* conn)
 {
-	std::string	message = recieve(conn->sock_fd);
 	try
 	{
+		std::string	message = recieve(conn->sock_fd);
 		Logger::debug() << "recieved message:" << message;
 		parse_request(conn->req_parser, message);
 		if (!is_parse_complete(conn))
@@ -108,10 +116,7 @@ void	Server::process_recieving_request(Connection* conn)
 	{
 		build_error_response(conn->res_builder, e.code);
 	}
-	Logger::debug() << "state processed to SENDING_RESPONCE";
-	conn->state = Connection::SENDING_RESPONSE;
-	poller_.modify(conn->sock_fd, Poller::WRITE);
-	conn->sending_offset = 0;
+	process_to_SENDING_RESPONSE(conn, poller_);
 }
 
 void Server::process_writing_cgi(Connection* conn)
@@ -121,6 +126,7 @@ void Server::process_writing_cgi(Connection* conn)
 		Logger::debug() << "recieved event WRITE_CGI";
 		if (conn->res_builder.write_cgi(conn))
 			connection_manager_.remove(conn->cgi_write);
+		return ;
 	}
 	catch (HttpError& e)
 	{
@@ -130,10 +136,7 @@ void Server::process_writing_cgi(Connection* conn)
 		conn->res_builder.kill_cgi(conn);
 		Logger::debug() << "killed CGI process";
 		build_error_response(conn->res_builder, e.code);
-		conn->state = Connection::SENDING_RESPONSE;
-		Logger::debug() << "state processed to SENDING_RESPONCE";
-		poller_.modify(conn->sock_fd, Poller::WRITE);
-		conn->sending_offset = 0;
+		process_to_SENDING_RESPONSE(conn, poller_);
 	}
 }
 
@@ -156,10 +159,7 @@ void Server::process_reading_cgi(Connection* conn)
 		Logger::debug() << "killed CGI process";
 		build_error_response(conn->res_builder, e.code);
 	}
-	conn->state = Connection::SENDING_RESPONSE;
-	Logger::debug() << "state processed to SENDING_RESPONCE";
-	poller_.modify(conn->sock_fd, Poller::WRITE);
-	conn->sending_offset = 0;
+	process_to_SENDING_RESPONSE(conn, poller_);
 }
 
 namespace

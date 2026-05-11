@@ -104,6 +104,15 @@ namespace
 			return (-1);
 		}
 	}
+
+	Connection*	accept_new_connection(int listen_fd)
+	{
+		int	new_fd = accept_connection_fd(listen_fd);
+		if (new_fd < 0)
+			return (0);
+		return (new Connection(new_fd));
+	}
+
 }
 
 void	Server::start(void)
@@ -120,10 +129,9 @@ void	Server::start(void)
 			{
 				if (listen_fd_port_map_.find(*it) != listen_fd_port_map_.end())
 				{
-					int	new_fd = accept_connection_fd(*it);
-					if (new_fd < 0)
+					Connection*	new_conection = accept_new_connection(*it);
+					if (!new_conection)
 						continue ;
-					Connection*	new_conection = new Connection(new_fd);
 					connection_manager_.add(new_conection, new_conection->sock_fd, Poller::READ);
 					continue ;
 				}

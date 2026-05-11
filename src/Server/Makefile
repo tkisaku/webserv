@@ -20,7 +20,8 @@ SRCS	=	./src/server_main.cpp \
 			../HttpStatusCode/HttpStatusCode.cpp \
 
 VPATH	=	./src \
-			: ../config : ../Poller \
+			: ../config \
+			: ../Poller \
 			: ../Logger  \
 			: ../HttpRequestParser \
 			: ../utils \

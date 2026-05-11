@@ -127,6 +127,7 @@ void	Server::start(void)
 			std::vector<int>	fired_fd = poller_.poll(0);
 			for (std::vector<int>::iterator it = fired_fd.begin(); it != fired_fd.end(); it++)
 			{
+				
 				if (listen_fd_port_map_.find(*it) != listen_fd_port_map_.end())
 				{
 					Connection*	new_conection = accept_new_connection(*it);

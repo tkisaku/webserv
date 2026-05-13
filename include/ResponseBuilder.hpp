@@ -5,7 +5,8 @@
 #include <string>
 
 // #include "Config.hpp"
-#include "HTTP.hpp"
+#include "HttpResponse.hpp"
+#include "HttpRequest.hpp"
 struct Connection;
 
 class ResponseBuilder

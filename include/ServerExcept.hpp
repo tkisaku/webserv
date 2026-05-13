@@ -1,5 +1,5 @@
-#ifndef EXTENTION_HPP_
-# define EXTENTION_HPP_
+#ifndef SERVEREXTENTION_HPP_
+# define SERVEREXTENTION_HPP_
 
 # include <stdexcept>
 

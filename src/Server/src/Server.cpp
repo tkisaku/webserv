@@ -113,6 +113,11 @@ namespace
 		return (new Connection(new_fd));
 	}
 
+	bool	is_timeout(Connection* conn)
+	{
+		return (false);
+	}
+
 }
 
 void	Server::start(void)
@@ -127,7 +132,6 @@ void	Server::start(void)
 			std::vector<int>	fired_fd = poller_.poll(0);
 			for (std::vector<int>::iterator it = fired_fd.begin(); it != fired_fd.end(); it++)
 			{
-				
 				if (listen_fd_port_map_.find(*it) != listen_fd_port_map_.end())
 				{
 					Connection*	new_conection = accept_new_connection(*it);
@@ -139,11 +143,31 @@ void	Server::start(void)
 				if (connection_manager_.connections_map().find(*it) != connection_manager_.connections_map().end())
 				{
 					Connection*	fired_conection = connection_manager_.connections_map().at(*it);
+					// fired_conection->last_fired_time = TimeoutChecker::time();
 					Logger::debug() << "recieve event from connection fd:" << *it;
 					process_state(fired_conection, *it);
 					continue ;
 				}
 				Logger::error() << "unregisterd socket fd:" << *it;
+			}
+			for (std::map<int, Connection*>::const_iterator it = connection_manager_.connections_map().begin(); it != connection_manager_.connections_map().end(); ++it)
+			{
+				if (is_timeout(it->second))
+				{
+					/*
+						3パターンに分岐
+						A:RECIEVING_REQUESTのタイムアウト(408)	
+							it->second->res_builder.build_error(408);
+							process_to_SENDING_RESPONSE(conn, poller_);
+						B:IO_CGIのタイムアウト(504)
+							it->second->res_builder.kill_cgi(it->second);
+							it->second->res_builder.build_error(504);
+							process_to_SENDING_RESPONSE(conn, poller_);
+						C:SENDING_RESPONSEのタイムアウト
+							connection_manager_.remove(conn->sock_fd);
+						fired_conection->last_fired_time = TimeoutChecker::time();
+					*/
+				}
 			}
 		}
 	}

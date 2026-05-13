@@ -23,5 +23,5 @@ void HttpRequestParser::parse_METHOD_AND_SP()
 				break;
 		}
 	}
-	if (invalid_count == METHODS_COUNT) throw HttpError(SC_BAD_REQUEST);
+	if (invalid_count == METHODS_COUNT) throw HTTPError(SC_BAD_REQUEST);
 }

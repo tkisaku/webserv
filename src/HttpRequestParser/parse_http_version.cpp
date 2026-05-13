@@ -22,5 +22,5 @@ void HttpRequestParser::parse_HTTP_VERSION_AND_CRLF()
 				break;
 		}
 	}
-	if (invalid_count == VERSIONS_COUNT) throw HttpError(SC_BAD_REQUEST);
+	if (invalid_count == VERSIONS_COUNT) throw HTTPError(SC_BAD_REQUEST);
 }

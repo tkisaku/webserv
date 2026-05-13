@@ -2,40 +2,34 @@
 
 #include <string>
 
-#include "HttpError.hpp"
+#include "HTTPError.hpp"
 #include "Logger.hpp"
 #include "Server.hpp"
+#include "ServerExcept.hpp"
 
 void Server::process_state(Connection* conn, int fired_fd)
 {
-	try
+	switch (conn->state)
 	{
-		switch (conn->state)
-		{
-			case (Connection::RECIEVING_REQUEST):
-				process_recieving_request(conn);
+		case (Connection::RECIEVING_REQUEST):
+			process_recieving_request(conn);
+			break;
+		case (Connection::IO_CGI):
+			if (conn->cgi_write == fired_fd)
+			{
+				process_writing_cgi(conn);
 				break;
-			case (Connection::IO_CGI):
-				if (conn->cgi_write == fired_fd)
-				{
-					process_writing_cgi(conn);
-					break;
-				}
-				else if (conn->cgi_read == fired_fd)
-				{
-					process_reading_cgi(conn);
-					break;
-				}
-			case (Connection::SENDING_RESPONSE):
-				process_sending_response(conn);
+			}
+			else if (conn->cgi_read == fired_fd)
+			{
+				process_reading_cgi(conn);
 				break;
-			default:
-				throw std::runtime_error("unexpect state of Connection");
-		}
-	}
-	catch (std::exception& e)
-	{
-		Logger::error() << e.what();
+			}
+		case (Connection::SENDING_RESPONSE):
+			process_sending_response(conn);
+			break;
+		default:
+			throw std::logic_error("unexpect state of Connection");
 	}
 }
 
@@ -47,10 +41,8 @@ std::string recieve(int fd)
 	char recieveBuffer[RECIEVE_BUF_SIZE];
 	ssize_t recieve_size;
 	recieve_size = recv(fd, recieveBuffer, RECIEVE_BUF_SIZE, 0);
-	if (recieve_size < 0)
-		throw(std::runtime_error(
-			"recv() failed or connection closed prematurely"));
-	if (recieve_size == 0) throw(std::runtime_error("recieved EOF"));
+	if (recieve_size < 0) throw(ConnectionError("recv() failed or connection closed prematurely"));
+	if (recieve_size == 0) throw(ConnectionError("recieved EOF"));
 	return (std::string(recieveBuffer, static_cast<std::size_t>(recieve_size)));
 }
 
@@ -64,9 +56,9 @@ void build_response(MockResponseBuilder& builder, const HttpRequest& req)
 	builder.build(req);
 }
 
-void build_error_response(MockResponseBuilder& builder, int error_status_code)
+void build_error_response(MockResponseBuilder& builder, const ProtcolError& e)
 {
-	builder.build_error(error_status_code);
+	builder.build_error(e);
 }
 
 void launch_cgi(Connection* conn, ConnectionsTable& manager)
@@ -111,21 +103,16 @@ void Server::process_recieving_request(Connection* conn)
 		if (is_cgi(conn))
 		{
 			Logger::debug() << "cgi requested";
-			launch_cgi(conn, connection_manager_);
+			launch_cgi(conn, connections_table_);
 			conn->state = Connection::IO_CGI;
 			Logger::debug() << "state processed to IO_CGI";
 			return;
 		}
 	}
-	catch (const HttpError& e)
+	catch (const ProtcolError& e)
 	{
 		Logger::error() << e.what();
-		build_error_response(conn->res_builder, e.status_code);
-	}
-	catch (const std::runtime_error& e)
-	{
-		connection_manager_.remove(conn->sock_fd);
-		return;
+		build_error_response(conn->res_builder, e);
 	}
 	process_to_SENDING_RESPONSE(conn, poller_);
 }
@@ -136,17 +123,17 @@ void Server::process_writing_cgi(Connection* conn)
 	{
 		Logger::debug() << "recieved event WRITE_CGI";
 		if (conn->res_builder.write_cgi(conn))
-			connection_manager_.remove(conn->cgi_write);
+			connections_table_.remove(conn->cgi_write);
 		return;
 	}
-	catch (HttpError& e)
+	catch (const ProtcolError& e)
 	{
 		Logger::debug() << e.what();
-		connection_manager_.remove(conn->cgi_read);
-		connection_manager_.remove(conn->cgi_write);
+		connections_table_.remove(conn->cgi_read);
+		connections_table_.remove(conn->cgi_write);
 		conn->res_builder.kill_cgi(conn);
 		Logger::debug() << "killed CGI process";
-		build_error_response(conn->res_builder, e.status_code);
+		build_error_response(conn->res_builder, e);
 		process_to_SENDING_RESPONSE(conn, poller_);
 	}
 }
@@ -158,17 +145,15 @@ void Server::process_reading_cgi(Connection* conn)
 		Logger::debug() << "recieved event READ_CGI";
 		if (!conn->res_builder.read_cgi(conn))	// true is cgi done
 			return;
-		connection_manager_.remove(conn->cgi_read);
+		connections_table_.remove(conn->cgi_read);
 		conn->res_builder.kill_cgi(conn);
 		Logger::debug() << "killed CGI process";
 	}
-	catch (HttpError& e)
+	catch (const ProtcolError& e)
 	{
-		// the module
-		build_error_response(conn->res_builder, e.status_code);
-		// Serverの担当
+		build_error_response(conn->res_builder, e);
 		Logger::debug() << e.what();
-		connection_manager_.remove(conn->cgi_read);
+		connections_table_.remove(conn->cgi_read);
 		conn->res_builder.kill_cgi(conn);
 		Logger::debug() << "killed CGI process";
 	}
@@ -181,7 +166,7 @@ std::size_t send(int fd, const std::string& message)
 {
 	ssize_t sent_bytes =
 		::send(fd, message.c_str(), message.length(), MSG_NOSIGNAL);
-	if (sent_bytes < 0) throw std::runtime_error("send() failed");
+	if (sent_bytes < 0) throw(ConnectionError("failed to send()"));
 	return (sent_bytes);
 }
 
@@ -195,10 +180,9 @@ void Server::process_sending_response(Connection* conn)
 {
 	std::string messaage = conn->res.to_str().substr(conn->sending_offset);
 	ssize_t sent_bytes = send(conn->sock_fd, messaage);
-	if (sent_bytes < 0) throw(std::runtime_error("failed to send()"));
 	Logger::debug() << "send message \"" << messaage
 					<< "\" to client:" << conn->sock_fd;
 	conn->sending_offset += sent_bytes;
 	if (!is_all_sended(conn)) return;
-	connection_manager_.remove(conn->sock_fd);
+	connections_table_.remove(conn->sock_fd);
 }

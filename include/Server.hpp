@@ -17,13 +17,14 @@ class Server
 	private:
 		Server(const Server&);
 		Server &operator=(const Server&);
+		void	handle_fired_fd(int fd);
 		void	process_state(Connection* fd, int fired_fd);
 		void	process_recieving_request(Connection* fd);
 		void	process_sending_response(Connection* fd);
 		void	process_writing_cgi(Connection* fd);
 		void	process_reading_cgi(Connection* fd);
 		Poller				poller_;
-		ConnectionsTable	connection_manager_;
+		ConnectionsTable	connections_table_;
 		const Config&		config_;
 		std::map<int, int>	listen_fd_port_map_;
 };

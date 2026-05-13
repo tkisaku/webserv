@@ -52,7 +52,7 @@ void HttpRequestParser::parse_FIELD_LINE_NAME_AND_COLON()
 	std::string name = tmpToken.substr(0, colonPos);
 	tmpToken.erase(0, colonPos + sizeof(':'));
 	tmpName = toLower(name);
-	if (!allOf(tmpName, isTchar)) throw HttpError(SC_BAD_REQUEST);
+	if (!allOf(tmpName, isTchar)) throw HTTPError(SC_BAD_REQUEST);
 	phase = PS_FIELD_LINE_VALUE_AND_CRLF;
 }
 
@@ -76,12 +76,12 @@ namespace
 size_t myStrtoul(const std::string &dst)
 {
 	if (dst.empty()) return 0;
-	if (dst.size() > 1 && dst[0] == '0') throw HttpError(SC_BAD_REQUEST) ;
+	if (dst.size() > 1 && dst[0] == '0') throw HTTPError(SC_BAD_REQUEST) ;
 
 	char *end;
 	unsigned long n = std::strtoul(dst.c_str(), &end, 10);
 
-	if (*end != '\0') throw HttpError(SC_BAD_REQUEST);
+	if (*end != '\0') throw HTTPError(SC_BAD_REQUEST);
 	if (errno == ERANGE) throw std::runtime_error("std::strtoul got error.");
 
 	return static_cast<size_t>(n);
@@ -98,7 +98,7 @@ void HttpRequestParser::storeField(const std::string &name,
 		if (req.headers.count(normalizedName))
 		{
 			if (req.headers.at(normalizedName) != value)
-				throw HttpError(SC_BAD_REQUEST);
+				throw HTTPError(SC_BAD_REQUEST);
 			return;	 // identical duplicate – silently ignore
 		}
 		contentLength = myStrtoul(value);

@@ -42,7 +42,7 @@ namespace
 }
 
 Server::Server(const Config& config)
-:poller_(), connection_manager_(poller_), config_(config)
+:poller_(), connections_table_(poller_), config_(config)
 {
 	try
 	{
@@ -115,9 +115,32 @@ namespace
 
 	bool	is_timeout(Connection* conn)
 	{
+		(void)conn;
 		return (false);
 	}
 
+	void	process_timeout_connections(const std::map<int, Connection*>& connections_map)
+	{
+		for (std::map<int, Connection*>::const_iterator it = connections_map.begin(); it != connections_map.end(); ++it)
+		{
+			if (is_timeout(it->second))
+			{
+				/*
+					3パターンに分岐
+					A:RECIEVING_REQUESTのタイムアウト(408)	
+						it->second->res_builder.build_error(408);
+						process_to_SENDING_RESPONSE(conn, poller_);
+					B:IO_CGIのタイムアウト(504)
+						it->second->res_builder.kill_cgi(it->second);
+						it->second->res_builder.build_error(504);
+						process_to_SENDING_RESPONSE(conn, poller_);
+					C:SENDING_RESPONSEのタイムアウト
+						connections_table_.remove(conn->sock_fd);
+					fired_conection->last_fired_time = TimeoutChecker::time();
+				*/
+			}
+		}
+	}
 }
 
 void	Server::start(void)
@@ -129,51 +152,42 @@ void	Server::start(void)
 	{
 		while (1)
 		{
-			std::vector<int>	fired_fd = poller_.poll(0);
-			for (std::vector<int>::iterator it = fired_fd.begin(); it != fired_fd.end(); it++)
-			{
-				if (listen_fd_port_map_.find(*it) != listen_fd_port_map_.end())
-				{
-					Connection*	new_conection = accept_new_connection(*it);
-					if (!new_conection)
-						continue ;
-					connection_manager_.add(new_conection, new_conection->sock_fd, Poller::READ);
-					continue ;
-				}
-				if (connection_manager_.connections_map().find(*it) != connection_manager_.connections_map().end())
-				{
-					Connection*	fired_conection = connection_manager_.connections_map().at(*it);
-					// fired_conection->last_fired_time = TimeoutChecker::time();
-					Logger::debug() << "recieve event from connection fd:" << *it;
-					process_state(fired_conection, *it);
-					continue ;
-				}
-				Logger::error() << "unregisterd socket fd:" << *it;
-			}
-			for (std::map<int, Connection*>::const_iterator it = connection_manager_.connections_map().begin(); it != connection_manager_.connections_map().end(); ++it)
-			{
-				if (is_timeout(it->second))
-				{
-					/*
-						3パターンに分岐
-						A:RECIEVING_REQUESTのタイムアウト(408)	
-							it->second->res_builder.build_error(408);
-							process_to_SENDING_RESPONSE(conn, poller_);
-						B:IO_CGIのタイムアウト(504)
-							it->second->res_builder.kill_cgi(it->second);
-							it->second->res_builder.build_error(504);
-							process_to_SENDING_RESPONSE(conn, poller_);
-						C:SENDING_RESPONSEのタイムアウト
-							connection_manager_.remove(conn->sock_fd);
-						fired_conection->last_fired_time = TimeoutChecker::time();
-					*/
-				}
-			}
+			std::vector<int>	fired_fd_arr = poller_.poll(0);
+			for (std::vector<int>::iterator it = fired_fd_arr.begin(); it != fired_fd_arr.end(); it++)
+				handle_fired_fd(*it);
+			process_timeout_connections(connections_table_.connections_map());
 		}
 	}
-	catch (std::exception& e)
+	catch (const SystemError& e)
 	{
-		// connection_manager_.destroy_all();
-		throw ;
+		throw (static_cast<const std::runtime_error&>(e));
 	}
+}
+
+void	Server::handle_fired_fd(int fd)
+{
+	if (listen_fd_port_map_.find(fd) != listen_fd_port_map_.end())
+	{
+		Connection*	new_conection = accept_new_connection(fd);
+		if (!new_conection)
+			return ;
+		connections_table_.add(new_conection, new_conection->sock_fd, Poller::READ);
+		return ;
+	}
+	if (connections_table_.connections_map().find(fd) != connections_table_.connections_map().end())
+	{
+		Connection*	fired_conection = connections_table_.connections_map().at(fd);
+		// fired_conection->last_fired_time = TimeoutChecker::time();
+		Logger::debug() << "recieve event from connection fd:" << fd;
+		try
+		{
+			process_state(fired_conection, fd);
+		}
+		catch (const ConnectionError& e)
+		{
+			connections_table_.remove(fired_conection->sock_fd);
+		}
+		return ;
+	}
+	Logger::error() << "unregisterd socket fd:" << fd;
 }

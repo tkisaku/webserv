@@ -2,6 +2,7 @@
 #include "Logger.hpp"
 #include <cstdlib>
 #include <sstream>
+#include "HTTPError.hpp"
 
 void	MockRequestParser::parse(const std::string& message)
 {
@@ -23,10 +24,11 @@ void	MockResponseBuilder::build(const HttpRequest& req)
 	step_ = BI_COMPLETE;
 }
 
-void	MockResponseBuilder::build_error(int error_status_code)
+void	MockResponseBuilder::build_error(const ProtcolError& e)
 {
 	std::stringstream	ss;
-	ss << error_status_code;
+	const HTTPError	http_err = dynamic_cast<const HTTPError&>(e);
+	ss << http_err.status_code();
 	res_.body = "it's Error response!!" + ss.str();
 	step_ = BI_COMPLETE;
 }

@@ -47,12 +47,12 @@ HttpRequestParser::PhaseState HttpRequestParser::feed(const char* buf)
 		}
 		return phase;
 	}
-	catch (const HttpError& e)
+	catch (const HTTPError& e)
 	{
 		throw;
 	}
 	catch (const std::exception& e)
 	{
-		throw HttpError(SC_INTERNAL_SERVER_ERROR);
+		throw HTTPError(SC_INTERNAL_SERVER_ERROR);
 	}
 }

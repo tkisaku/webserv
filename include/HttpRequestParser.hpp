@@ -8,7 +8,7 @@
 #include <string>
 #include <vector>
 
-#include "HttpError.hpp"
+#include "HTTPError.hpp"
 #include "HttpRequest.hpp"
 #include "HttpStatusCode.hpp"
 #define CRLF "\r\n"

@@ -9,6 +9,7 @@
 
 # include "HttpRequest.hpp"
 # include "HttpRequestParser.hpp"
+# include "ServerExcept.hpp"
 
 struct MockHttpRequest
 {
@@ -51,7 +52,7 @@ class MockResponseBuilder
 		};
 		MockResponseBuilder(MockHttpResponse& res): res_(res) {}
 		void	build(const HttpRequest& req);
-		void	build_error(int error_status_code);
+		void	build_error(const ProtcolError& e);
 		void	launch_cgi(Connection* conn);
 		bool	write_cgi(Connection* conn);
 		bool	read_cgi(Connection* conn);

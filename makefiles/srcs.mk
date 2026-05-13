@@ -1,6 +1,5 @@
 SRCS = \
 src/config/Config.cpp \
-src/Connection.cpp \
 src/HttpRequestParser/feed.cpp \
 src/HttpRequestParser/ofc.cpp \
 src/HttpRequestParser/parse_body.cpp \
@@ -9,7 +8,9 @@ src/HttpRequestParser/parse_http_version.cpp \
 src/HttpRequestParser/parse_method.cpp \
 src/HttpRequestParser/parse_request_target.cpp \
 src/HttpRequestParser/utils.cpp \
+src/HttpResponse/to_str.cpp \
 src/HttpStatusCode.cpp \
+src/Logger/Logger.cpp \
 src/main.cpp \
 src/utils/utils.cpp \
 
@@ -22,3 +23,4 @@ tests/HttpRequestParser/unit/test_field_line.cpp \
 tests/HttpRequestParser/unit/test_http_version.cpp \
 tests/HttpRequestParser/unit/test_method.cpp \
 tests/HttpRequestParser/unit/test_request_target.cpp \
+tests/HttpResponse/test_to_str.cpp \

@@ -34,7 +34,7 @@ $(GTEST_CLONE_DIR):
 	git clone --depth 1 --branch $(GTEST_VERSION) \
 		$(GTEST_REPO) $(GTEST_CLONE_DIR)
 
-$(TEST_NAME): $(TEST_OBJS)
+$(TEST_NAME): $(TEST_OBJS) $(SRC_OBJS_NO_MAIN)
 	$(CXX) $(TEST_FLAGS) $(GTEST_FLAGS) $^ -o $@
 	@$(MAKE) --no-print-directory print_finished TARGET=$(TEST_NAME)
 

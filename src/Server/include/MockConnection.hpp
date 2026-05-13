@@ -6,6 +6,7 @@
 # include <sys/types.h>
 # include <sys/wait.h>
 # include <unistd.h>
+# include <ctime>
 
 # include "HttpRequest.hpp"
 # include "HttpRequestParser.hpp"
@@ -86,6 +87,7 @@ struct Connection
 		HttpRequestParser	req_parser;
 		MockResponseBuilder	res_builder;
 		size_t				sending_offset;
+		std::time_t			last_fired_time;
 };
 
 #endif

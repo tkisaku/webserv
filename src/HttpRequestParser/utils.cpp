@@ -18,7 +18,6 @@ HttpRequestParser::ConsumeResult HttpRequestParser::consumeToken(
 
 bool HttpRequestParser::isCompleted()
 {
-	Logger::debug() << phase;
 	return phase == PS_COMPLETE;
 }
 

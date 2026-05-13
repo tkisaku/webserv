@@ -90,6 +90,8 @@ bool	MockResponseBuilder::write_cgi(Connection* conn)
 		return (false);
 	Logger::debug() << "ResBuilder:write to cgi: " << conn->req.body;
 	step_ = BI_PROCESSING_CGI;
+	close(conn->cgi_write);
+	conn->cgi_write = -1;
 	return (true);
 }
 
@@ -102,10 +104,12 @@ bool	MockResponseBuilder::read_cgi(Connection* conn)
 	std::string	recieved_buf(rdbuf, rd_size);
 	Logger::debug() << "ResBuilder:recieved from cgi: " << recieved_buf;
 	cgi_rd_buf_ += recieved_buf;
-	if (false) // ここで読み切ったかのチェック
+	if (rd_size > 0) // ここで読み切ったかのチェック
 		return (false);
 	res_.body = cgi_rd_buf_;
 	step_ = BI_COMPLETE;
+	close(conn->cgi_read);
+	conn->cgi_read = -1;
 	return (true);
 }
 

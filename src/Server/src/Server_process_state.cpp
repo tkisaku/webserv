@@ -152,7 +152,7 @@ void Server::process_reading_cgi(Connection* conn)
 	catch (const ProtcolError& e)
 	{
 		build_error_response(conn->res_builder, e);
-		Logger::debug() << e.what();
+		Logger::error() << e.what();
 		connections_table_.remove(conn->cgi_read);
 		conn->res_builder.kill_cgi(conn);
 		Logger::debug() << "killed CGI process";

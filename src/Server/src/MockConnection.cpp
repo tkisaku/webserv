@@ -27,9 +27,14 @@ void	MockResponseBuilder::build(const HttpRequest& req)
 void	MockResponseBuilder::build_error(const ProtcolError& e)
 {
 	std::stringstream	ss;
-	const HTTPError	http_err = dynamic_cast<const HTTPError&>(e);
-	ss << http_err.status_code();
-	res_.body = "it's Error response!!" + ss.str();
+	const HTTPError*	http_err = dynamic_cast<const HTTPError*>(&e);
+	if (!http_err)
+		res_.body = e.what();
+	else
+	{
+		ss << http_err->status_code();
+		res_.body = "it's Error response!!" + ss.str();
+	}
 	step_ = BI_COMPLETE;
 }
 
@@ -90,8 +95,9 @@ bool	MockResponseBuilder::write_cgi(Connection* conn)
 		return (false);
 	Logger::debug() << "ResBuilder:write to cgi: " << conn->req.body;
 	step_ = BI_PROCESSING_CGI;
-	close(conn->cgi_write);
-	conn->cgi_write = -1;
+	// これするとClientManager壊れる
+	//close(conn->cgi_write);
+	//conn->cgi_write = -1;
 	return (true);
 }
 
@@ -108,8 +114,9 @@ bool	MockResponseBuilder::read_cgi(Connection* conn)
 		return (false);
 	res_.body = cgi_rd_buf_;
 	step_ = BI_COMPLETE;
-	close(conn->cgi_read);
-	conn->cgi_read = -1;
+	// これするとClientManager壊れる
+	//close(conn->cgi_read);
+	//conn->cgi_read = -1;
 	return (true);
 }
 

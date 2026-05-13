@@ -72,7 +72,6 @@ struct Connection
 		enum State
 		{
 			RECIEVING_REQUEST,
-			BUILDING_RESPONSE,
 			IO_CGI,
 			SENDING_RESPONSE
 		};

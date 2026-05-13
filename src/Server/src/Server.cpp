@@ -112,35 +112,6 @@ namespace
 			return (0);
 		return (new Connection(new_fd));
 	}
-
-	bool	is_timeout(Connection* conn)
-	{
-		(void)conn;
-		return (false);
-	}
-
-	void	process_timeout_connections(const std::map<int, Connection*>& connections_map)
-	{
-		for (std::map<int, Connection*>::const_iterator it = connections_map.begin(); it != connections_map.end(); ++it)
-		{
-			if (is_timeout(it->second))
-			{
-				/*
-					3パターンに分岐
-					A:RECIEVING_REQUESTのタイムアウト(408)	
-						it->second->res_builder.build_error(408);
-						process_to_SENDING_RESPONSE(conn, poller_);
-					B:IO_CGIのタイムアウト(504)
-						it->second->res_builder.kill_cgi(it->second);
-						it->second->res_builder.build_error(504);
-						process_to_SENDING_RESPONSE(conn, poller_);
-					C:SENDING_RESPONSEのタイムアウト
-						connections_table_.remove(conn->sock_fd);
-					fired_conection->last_fired_time = TimeoutChecker::time();
-				*/
-			}
-		}
-	}
 }
 
 void	Server::start(void)
@@ -155,7 +126,7 @@ void	Server::start(void)
 			std::vector<int>	fired_fd_arr = poller_.poll(0);
 			for (std::vector<int>::iterator it = fired_fd_arr.begin(); it != fired_fd_arr.end(); it++)
 				handle_fired_fd(*it);
-			process_timeout_connections(connections_table_.connections_map());
+			process_timeout_connections();
 		}
 	}
 	catch (const SystemError& e)
@@ -172,12 +143,13 @@ void	Server::handle_fired_fd(int fd)
 		if (!new_conection)
 			return ;
 		connections_table_.add(new_conection, new_conection->sock_fd, Poller::READ);
+		new_conection->last_fired_time = std::time(NULL);
 		return ;
 	}
 	if (connections_table_.connections_map().find(fd) != connections_table_.connections_map().end())
 	{
 		Connection*	fired_conection = connections_table_.connections_map().at(fd);
-		// fired_conection->last_fired_time = TimeoutChecker::time();
+		fired_conection->last_fired_time = std::time(NULL);
 		Logger::debug() << "recieve event from connection fd:" << fd;
 		try
 		{

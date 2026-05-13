@@ -5,7 +5,7 @@
 
 #include "MockConnection.hpp"
 #include "Poller.hpp"
-#include "ConnectionsManager.hpp"
+#include "ConnectionsTable.hpp"
 #include "Config.hpp"
 
 class Server
@@ -23,7 +23,7 @@ class Server
 		void	process_writing_cgi(Connection* fd);
 		void	process_reading_cgi(Connection* fd);
 		Poller				poller_;
-		ConnectionsManager	connection_manager_;
+		ConnectionsTable	connection_manager_;
 		const Config&		config_;
 		std::map<int, int>	listen_fd_port_map_;
 };

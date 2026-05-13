@@ -1,16 +1,16 @@
-#ifndef CONNECTIONSMANAGER_HPP
-#define CONNECTIONSMANAGER_HPP
+#ifndef CONNECTIONSTABLE_HPP
+#define CONNECTIONSTABLE_HPP
 
 #include<map>
 
 #include "Poller.hpp"
 #include "MockConnection.hpp"
 
-class ConnectionsManager
+class ConnectionsTable
 {
 	public:
-		ConnectionsManager(Poller& plr) : poller_(plr) {};
-		~ConnectionsManager();
+		ConnectionsTable(Poller& plr) : poller_(plr) {};
+		~ConnectionsTable();
 		void	add(Connection* conn, int fd, Poller::Event event);
 		void	remove(int fd);
 		const std::map<int, Connection*>&	connections_map(void) const { return (connections_map_); }

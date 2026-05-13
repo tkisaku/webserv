@@ -1,9 +1,9 @@
-#include "ConnectionsManager.hpp"
+#include "ConnectionsTable.hpp"
 #include "Logger.hpp"
 #include <stdexcept>
 #include <unistd.h>
 
-ConnectionsManager::~ConnectionsManager()
+ConnectionsTable::~ConnectionsTable()
 {
 	for (std::map<int, Connection*>::const_iterator it = connections_map_.begin(); it != connections_map_.end(); ++it)
 	{
@@ -13,7 +13,7 @@ ConnectionsManager::~ConnectionsManager()
 	}
 }
 
-void	ConnectionsManager::add(Connection* conn, int fd, Poller::Event event)
+void	ConnectionsTable::add(Connection* conn, int fd, Poller::Event event)
 {
 	Logger::debug() << "add fd:" << fd;
 	poller_.add(fd, event);
@@ -23,7 +23,7 @@ void	ConnectionsManager::add(Connection* conn, int fd, Poller::Event event)
 	Logger::debug() << "add new connection. sock fd:" << conn->sock_fd;
 }
 
-void	ConnectionsManager::remove(int fd)
+void	ConnectionsTable::remove(int fd)
 {
 	Logger::debug() << "remove fd:" << fd;
 	if (connections_map_.find(fd) == connections_map_.end())

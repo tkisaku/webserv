@@ -67,7 +67,7 @@ namespace
 		builder.build_error(error_status_code);
 	}
 
-	void	launch_cgi(Connection* conn, ConnectionsManager& manager)
+	void	launch_cgi(Connection* conn, ConnectionsTable& manager)
 	{
 		conn->res_builder.launch_cgi(conn);
 		Logger::debug() << "launched cgi process";
@@ -162,11 +162,14 @@ void Server::process_reading_cgi(Connection* conn)
 	}
 	catch (HttpError& e)
 	{
+		// the module
+			build_error_response(conn->res_builder, e.status_code);
+		// Serverの担当
 		Logger::debug() << e.what();
 		connection_manager_.remove(conn->cgi_read);
 		conn->res_builder.kill_cgi(conn);
 		Logger::debug() << "killed CGI process";
-		build_error_response(conn->res_builder, e.status_code);
+		
 	}
 	process_to_SENDING_RESPONSE(conn, poller_);
 }

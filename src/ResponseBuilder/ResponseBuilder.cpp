@@ -11,12 +11,12 @@ void	ResponseBuilder::launch_cgi(Connection* conn)
 
 bool	ResponseBuilder::write_cgi(Connection* conn)
 {
-	cgi_.write(conn);
+	return cgi_.write(conn);
 }
 
 bool	ResponseBuilder::read_cgi(Connection* conn)
 {
-	cgi_.read(conn);
+	return cgi_.read(conn);
 }
 
 void	ResponseBuilder::kill_cgi(Connection* conn)

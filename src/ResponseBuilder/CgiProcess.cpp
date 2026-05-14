@@ -15,12 +15,12 @@ void	CgiProcess::launch(Connection* conn, std::string const& interp, std::string
 	int stdinPipe[2];
 	int stdoutPipe[2];
 
-	if (pipe(stdinPipe) < 0) throw HTTPError();
+	if (pipe(stdinPipe) < 0) throw HTTPError("Failed to create stdin pipe for CGI process");
 	if (pipe(stdoutPipe) < 0)
 	{
 		close(stdinPipe[READ]);
 		close(stdinPipe[WRITE]);
-		throw HTTPError();
+		throw HTTPError("Failed to create stdout pipe for CGI process");
 	}
 
 	conn->cgi_pid = fork();
@@ -30,7 +30,7 @@ void	CgiProcess::launch(Connection* conn, std::string const& interp, std::string
 		close(stdinPipe[WRITE]);
 		close(stdoutPipe[READ]);
 		close(stdoutPipe[WRITE]);
-		throw HTTPError();
+		throw HTTPError("Failed to fork CGI process");
 	}
 	if (conn->cgi_pid == 0)
 	{
@@ -71,7 +71,7 @@ void	CgiProcess::launch(Connection* conn, std::string const& interp, std::string
 
 namespace
 {
-char** toEnvp(HttpRequest req)
+char** toEnvp(HttpRequest req) // CGIの環境変数を作る関数。実装はモック。用実装
 {
 	static_cast<void>(req);
 	char** test = new char*[1];
@@ -82,7 +82,16 @@ char** toEnvp(HttpRequest req)
 
 bool	CgiProcess::write(Connection* conn)
 {
-
+	size_t remaining = conn->req.body.size() - cgi_wt_offset_;
+	ssize_t n = ::write(conn->cgi_write, conn->req.body.c_str() + cgi_wt_offset_,remaining);
+	if (n >= 0)
+	{
+		cgi_wt_offset_ += static_cast<size_t>(n);
+		if (cgi_wt_offset_ == conn->req.body.size()) return true;
+		return false;
+	}
+	if (errno == EAGAIN) return false;
+	throw HTTPError("Failed to write to CGI process");
 }
 
 bool	CgiProcess::read(Connection* conn)

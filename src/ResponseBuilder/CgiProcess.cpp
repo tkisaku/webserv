@@ -1,8 +1,83 @@
 #include "ResponseBuilder.hpp"
+#include "HTTPError.hpp"
+#include "Connection.hpp"
+#include <fcntl.h>
+#include <unistd.h>
 
-void	CgiProcess::launch(Connection* conn)
+enum
 {
+	READ = 0,
+	WRITE = 1
+};
 
+void	CgiProcess::launch(Connection* conn, std::string const& interp, std::string const& file_path)
+{
+	int stdinPipe[2];
+	int stdoutPipe[2];
+
+	if (pipe(stdinPipe) < 0) throw HTTPError();
+	if (pipe(stdoutPipe) < 0)
+	{
+		close(stdinPipe[READ]);
+		close(stdinPipe[WRITE]);
+		throw HTTPError();
+	}
+
+	conn->cgi_pid = fork();
+	if (conn->cgi_pid < 0)
+	{
+		close(stdinPipe[READ]);
+		close(stdinPipe[WRITE]);
+		close(stdoutPipe[READ]);
+		close(stdoutPipe[WRITE]);
+		throw HTTPError();
+	}
+	if (conn->cgi_pid == 0)
+	{
+		close(stdinPipe[WRITE]);
+		close(stdoutPipe[READ]);
+		if (dup2(stdinPipe[READ], STDIN_FILENO) < 0) _exit(1);
+		if (dup2(stdoutPipe[WRITE], STDOUT_FILENO) < 0) _exit(1);
+		close(stdinPipe[READ]);
+		close(stdoutPipe[WRITE]);
+
+		std::string dir = file_path.substr(0, file_path.rfind('/'));
+		std::string base = file_path.substr(file_path.rfind('/') + 1);
+		if (!dir.empty()) chdir(dir.c_str());
+
+		char* argv[3];
+		argv[0] = const_cast<char*>(interp.c_str());
+		argv[1] = const_cast<char*>(base.c_str());
+		argv[2] = NULL;
+		char** envp = toEnvp(conn->req);
+
+		execve(interp.c_str(), argv, envp);
+		_exit(1);
+	}
+	close(stdinPipe[READ]);
+	close(stdoutPipe[WRITE]);
+
+	conn->cgi_write = stdinPipe[WRITE];
+	conn->cgi_read = stdoutPipe[READ];
+	fcntl(conn->cgi_write, F_SETFL, O_NONBLOCK);  // エラーハンドリング必要？
+	fcntl(conn->cgi_read, F_SETFL, O_NONBLOCK);
+
+	if (conn->req.method == "GET")
+	{
+		close(conn->cgi_write);
+		conn->cgi_write = -1;
+	}
+}
+
+namespace
+{
+char** toEnvp(HttpRequest req)
+{
+	static_cast<void>(req);
+	char** test = new char*[1];
+	test[1] = new char[1];
+	return test;
+}
 }
 
 bool	CgiProcess::write(Connection* conn)

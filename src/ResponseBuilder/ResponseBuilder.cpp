@@ -5,7 +5,8 @@ void	ResponseBuilder::build_error(int error_status_code){}
 
 void	ResponseBuilder::launch_cgi(Connection* conn)
 {
-	cgi_.launch(conn);
+	step_ = BI_PROCESSING_CGI;
+	cgi_.launch(conn, interp_, file_path_);
 }
 
 bool	ResponseBuilder::write_cgi(Connection* conn)

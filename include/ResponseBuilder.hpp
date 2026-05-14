@@ -40,7 +40,7 @@ class CgiProcess
 {
 	public:
 		CgiProcess(void){}
-		void	launch(Connection* conn);
+		void	launch(Connection* conn, std::string const& interp, std::string const& file_path);
 		bool	write(Connection* conn);
 		bool	read(Connection* conn);
 		void	kill(Connection* conn);

@@ -16,7 +16,11 @@ bool	ResponseBuilder::write_cgi(Connection* conn)
 
 bool	ResponseBuilder::read_cgi(Connection* conn)
 {
-	return cgi_.read(conn);
+	if(cgi_.read(conn)) {
+		step_ = BI_COMPLETE;
+		return true;
+	}
+	return false;
 }
 
 void	ResponseBuilder::kill_cgi(Connection* conn)

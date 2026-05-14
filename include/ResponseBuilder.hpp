@@ -1,52 +1,40 @@
 #ifndef RESPONSEBUILDER_HPP
 #define RESPONSEBUILDER_HPP
 
-#include <exception>
 #include <string>
 
-// #include "Config.hpp"
+#include "Config.hpp"
 #include "HttpResponse.hpp"
 #include "HttpRequest.hpp"
+
 struct Connection;
 
 class ResponseBuilder
 {
 	public:
-	ResponseBuilder(void);
-	~ResponseBuilder();
-
-	void build_response(HttpResponse& res, const HttpRequest& req);
-	void launch_cgi(Connection* conn);
-	bool write_cgi(Connection* conn);
-	bool read_cgi(Connection* conn);
-	void close_cgi(Connection* conn);
-
-	class CgiLaunchException : public std::exception
-	{
-		public:
-		const char* what() const throw();
-	};
-
-	class CgiWriteException : public std::exception
-	{
-		public:
-		const char* what() const throw();
-	};
-
-	class CgiReadException : public std::exception
-	{
-		public:
-		const char* what() const throw();
-	};
-
+		enum Step
+		{
+			BI_REQUEST_CGI,
+			BI_PROCESSING_CGI,
+			BI_COMPLETE
+		};
+		ResponseBuilder(HttpResponse& res): res_(res) {}
+		void	build(const HttpRequest& req);
+		void	build_error(int error_status_code);
+		void	launch_cgi(Connection* conn);
+		bool	write_cgi(Connection* conn);
+		bool	read_cgi(Connection* conn);
+		void	kill_cgi(Connection* conn);
+		Step	step(void) const { return (step_); }
 	private:
-	std::string file_path_;
-	std::string interp_;
-	// Location* location_;
-	
-	bool is_cgi_;
-	std::string cgi_body_;
-	size_t cgi_writeOffset_;
+		LocationConf* location_;
+		std::string file_path_;
+		std::string interp_;
+		Step				step_;
+
+		std::string			cgi_rd_buf_;
+		size_t				cgi_wt_offset_;
+		HttpResponse&	res_;
 };
 
 #endif

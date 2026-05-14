@@ -32,9 +32,21 @@ class ResponseBuilder
 		std::string interp_;
 		Step				step_;
 
+		CgiProcess cgi_;
+		HttpResponse&	res_;
+};
+
+class CgiProcess
+{
+	public:
+		CgiProcess(void){}
+		void	launch(Connection* conn);
+		bool	write(Connection* conn);
+		bool	read(Connection* conn);
+		void	kill(Connection* conn);
+	private:
 		std::string			cgi_rd_buf_;
 		size_t				cgi_wt_offset_;
-		HttpResponse&	res_;
 };
 
 #endif

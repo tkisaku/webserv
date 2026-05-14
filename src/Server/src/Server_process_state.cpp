@@ -128,14 +128,14 @@ void Server::process_writing_cgi(Connection* conn)
 	}
 	catch (const ProtcolError& e)
 	{
-		Logger::debug() << e.what();
-		connections_table_.remove(conn->cgi_read);
-		connections_table_.remove(conn->cgi_write);
-		conn->res_builder.kill_cgi(conn);
-		Logger::debug() << "killed CGI process";
+		Logger::debug() << "CGI write throw " << e.what();
 		build_error_response(conn->res_builder, e);
-		process_to_SENDING_RESPONSE(conn, poller_);
 	}
+	connections_table_.remove(conn->cgi_read);
+	connections_table_.remove(conn->cgi_write);
+	conn->res_builder.kill_cgi(conn);
+	Logger::debug() << "killed CGI process";
+	process_to_SENDING_RESPONSE(conn, poller_);
 }
 
 void Server::process_reading_cgi(Connection* conn)
@@ -145,18 +145,15 @@ void Server::process_reading_cgi(Connection* conn)
 		Logger::debug() << "recieved event READ_CGI";
 		if (!conn->res_builder.read_cgi(conn))	// true is cgi done
 			return;
-		connections_table_.remove(conn->cgi_read);
-		conn->res_builder.kill_cgi(conn);
-		Logger::debug() << "killed CGI process";
 	}
 	catch (const ProtcolError& e)
 	{
+		Logger::error() << "CGI read throw " << e.what();
 		build_error_response(conn->res_builder, e);
-		Logger::error() << e.what();
-		connections_table_.remove(conn->cgi_read);
-		conn->res_builder.kill_cgi(conn);
-		Logger::debug() << "killed CGI process";
 	}
+	connections_table_.remove(conn->cgi_read);
+	conn->res_builder.kill_cgi(conn);
+	Logger::debug() << "killed CGI process";
 	process_to_SENDING_RESPONSE(conn, poller_);
 }
 
@@ -194,6 +191,7 @@ namespace
 		time_t	now = std::time(NULL);
 		return (std::difftime(now, conn->last_fired_time) > timeout_sec);
 	}
+
 }
 
 void	Server::process_timeout_connections(void)
@@ -202,30 +200,32 @@ void	Server::process_timeout_connections(void)
 	for (std::map<int, Connection*>::const_iterator it = connections_table_.connections_map().begin(); it != connections_table_.connections_map().end(); ++it)
 	{
 		if (is_timeout(it->second, static_cast<double>(TIMEOUT_SEC)))
-		{
-			Connection*	timeout_conn = it->second;
-			switch (timeout_conn->state)
-			{
-				case (Connection::RECIEVING_REQUEST):
-					build_error_response(timeout_conn->res_builder, ClientTimeoutError(TIMEOUT_SEC));
-					process_to_SENDING_RESPONSE(timeout_conn, poller_);
-					timeout_conn->last_fired_time = std::time(NULL);
-					break ;
-				case (Connection::IO_CGI):
-					delete_list.push_back(timeout_conn->cgi_read);
-					delete_list.push_back(timeout_conn->cgi_write);
-					timeout_conn->res_builder.kill_cgi(timeout_conn);
-					Logger::debug() << "killed CGI process";
-					build_error_response(timeout_conn->res_builder, CGITimeoutError(TIMEOUT_SEC));
-					process_to_SENDING_RESPONSE(timeout_conn, poller_);
-					timeout_conn->last_fired_time = std::time(NULL);
-					break ;
-				case (Connection::SENDING_RESPONSE):
-					delete_list.push_back(timeout_conn->sock_fd);
-					break ;
-			}
-		}
+			hanle_timeout_connection(it->second, delete_list);
 	}
 	for (std::vector<int>::const_iterator it = delete_list.begin(); it != delete_list.end(); ++it)
 		connections_table_.remove(*it);
+}
+
+void	Server::hanle_timeout_connection(Connection* timeout_conn, std::vector<int>& delete_list)
+{
+	switch (timeout_conn->state)
+	{
+		case (Connection::RECIEVING_REQUEST):
+			build_error_response(timeout_conn->res_builder, ClientTimeoutError(TIMEOUT_SEC));
+			process_to_SENDING_RESPONSE(timeout_conn, poller_);
+			timeout_conn->last_fired_time = std::time(NULL);
+			break ;
+		case (Connection::IO_CGI):
+			delete_list.push_back(timeout_conn->cgi_read);
+			delete_list.push_back(timeout_conn->cgi_write);
+			timeout_conn->res_builder.kill_cgi(timeout_conn);
+			Logger::debug() << "killed CGI process";
+			build_error_response(timeout_conn->res_builder, CGITimeoutError(TIMEOUT_SEC));
+			process_to_SENDING_RESPONSE(timeout_conn, poller_);
+			timeout_conn->last_fired_time = std::time(NULL);
+			break ;
+		case (Connection::SENDING_RESPONSE):
+			delete_list.push_back(timeout_conn->sock_fd);
+			break ;
+	}
 }

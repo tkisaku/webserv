@@ -18,6 +18,7 @@ class Server
 		Server(const Server&);
 		Server &operator=(const Server&);
 		void	handle_fired_fd(int fd);
+		void	hanle_timeout_connection(Connection* timeout_conn, std::vector<int>& delete_list);
 		void	process_timeout_connections(void);
 		void	process_state(Connection* fd, int fired_fd);
 		void	process_recieving_request(Connection* fd);

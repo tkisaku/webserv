@@ -95,9 +95,6 @@ bool	MockResponseBuilder::write_cgi(Connection* conn)
 		return (false);
 	Logger::debug() << "ResBuilder:write to cgi: " << conn->req.body;
 	step_ = BI_PROCESSING_CGI;
-	// これするとClientManager壊れる
-	//close(conn->cgi_write);
-	//conn->cgi_write = -1;
 	return (true);
 }
 
@@ -114,9 +111,6 @@ bool	MockResponseBuilder::read_cgi(Connection* conn)
 		return (false);
 	res_.body = cgi_rd_buf_;
 	step_ = BI_COMPLETE;
-	// これするとClientManager壊れる
-	//close(conn->cgi_read);
-	//conn->cgi_read = -1;
 	return (true);
 }
 

@@ -207,7 +207,7 @@ void	Server::process_timeout_connections(void)
 			switch (timeout_conn->state)
 			{
 				case (Connection::RECIEVING_REQUEST):
-					build_error_response(timeout_conn->res_builder, TimeoutError("Client timeout", TIMEOUT_SEC));
+					build_error_response(timeout_conn->res_builder, ClientTimeoutError(TIMEOUT_SEC));
 					process_to_SENDING_RESPONSE(timeout_conn, poller_);
 					timeout_conn->last_fired_time = std::time(NULL);
 					break ;
@@ -216,7 +216,7 @@ void	Server::process_timeout_connections(void)
 					delete_list.push_back(timeout_conn->cgi_write);
 					timeout_conn->res_builder.kill_cgi(timeout_conn);
 					Logger::debug() << "killed CGI process";
-					build_error_response(timeout_conn->res_builder, TimeoutError("CGI timeout", TIMEOUT_SEC));
+					build_error_response(timeout_conn->res_builder, CGITimeoutError(TIMEOUT_SEC));
 					process_to_SENDING_RESPONSE(timeout_conn, poller_);
 					timeout_conn->last_fired_time = std::time(NULL);
 					break ;

@@ -18,6 +18,18 @@ class TimeoutError: public ProtcolError
 		double	timeout_sec_;
 };
 
+class ClientTimeoutError: public TimeoutError
+{
+	public:
+		ClientTimeoutError(double to_sec):TimeoutError("Client timeout", to_sec) {}
+};
+
+class CGITimeoutError: public TimeoutError
+{
+	public:
+		CGITimeoutError(double to_sec):TimeoutError("CGI timeout", to_sec) {}
+};
+
 class ConnectionError: public std::runtime_error
 {
 	public:

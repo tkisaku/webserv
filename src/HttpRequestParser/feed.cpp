@@ -1,13 +1,13 @@
 #include "HttpRequestParser.hpp"
 #include "HttpStatusCode.hpp"
 
-HttpRequestParser::PhaseState HttpRequestParser::feed(const char* buf)
+HttpRequestParser::PhaseState HttpRequestParser::feed(const std::string &data)
 {
 	try
 	{
 		HttpRequestParser::PhaseState prevPhase;
 
-		tmpToken += buf;
+		tmpToken += data;
 
 		while (phase != HttpRequestParser::PS_COMPLETE && !tmpToken.empty())
 		{

@@ -36,7 +36,7 @@ class HttpRequestParser
 	HttpRequestParser(HttpRequest &req);
 	~HttpRequestParser();
 
-	PhaseState feed(const char *buf);
+	PhaseState feed(const std::string &data);
 	bool isCompleted();
 
 	private:

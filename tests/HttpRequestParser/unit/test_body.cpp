@@ -67,12 +67,14 @@ TEST_F(HttpRequestBody, ExactLengthTrimmed)
 	EXPECT_EQ(readBodyFile(req.absolute_body_path), "hel");
 }
 
+// Binary data including a null byte is stored verbatim (would silently
+// truncate if feed() used const char* instead of std::string)
 TEST_F(HttpRequestBody, NonPrintable)
 {
-	advanceToBody(req_p, 4);
-	const char data[] = {'\xFF', '\xFE', '\x0D', '\x0A'};
+	const char data[] = {'\xFF', '\x00', '\xFE', '\x0A'};
 	std::string bin(data, sizeof(data));
-	EXPECT_EQ(req_p.feed(bin.c_str()), HttpRequestParser::PS_COMPLETE);
+	advanceToBody(req_p, bin.size());
+	EXPECT_EQ(req_p.feed(bin), HttpRequestParser::PS_COMPLETE);
 	EXPECT_EQ(readBodyFile(req.absolute_body_path), bin);
 }
 
@@ -106,6 +108,6 @@ TEST_F(HttpRequestBody, ExceedsMaxBodySize)
 	std::ostringstream oss;
 	oss << "POST / HTTP/1.0\r\nContent-Length: " << (CLIENT_MAX_BODY_SIZE + 1)
 		<< "\r\n\r\n";
-	req_p.feed(oss.str().c_str());
+	req_p.feed(oss.str());
 	EXPECT_THROW(req_p.feed("x"), HttpError);
 }

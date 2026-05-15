@@ -30,7 +30,7 @@ TEST(HttpRequestIntegration, Invalid)
 			   });
 	try
 	{
-		req_p.feed(" Host:");
+		req_p.feed(std::string(" Host:"));
 	}
 	catch (HttpError &e)
 	{

@@ -105,7 +105,7 @@ TEST_P(HttpRequestRequestTargetErrorTest, ThrowsError)
 	const RequestTargetErrorParam& p = GetParam();
 	try
 	{
-		req_p.feed(p.input.c_str());
+		req_p.feed(p.input);
 		FAIL() << "Expected HttpError";
 	}
 	catch (const HttpError& e)

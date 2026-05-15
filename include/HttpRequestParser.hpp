@@ -1,8 +1,12 @@
-// TODO: test: unit test needs more, interation should be more
+// TODO: change body property type
+// TODO: only post will receive body
+// TODO: make tmp file for body for each post method
+// TODO: use logger
 
 #ifndef HTTP_REQUEST_PARSER_HPP
 #define HTTP_REQUEST_PARSER_HPP
 
+#include <fstream>
 #include <map>
 #include <ostream>
 #include <string>
@@ -31,8 +35,6 @@ class HttpRequestParser
 	};
 
 	HttpRequestParser(HttpRequest &req);
-	HttpRequestParser(const HttpRequestParser &other);
-	HttpRequestParser &operator=(const HttpRequestParser &other);
 	~HttpRequestParser();
 
 	PhaseState feed(const char *buf);
@@ -62,12 +64,15 @@ class HttpRequestParser
 	PhaseState phase;
 	std::string tmpToken;  // temporary buffer before determination
 	std::string tmpName;   // tmp buf for header. ex) Host:
+
+	// Body
+	std::ofstream ofs;
+	size_t written_body_size;
 	size_t contentLength;
 };
 
 bool isOws(char c);
 int isPchar(std::string::const_iterator it, std::string::const_iterator end);
-
 bool isTchar(unsigned char c);
 
 #endif

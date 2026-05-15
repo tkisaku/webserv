@@ -19,7 +19,7 @@ struct HttpRequest
 	StrMap headers;	 // name is going to be stored as lower case
 	std::vector<std::string> setCookieHeaders;
 
-	std::string body;
+	std::string absolute_body_path;
 };
 
 #endif

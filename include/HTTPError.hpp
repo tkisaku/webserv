@@ -7,7 +7,7 @@ class HTTPError: public ProtcolError
 {
 	public:
 		HTTPError(const std::string& msg): ProtcolError(msg) {}
-		int	statuc_code(void) const { return (status_code_); }
+		int	status_code(void) const { return (status_code_); }
 	private:
 		int	status_code_;
 };

@@ -96,7 +96,20 @@ bool	CgiProcess::write(Connection* conn)
 
 bool	CgiProcess::read(Connection* conn)
 {
-
+	char buf[4096];
+	while (true)
+	{
+		ssize_t n = ::read(conn->cgi_read, buf, sizeof(buf));
+		if (n > 0)
+		{
+			cgi_rd_buf_.append(buf, static_cast<size_t>(n));
+			continue;
+		}
+		if (n == 0) return true;
+		if (errno == EAGAIN) break;
+		throw HTTPError("Failed to read to CGI process");
+	}
+	return false;
 }
 
 void	CgiProcess::kill(Connection* conn)

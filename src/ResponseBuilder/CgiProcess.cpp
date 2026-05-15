@@ -1,8 +1,10 @@
-#include "ResponseBuilder.hpp"
-#include "HTTPError.hpp"
-#include "Connection.hpp"
 #include <fcntl.h>
+#include <sys/wait.h>
 #include <unistd.h>
+
+#include "Connection.hpp"
+#include "HTTPError.hpp"
+#include "ResponseBuilder.hpp"
 
 enum
 {
@@ -10,12 +12,14 @@ enum
 	WRITE = 1
 };
 
-void	CgiProcess::launch(Connection* conn, std::string const& interp, std::string const& file_path)
+void CgiProcess::launch(Connection* conn, std::string const& interp,
+						std::string const& file_path)
 {
 	int stdinPipe[2];
 	int stdoutPipe[2];
 
-	if (pipe(stdinPipe) < 0) throw HTTPError("Failed to create stdin pipe for CGI process");
+	if (pipe(stdinPipe) < 0)
+		throw HTTPError("Failed to create stdin pipe for CGI process");
 	if (pipe(stdoutPipe) < 0)
 	{
 		close(stdinPipe[READ]);
@@ -71,19 +75,20 @@ void	CgiProcess::launch(Connection* conn, std::string const& interp, std::string
 
 namespace
 {
-char** toEnvp(HttpRequest req) // CGIの環境変数を作る関数。実装はモック。用実装
+char** toEnvp(HttpRequest req)	// CGIの環境変数を作る関数。実装はモック。用実装
 {
 	static_cast<void>(req);
 	char** test = new char*[1];
 	test[1] = new char[1];
 	return test;
 }
-}
+}  // namespace
 
-bool	CgiProcess::write(Connection* conn)
+bool CgiProcess::write(Connection* conn)
 {
 	size_t remaining = conn->req.body.size() - cgi_wt_offset_;
-	ssize_t n = ::write(conn->cgi_write, conn->req.body.c_str() + cgi_wt_offset_,remaining);
+	ssize_t n = ::write(conn->cgi_write,
+						conn->req.body.c_str() + cgi_wt_offset_, remaining);
 	if (n >= 0)
 	{
 		cgi_wt_offset_ += static_cast<size_t>(n);
@@ -94,7 +99,7 @@ bool	CgiProcess::write(Connection* conn)
 	throw HTTPError("Failed to write to CGI process");
 }
 
-bool	CgiProcess::read(Connection* conn)
+bool CgiProcess::read(Connection* conn)
 {
 	char buf[4096];
 	while (true)
@@ -112,7 +117,12 @@ bool	CgiProcess::read(Connection* conn)
 	return false;
 }
 
-void	CgiProcess::kill(Connection* conn)
+void CgiProcess::kill(Connection* conn)
 {
-
+	if (waitpid(conn->cgi_pid, 0, WNOHANG) == 0)
+	{
+		::kill(conn->cgi_pid, SIGKILL);
+		waitpid(conn->cgi_pid, 0, 0);
+	}
+	conn->cgi_pid = -1;
 }

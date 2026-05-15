@@ -13,7 +13,7 @@
 
 void HttpRequestParser::parse_BODY_START()
 {
-	if (contentLength == 0)
+	if (contentLength == 0 || req.method != "POST")
 	{
 		phase = PS_COMPLETE;
 		return;

@@ -21,7 +21,8 @@ struct HttpRequest
 	StrMap headers;	 // name is going to be stored as lower case
 	std::vector<std::string> setCookieHeaders;
 
-	std::string absolute_body_path;
+	std::string absolute_body_path;	 // not fd because cpp98 cannot construct
+									 // std::fstream with fd
 };
 
 #endif

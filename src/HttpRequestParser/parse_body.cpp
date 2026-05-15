@@ -57,9 +57,15 @@ void HttpRequestParser::parse_BODY()
 
 	size_t remaining_body_size = contentLength - written_body_size;
 	size_t write_size = std::min(tmpToken.size(), remaining_body_size);
+	if (remaining_body_size + write_size > CLIENT_MAX_BODY_SIZE)
+	{
+		ofs.close();
+		throw HttpError(SC_CONTENT_TOO_LARGE);
+	}
 	ofs.write(tmpToken.c_str(), write_size);
 	if (ofs.fail())
 	{
+		ofs.close();
 		Logger::error() << "write failed: " << strerror(errno);
 		throw HttpError(SC_INTERNAL_SERVER_ERROR);
 	}

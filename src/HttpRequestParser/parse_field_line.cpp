@@ -1,9 +1,13 @@
 #include <errno.h>
+#include <string.h>
 
 #include <stdexcept>
+#include <vector>
 
+#include "HttpError.hpp"
 #include "HttpRequestParser.hpp"
 #include "HttpStatusCode.hpp"
+#include "Logger.hpp"
 #include "utils.hpp"
 
 void HttpRequestParser::parse_FIELD_LINE_START()
@@ -76,16 +80,46 @@ namespace
 size_t myStrtoul(const std::string &dst)
 {
 	if (dst.empty()) return 0;
-	if (dst.size() > 1 && dst[0] == '0') throw HttpError(SC_BAD_REQUEST) ;
+	if (dst.size() > 1 && dst[0] == '0') throw HttpError(SC_BAD_REQUEST);
 
 	char *end;
 	unsigned long n = std::strtoul(dst.c_str(), &end, 10);
 
 	if (*end != '\0') throw HttpError(SC_BAD_REQUEST);
-	if (errno == ERANGE) throw std::runtime_error("std::strtoul got error.");
+	if (errno == ERANGE)
+	{
+		Logger::error() << "write failed: " << strerror(errno);
+		throw HttpError(SC_INTERNAL_SERVER_ERROR);
+	}
 
 	return static_cast<size_t>(n);
 }
+void set_normal(StrMap &headers, const std::string &name,
+				const std::string &value)
+{
+	if (headers.count(name))
+		headers[name] += "," + value;
+	else
+		headers[name] += value;
+}
+void set_content_length(StrMap &headers, size_t &content_length,
+						const std::string &name, const std::string &value)
+{
+	if (headers.count(name))
+	{
+		if (headers.at(name) != value) throw HttpError(SC_BAD_REQUEST);
+		return;
+	}
+	content_length = myStrtoul(value);
+	headers[name] = value;
+}
+
+void set_cookie_header(std::vector<std::string> &cookie_headers,
+					   const std::string &name, const std::string &value)
+{
+	cookie_headers.push_back(name + ": " + value);
+}
+
 }  // namespace
 
 // REFACT:
@@ -93,25 +127,17 @@ void HttpRequestParser::storeField(const std::string &name,
 								   const std::string &value)
 {
 	const std::string normalizedName = toLower(name);
+
+	written_header_size +=
+		normalizedName.size() + 2 + value.size() +
+		2  // name: value\r\n
+		if (written_body_size > CLIENT_MAX_HEADER_SIZE) throw HttpError(
+			SC_REQUEST_HEADER_FIELDS_TOO_LARGE);
 	if (normalizedName == "content-length")
-	{
-		if (req.headers.count(normalizedName))
-		{
-			if (req.headers.at(normalizedName) != value)
-				throw HttpError(SC_BAD_REQUEST);
-			return;	 // identical duplicate – silently ignore
-		}
-		contentLength = myStrtoul(value);
-		req.headers[normalizedName] = value;
-		return;
-	}
-	else if (normalizedName == "set-cookie")
-	{
-		req.setCookieHeaders.push_back(name + ": " + value);
-		return;
-	}
-	if (req.headers.count(normalizedName))
-		req.headers[normalizedName] += "," + value;
-	else
-		req.headers[normalizedName] += value;
+		return set_content_length(req.headers, contentLength, normalizedName,
+								  value);
+	if (normalizedName == "set-cookie")
+		return set_cookie_header(req.setCookieHeaders, normalizedName, value);
+
+	set_normal(req.headers, normalizedName, value);
 }

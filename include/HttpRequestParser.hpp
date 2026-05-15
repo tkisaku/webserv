@@ -1,8 +1,3 @@
-// TODO: change body property type
-// TODO: only post will receive body
-// TODO: make tmp file for body for each post method
-// TODO: use logger
-
 #ifndef HTTP_REQUEST_PARSER_HPP
 #define HTTP_REQUEST_PARSER_HPP
 
@@ -16,6 +11,10 @@
 #include "HttpRequest.hpp"
 #include "HttpStatusCode.hpp"
 #define CRLF "\r\n"
+
+const size_t CLIENT_MAX_URI_SIZE = 8 * 1024;			// 8KB
+const size_t CLIENT_MAX_HEADER_SIZE = 8 * 1024;			// 8KB
+const size_t CLIENT_MAX_BODY_SIZE = 100 * 1024 * 1024;	// 100MB
 
 class HttpRequestParser
 {
@@ -65,7 +64,10 @@ class HttpRequestParser
 	std::string tmpToken;  // temporary buffer before determination
 	std::string tmpName;   // tmp buf for header. ex) Host:
 
-	// Body
+	// field-line
+	size_t written_header_size;
+	 
+	// body
 	std::ofstream ofs;
 	size_t written_body_size;
 	size_t contentLength;

@@ -204,6 +204,26 @@ TEST_F(HttpRequestFieldLineFixture, SetCookie)
 			  "set-cookie: id=a3fWa; Expires=Wed, 21 Oct 2025 07:28:00 GMT");
 }
 
+TEST_F(HttpRequestFieldLineFixture, HeaderAtLimit)
+{
+	const std::string value(CLIENT_MAX_HEADER_SIZE - 5, 'a');
+	EXPECT_NO_THROW(req_p.feed("n: " + value + "\r\n"));
+}
+
+TEST_F(HttpRequestFieldLineFixture, HeaderOneOverLimit)
+{
+	const std::string value(CLIENT_MAX_HEADER_SIZE - 5 + 1, 'a');
+	EXPECT_THROW(req_p.feed("n: " + value + "\r\n"), HttpError);
+}
+
+TEST_F(HttpRequestFieldLineFixture, HeaderAccumulatedOverLimit)
+{
+	req_p.feed("n: " + std::string(4090, 'a') + "\r\n");
+
+	EXPECT_THROW(req_p.feed("n: " + std::string(4098, 'a') + "\r\n"),
+				 HttpError);
+}
+
 TEST_F(HttpRequestFieldLineFixture, ContentLength_Duplicate_DifferentValue)
 {
 	req_p.feed("Content-Length: 5\r\n");

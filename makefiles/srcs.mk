@@ -1,5 +1,6 @@
 SRCS = \
 src/config/Config.cpp \
+src/HttpRequest/ofc.cpp \
 src/HttpRequestParser/feed.cpp \
 src/HttpRequestParser/ofc.cpp \
 src/HttpRequestParser/parse_body.cpp \

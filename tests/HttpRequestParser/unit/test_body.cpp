@@ -8,14 +8,9 @@
 #include "HttpError.hpp"
 #include "HttpRequestParser.hpp"
 
+// HttpRequest destructor deletes the tmp file — no TearDown needed.
 class HttpRequestBody : public HttpRequestParserBase
 {
-	protected:
-	void TearDown()
-	{
-		if (!req.absolute_body_path.empty())
-			unlink(req.absolute_body_path.c_str());
-	}
 };
 
 TEST_F(HttpRequestBody, NoBodyForGet)
@@ -99,8 +94,6 @@ TEST_F(HttpRequestBody, UniqueTmpPaths)
 	EXPECT_NE(req.absolute_body_path, req2.absolute_body_path);
 	EXPECT_EQ(readBodyFile(req.absolute_body_path), "aaa");
 	EXPECT_EQ(readBodyFile(req2.absolute_body_path), "bbb");
-
-	unlink(req2.absolute_body_path.c_str());
 }
 
 TEST_F(HttpRequestBody, ExceedsMaxBodySize)

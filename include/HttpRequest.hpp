@@ -10,9 +10,10 @@
 
 typedef std::map<std::string, std::string> StrMap;
 
-// TODO: remove body tmp file on destructor
 struct HttpRequest
 {
+	~HttpRequest();
+
 	std::string method;
 	std::string path;
 	std::string queryStr;

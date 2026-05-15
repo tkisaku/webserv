@@ -2,7 +2,6 @@
 
 #include <fstream>
 #include <sstream>
-#include <unistd.h>
 #include <vector>
 
 #include "../tests/HttpRequestParser/test_http_request_utils.hpp"
@@ -49,6 +48,5 @@ TEST(HttpRequestIntegration, Basic)
 	EXPECT_EQ(req.headers.at("key"), "value");
 	EXPECT_EQ(req.headers.at(toLower("Content-Length")), "4");
 	EXPECT_EQ(readBodyFile(req.absolute_body_path), "body");
-
-	unlink(req.absolute_body_path.c_str());
+	// req destructor deletes the tmp file
 };

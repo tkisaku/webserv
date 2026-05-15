@@ -9,6 +9,8 @@
 #include "HttpStatusCode.hpp"
 
 typedef std::map<std::string, std::string> StrMap;
+
+// TODO: remove body tmp file on destructor
 struct HttpRequest
 {
 	std::string method;

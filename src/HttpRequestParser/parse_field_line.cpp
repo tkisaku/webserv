@@ -130,8 +130,8 @@ void HttpRequestParser::storeField(const std::string &name,
 
 	written_header_size +=
 		normalizedName.size() + 2 + value.size() +
-		2  // name: value\r\n
-		if (written_body_size > CLIENT_MAX_HEADER_SIZE) throw HttpError(
+		2;  // name: value\r\n
+	if (written_header_size > CLIENT_MAX_HEADER_SIZE) throw HttpError(
 			SC_REQUEST_HEADER_FIELDS_TOO_LARGE);
 	if (normalizedName == "content-length")
 		return set_content_length(req.headers, contentLength, normalizedName,

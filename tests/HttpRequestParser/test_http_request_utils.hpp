@@ -17,7 +17,7 @@ struct AssertSet
 
 class HttpRequestParserBase : public ::testing::Test
 {
-protected:
+	protected:
 	HttpRequest req;
 	HttpRequestParser req_p{req};
 };
@@ -25,7 +25,7 @@ protected:
 template <typename T>
 class HttpRequestParserFixture : public ::testing::TestWithParam<T>
 {
-protected:
+	protected:
 	HttpRequest req;
 	HttpRequestParser req_p{req};
 };
@@ -37,5 +37,7 @@ void assertFeedingSets(HttpRequestParser& req_p, std::vector<AssertSet> steps);
 void advanceTo(HttpRequestParser& p, HttpRequestParser::PhaseState target);
 
 void advanceToBody(HttpRequestParser& p, size_t contentLength);
+
+std::string readBodyFile(const std::string& path);
 
 #endif

@@ -18,6 +18,8 @@ void HttpRequestParser::parse_BODY_START()
 		phase = PS_COMPLETE;
 		return;
 	}
+	if (contentLength > CLIENT_MAX_BODY_SIZE)
+		throw HttpError(SC_CONTENT_TOO_LARGE);
 	phase = PS_BODY;
 }
 
@@ -30,7 +32,7 @@ std::string create_tmp_path()
 {
 	char path[64];
 	int fd = -1;
-	static int counter = 0;
+	static size_t counter = 0;
 
 	while (true)
 	{
@@ -53,7 +55,8 @@ void HttpRequestParser::parse_BODY()
 {
 	if (req.absolute_body_path.empty())
 		req.absolute_body_path = create_tmp_path();
-	if (!ofs.is_open()) ofs.open(req.absolute_body_path, std::ios::binary);
+	if (!ofs.is_open())
+		ofs.open(req.absolute_body_path.c_str(), std::ios::binary);
 
 	size_t remaining_body_size = contentLength - written_body_size;
 	size_t write_size = std::min(tmpToken.size(), remaining_body_size);

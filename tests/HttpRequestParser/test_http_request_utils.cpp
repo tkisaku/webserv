@@ -79,9 +79,20 @@ void advanceTo(HttpRequestParser& p, HttpRequestParser::PhaseState target)
 
 void advanceToBody(HttpRequestParser& p, size_t contentLength)
 {
-	p.feed("GET / HTTP/1.0\r\n");
+	p.feed("POST / HTTP/1.0\r\n");
 
 	std::ostringstream oss;
 	oss << "Content-Length: " << contentLength << "\r\n\r\n";
 	p.feed(oss.str().c_str());
+}
+
+
+std::string readBodyFile(const std::string& path)
+{
+	if (path.empty()) return "";
+	std::ifstream ifs(path.c_str(), std::ios::binary);
+	if (!ifs.is_open()) return "";
+	std::ostringstream oss;
+	oss << ifs.rdbuf();
+	return oss.str();
 }

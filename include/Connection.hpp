@@ -17,6 +17,7 @@ struct Connection
 			SENDING_RESPONSE
 		};
 		Connection(int fd): state(RECIEVING_REQUEST), sock_fd(fd), req_parser(req), res_builder(res) {}
+		~Connection();
 		State	state;
 		int		sock_fd;
 		pid_t	cgi_pid;

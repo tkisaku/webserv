@@ -117,6 +117,17 @@ void Server::process_recieving_request_(Connection* conn)
 	process_to_SENDING_RESPONSE(conn, poller_);
 }
 
+namespace
+{
+	void	close_cgi(ConnectionsTable& connections_table, Connection* conn)
+	{
+		connections_table.remove(conn->cgi_read);
+		connections_table.remove(conn->cgi_write);
+		conn->res_builder.kill_cgi(conn);
+		Logger::debug() << "killed CGI process";
+	}
+}
+
 void Server::process_writing_cgi_(Connection* conn)
 {
 	try
@@ -131,11 +142,16 @@ void Server::process_writing_cgi_(Connection* conn)
 		Logger::debug() << "CGI write throw " << e.what();
 		build_error_response(conn->res_builder, e);
 	}
-	connections_table_.remove(conn->cgi_read);
-	connections_table_.remove(conn->cgi_write);
-	conn->res_builder.kill_cgi(conn);
-	Logger::debug() << "killed CGI process";
+	close_cgi(connections_table_, conn);
 	process_to_SENDING_RESPONSE(conn, poller_);
+}
+
+namespace
+{
+	void	build_cgi_response(MockResponseBuilder& builder)
+	{
+		builder.build_cgi();
+	}
 }
 
 void Server::process_reading_cgi_(Connection* conn)
@@ -145,16 +161,15 @@ void Server::process_reading_cgi_(Connection* conn)
 		Logger::debug() << "recieved event READ_CGI";
 		if (!conn->res_builder.read_cgi(conn))	// true is cgi done
 			return;
+		close_cgi(connections_table_, conn);
+		build_cgi_response(conn->res_builder);
 	}
 	catch (const ProtcolError& e)
 	{
 		Logger::error() << "CGI read throw " << e.what();
+		close_cgi(connections_table_, conn);
 		build_error_response(conn->res_builder, e);
 	}
-	connections_table_.remove(conn->cgi_read);
-	connections_table_.remove(conn->cgi_write);
-	conn->res_builder.kill_cgi(conn);
-	Logger::debug() << "killed CGI process";
 	process_to_SENDING_RESPONSE(conn, poller_);
 }
 

@@ -42,7 +42,7 @@ namespace
 }
 
 Server::Server(const Config& config)
-:poller_(), connection_manager_(poller_), config_(config)
+:poller_(), connections_table_(poller_), config_(config)
 {
 	try
 	{
@@ -104,6 +104,14 @@ namespace
 			return (-1);
 		}
 	}
+
+	Connection*	accept_new_connection(int listen_fd)
+	{
+		int	new_fd = accept_connection_fd(listen_fd);
+		if (new_fd < 0)
+			return (0);
+		return (new Connection(new_fd));
+	}
 }
 
 void	Server::start(void)
@@ -115,32 +123,43 @@ void	Server::start(void)
 	{
 		while (1)
 		{
-			std::vector<int>	fired_fd = poller_.poll(0);
-			for (std::vector<int>::iterator it = fired_fd.begin(); it != fired_fd.end(); it++)
-			{
-				if (listen_fd_port_map_.find(*it) != listen_fd_port_map_.end())
-				{
-					int	new_fd = accept_connection_fd(*it);
-					if (new_fd < 0)
-						continue ;
-					Connection*	new_conection = new Connection(new_fd);
-					connection_manager_.add(new_conection, new_conection->sock_fd, Poller::READ);
-					continue ;
-				}
-				if (connection_manager_.connections_map().find(*it) != connection_manager_.connections_map().end())
-				{
-					Connection*	fired_conection = connection_manager_.connections_map().at(*it);
-					Logger::debug() << "recieve event from connection fd:" << *it;
-					process_state(fired_conection, *it);
-					continue ;
-				}
-				Logger::error() << "unregisterd socket fd:" << *it;
-			}
+			std::vector<int>	fired_fd_arr = poller_.poll(0);
+			for (std::vector<int>::iterator it = fired_fd_arr.begin(); it != fired_fd_arr.end(); it++)
+				handle_fired_fd(*it);
+			process_timeout_connections_();
 		}
 	}
-	catch (std::exception& e)
+	catch (const SystemError& e)
 	{
-		// connection_manager_.destroy_all();
-		throw ;
+		throw (static_cast<const std::runtime_error&>(e));
 	}
+}
+
+void	Server::handle_fired_fd(int fd)
+{
+	if (listen_fd_port_map_.find(fd) != listen_fd_port_map_.end())
+	{
+		Connection*	new_conection = accept_new_connection(fd);
+		if (!new_conection)
+			return ;
+		connections_table_.add(new_conection, new_conection->sock_fd, Poller::READ);
+		new_conection->last_fired_time = std::time(NULL);
+		return ;
+	}
+	if (connections_table_.connections_map().find(fd) != connections_table_.connections_map().end())
+	{
+		Connection*	fired_conection = connections_table_.connections_map().at(fd);
+		fired_conection->last_fired_time = std::time(NULL);
+		Logger::debug() << "recieve event from connection fd:" << fd;
+		try
+		{
+			process_state_(fired_conection, fd);
+		}
+		catch (const ConnectionError& e)
+		{
+			connections_table_.remove(fired_conection->sock_fd);
+		}
+		return ;
+	}
+	Logger::error() << "unregisterd socket fd:" << fd;
 }

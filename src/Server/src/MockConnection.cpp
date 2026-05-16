@@ -2,6 +2,7 @@
 #include "Logger.hpp"
 #include <cstdlib>
 #include <sstream>
+#include "HTTPError.hpp"
 
 void	MockRequestParser::parse(const std::string& message)
 {
@@ -11,22 +12,29 @@ void	MockRequestParser::parse(const std::string& message)
 }
 
 
-void	MockResponseBuilder::build(const MockHttpRequest& req)
+void	MockResponseBuilder::build(const HTTPRequest& req)
 {
-	if (req.body.find("cgi") != std::string::npos)
+	if (req.path.find(".py") != std::string::npos)
 	{
 		step_ = BI_REQUEST_CGI;
 		return ;
 	}
-	res_.body = req.body;
+	res_.body = "[RESPONSE]";
+	res_.body += req.body;
 	step_ = BI_COMPLETE;
 }
 
-void	MockResponseBuilder::build_error(int error_status_code)
+void	MockResponseBuilder::build_error(const ProtcolError& e)
 {
 	std::stringstream	ss;
-	ss << error_status_code;
-	res_.body = "it's Error response!!" + ss.str();
+	const HTTPError*	http_err = dynamic_cast<const HTTPError*>(&e);
+	if (!http_err)
+		res_.body = e.what();
+	else
+	{
+		ss << http_err->status_code();
+		res_.body = "it's Error response!!" + ss.str();
+	}
 	step_ = BI_COMPLETE;
 }
 
@@ -99,7 +107,7 @@ bool	MockResponseBuilder::read_cgi(Connection* conn)
 	std::string	recieved_buf(rdbuf, rd_size);
 	Logger::debug() << "ResBuilder:recieved from cgi: " << recieved_buf;
 	cgi_rd_buf_ += recieved_buf;
-	if (false) // ここで読み切ったかのチェック
+	if (rd_size > 0) // ここで読み切ったかのチェック
 		return (false);
 	res_.body = cgi_rd_buf_;
 	step_ = BI_COMPLETE;

@@ -5,26 +5,29 @@ SRCS	=	./src/server_main.cpp \
 			./src/Server_process_state.cpp \
 			./src/ConnectionManager.cpp \
 			./src/MockConnection.cpp \
-			../config/Config.cpp \
+			../Config/Config.cpp \
 			../Poller/Poller.cpp \
 			../Logger/Logger.cpp \
-			../HttpRequestParser/feed.cpp \
-			../HttpRequestParser/ofc.cpp \
-			../HttpRequestParser/parse_body.cpp \
-			../HttpRequestParser/parse_field_line.cpp \
-			../HttpRequestParser/parse_http_version.cpp \
-			../HttpRequestParser/parse_method.cpp \
-			../HttpRequestParser/parse_request_target.cpp \
-			../HttpRequestParser/utils.cpp \
+			../HTTPRequest/ofc.cpp \
+			../HTTPRequestParser/feed.cpp \
+			../HTTPRequestParser/parser_ocf.cpp \
+			../HTTPRequestParser/parse_body.cpp \
+			../HTTPRequestParser/parse_field_line.cpp \
+			../HTTPRequestParser/parse_http_version.cpp \
+			../HTTPRequestParser/parse_method.cpp \
+			../HTTPRequestParser/parse_request_target.cpp \
+			../HTTPRequestParser/utils.cpp \
 			../utils/to_lower.cpp \
-			../HttpStatusCode/HttpStatusCode.cpp \
+			../HTTPStatusCode/HTTPStatusCode.cpp \
 
 VPATH	=	./src \
-			: ../config : ../Poller \
+			: ../Config \
+			: ../Poller \
 			: ../Logger  \
-			: ../HttpRequestParser \
+			: ../HTTPRequest \
+			: ../HTTPRequestParser \
 			: ../utils \
-			: ../HttpStatusCode \
+			: ../HTTPStatusCode \
 
 INCDIRS	=	../../include \
 			./include

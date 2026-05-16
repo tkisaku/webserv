@@ -12,7 +12,7 @@ src/HTTPResponse/to_str.cpp \
 src/HTTPStatusCode/HTTPStatusCode.cpp \
 src/Logger/Logger.cpp \
 src/Poller/Poller.cpp \
-src/config/Config.cpp \
+src/Config/Config.cpp \
 src/main.cpp \
 src/utils/to_lower.cpp \
 

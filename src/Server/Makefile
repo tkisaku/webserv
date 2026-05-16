@@ -5,7 +5,7 @@ SRCS	=	./src/server_main.cpp \
 			./src/Server_process_state.cpp \
 			./src/ConnectionManager.cpp \
 			./src/MockConnection.cpp \
-			../config/Config.cpp \
+			../Config/Config.cpp \
 			../Poller/Poller.cpp \
 			../Logger/Logger.cpp \
 			../HTTPRequest/ofc.cpp \
@@ -21,7 +21,7 @@ SRCS	=	./src/server_main.cpp \
 			../HTTPStatusCode/HTTPStatusCode.cpp \
 
 VPATH	=	./src \
-			: ../config \
+			: ../Config \
 			: ../Poller \
 			: ../Logger  \
 			: ../HTTPRequest \

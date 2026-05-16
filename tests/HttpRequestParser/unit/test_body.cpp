@@ -1,26 +1,41 @@
 #include <gtest/gtest.h>
+#include <unistd.h>
+
+#include <fstream>
+#include <sstream>
 
 #include "../tests/HttpRequestParser/test_http_request_utils.hpp"
+#include "HttpError.hpp"
 #include "HttpRequestParser.hpp"
 
-// HttpRequestBody owns req and req_p.  Each test advances to the required phase
-// itself because the starting state differs (advanceTo vs advanceToBody(N)).
+// HttpRequest destructor deletes the tmp file — no TearDown needed.
 class HttpRequestBody : public HttpRequestParserBase
 {
 };
 
-TEST_F(HttpRequestBody, NoContentLength)
+TEST_F(HttpRequestBody, NoBodyForGet)
 {
 	advanceTo(req_p, HttpRequestParser::PS_BODY_START);
 	EXPECT_EQ(req_p.feed("\r\n"), HttpRequestParser::PS_COMPLETE);
-	EXPECT_EQ(req.body, "");
+	EXPECT_TRUE(req.absolute_body_path.empty());
+}
+
+TEST_F(HttpRequestBody, ZeroContentLength)
+{
+	req_p.feed("POST / HTTP/1.0\r\n");
+	req_p.feed("Content-Length: 0\r\n");
+	req_p.feed(
+		"\r\n");  // consumes blank line → PS_BODY_START; tmpToken now empty
+	EXPECT_EQ(req_p.feed("\r\n"), HttpRequestParser::PS_COMPLETE);
+	EXPECT_TRUE(req.absolute_body_path.empty());
 }
 
 TEST_F(HttpRequestBody, Complete)
 {
 	advanceToBody(req_p, 5);
 	EXPECT_EQ(req_p.feed("hello"), HttpRequestParser::PS_COMPLETE);
-	EXPECT_EQ(req.body, "hello");
+	EXPECT_FALSE(req.absolute_body_path.empty());
+	EXPECT_EQ(readBodyFile(req.absolute_body_path), "hello");
 }
 
 TEST_F(HttpRequestBody, Incomplete)
@@ -28,7 +43,7 @@ TEST_F(HttpRequestBody, Incomplete)
 	advanceToBody(req_p, 5);
 	AssertSet set = {"hel", HttpRequestParser::PS_BODY};
 	assertFeedingSet(req_p, set);
-	EXPECT_EQ(req.body, "");
+	EXPECT_FALSE(req.absolute_body_path.empty());
 }
 
 TEST_F(HttpRequestBody, FedInChunks)
@@ -37,29 +52,55 @@ TEST_F(HttpRequestBody, FedInChunks)
 	req_p.feed("he");
 	req_p.feed("ll");
 	EXPECT_EQ(req_p.feed("o"), HttpRequestParser::PS_COMPLETE);
-	EXPECT_EQ(req.body, "hello");
+	EXPECT_EQ(readBodyFile(req.absolute_body_path), "hello");
 }
 
 TEST_F(HttpRequestBody, ExactLengthTrimmed)
 {
 	advanceToBody(req_p, 3);
 	EXPECT_EQ(req_p.feed("helloworld"), HttpRequestParser::PS_COMPLETE);
-	EXPECT_EQ(req.body, "hel");
+	EXPECT_EQ(readBodyFile(req.absolute_body_path), "hel");
 }
 
+// Binary data including a null byte is stored verbatim (would silently
+// truncate if feed() used const char* instead of std::string)
 TEST_F(HttpRequestBody, NonPrintable)
 {
-	advanceToBody(req_p, 4);
-	const char data[] = {'\xFF', '\xFE', '\x0D', '\x0A'};
+	const char data[] = {'\xFF', '\x00', '\xFE', '\x0A'};
 	std::string bin(data, sizeof(data));
-	EXPECT_EQ(req_p.feed(bin.c_str()), HttpRequestParser::PS_COMPLETE);
-	EXPECT_EQ(req.body, bin);
+	advanceToBody(req_p, bin.size());
+	EXPECT_EQ(req_p.feed(bin), HttpRequestParser::PS_COMPLETE);
+	EXPECT_EQ(readBodyFile(req.absolute_body_path), bin);
 }
 
-TEST_F(HttpRequestBody, ZeroContentLength)
+TEST_F(HttpRequestBody, TmpFileExistsOnDisk)
 {
-	advanceTo(req_p, HttpRequestParser::PS_FIELD_LINE_START);
-	req_p.feed("Content-Length: 0\r\n");
-	req_p.feed("\r\n");
-	EXPECT_EQ(req_p.feed("\r\n"), HttpRequestParser::PS_COMPLETE);
+	advanceToBody(req_p, 5);
+	req_p.feed("hello");
+	EXPECT_EQ(access(req.absolute_body_path.c_str(), F_OK), 0);
+}
+
+TEST_F(HttpRequestBody, UniqueTmpPaths)
+{
+	HttpRequest req2;
+	HttpRequestParser req_p2(req2);
+
+	advanceToBody(req_p, 3);
+	req_p.feed("aaa");
+
+	advanceToBody(req_p2, 3);
+	req_p2.feed("bbb");
+
+	EXPECT_NE(req.absolute_body_path, req2.absolute_body_path);
+	EXPECT_EQ(readBodyFile(req.absolute_body_path), "aaa");
+	EXPECT_EQ(readBodyFile(req2.absolute_body_path), "bbb");
+}
+
+TEST_F(HttpRequestBody, ExceedsMaxBodySize)
+{
+	std::ostringstream oss;
+	oss << "POST / HTTP/1.0\r\nContent-Length: " << (CLIENT_MAX_BODY_SIZE + 1)
+		<< "\r\n\r\n";
+	req_p.feed(oss.str());
+	EXPECT_THROW(req_p.feed("x"), HttpError);
 }

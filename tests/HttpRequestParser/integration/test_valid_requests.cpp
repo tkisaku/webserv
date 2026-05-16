@@ -1,5 +1,7 @@
 #include <gtest/gtest.h>
 
+#include <fstream>
+#include <sstream>
 #include <vector>
 
 #include "../tests/HttpRequestParser/test_http_request_utils.hpp"
@@ -7,7 +9,8 @@
 #include "HttpRequestParser.hpp"
 #include "utils.hpp"
 
-// GET /dummy-content.html HTTP/1.0
+
+// POST /dummy-content.html HTTP/1.0
 // key: value
 // Content-Length: 4
 //
@@ -21,7 +24,7 @@ TEST(HttpRequestIntegration, Basic)
 		req_p,
 		{
 			// request-line
-			{"GET ", HttpRequestParser::PS_REQUEST_TARGET_AND_SP},
+			{"POST ", HttpRequestParser::PS_REQUEST_TARGET_AND_SP},
 			{"/dummy-content.html?q=running+shoes&color=red&size=10 ",
 			 HttpRequestParser::PS_HTTP_VERSION_AND_CRLF},
 			{"HTTP/1.0\r\n", HttpRequestParser::PS_FIELD_LINE_START},
@@ -38,11 +41,12 @@ TEST(HttpRequestIntegration, Basic)
 			{"ody", HttpRequestParser::PS_COMPLETE},
 		});
 
-	EXPECT_EQ(req.method, "GET");
+	EXPECT_EQ(req.method, "POST");
 	EXPECT_EQ(req.path, "/dummy-content.html");
 	EXPECT_EQ(req.queryStr, "q=running+shoes&color=red&size=10");
 	EXPECT_EQ(req.httpVersion, "HTTP/1.0");
 	EXPECT_EQ(req.headers.at("key"), "value");
 	EXPECT_EQ(req.headers.at(toLower("Content-Length")), "4");
-	EXPECT_EQ(req.body, "body");
+	EXPECT_EQ(readBodyFile(req.absolute_body_path), "body");
+	// req destructor deletes the tmp file
 };

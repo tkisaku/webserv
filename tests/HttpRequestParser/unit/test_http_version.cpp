@@ -48,7 +48,7 @@ protected:
 TEST_P(HttpRequestHttpVersionTest, Feed)
 {
 	const HttpVersionParam& p = GetParam();
-	EXPECT_EQ(req_p.feed(p.input.c_str()), p.expected_phase);
+	EXPECT_EQ(req_p.feed(p.input), p.expected_phase);
 	EXPECT_EQ(req.httpVersion, p.expected_version);
 }
 
@@ -57,7 +57,7 @@ TEST_P(HttpRequestHttpVersionErrorTest, ThrowsError)
 	const HttpVersionErrorParam& p = GetParam();
 	try
 	{
-		req_p.feed(p.input.c_str());
+		req_p.feed(p.input);
 		FAIL() << "Expected HttpError";
 	}
 	catch (const HttpError& e)

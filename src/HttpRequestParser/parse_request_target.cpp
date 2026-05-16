@@ -46,7 +46,6 @@ bool isQueryStr(const std::string& queryStr)
 
 }  // namespace
 
-const size_t CLIENT_MAX_URI_SIZE = 8192;
 void HttpRequestParser::parse_REQUEST_TARGET_AND_SP()
 {
 	std::string::size_type sp_pos = tmpToken.find(' ');

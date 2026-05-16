@@ -24,7 +24,7 @@ std::string escapeStr(const std::string& s)
 void assertFeedingSet(HttpRequestParser& req_p, const AssertSet& set)
 {
 	if (set.reqStr.empty()) return;
-	HttpRequestParser::PhaseState cur = req_p.feed(set.reqStr.c_str());
+	HttpRequestParser::PhaseState cur = req_p.feed(set.reqStr);
 	SCOPED_TRACE("string: \"" + escapeStr(set.reqStr) + "\"");
 	ASSERT_EQ(cur, set.nextPhase);
 }
@@ -47,30 +47,30 @@ void advanceTo(HttpRequestParser& p, HttpRequestParser::PhaseState target)
 	while (currentPhase != target) switch (currentPhase)
 		{
 			case HttpRequestParser::PS_METHOD_AND_SP:
-				currentPhase = p.feed(method.c_str());
+				currentPhase = p.feed(method);
 				break;
 			case HttpRequestParser::PS_REQUEST_TARGET_AND_SP:
-				currentPhase = p.feed(reqTarget.c_str());
+				currentPhase = p.feed(reqTarget);
 				break;
 			case HttpRequestParser::PS_HTTP_VERSION_AND_CRLF:
-				currentPhase = p.feed(ver.c_str());
+				currentPhase = p.feed(ver);
 				break;
 			case HttpRequestParser::PS_FIELD_LINE_START:
 				if (target >= HttpRequestParser::PS_BODY_START)
 					currentPhase = p.feed("\r\n");
 				else
-					currentPhase = p.feed(fieldLineStart.c_str());
+					currentPhase = p.feed(fieldLineStart);
 				break;
 			case HttpRequestParser::PS_FIELD_LINE_NAME_AND_COLON:
-				currentPhase = p.feed(fieldLineName.c_str());
+				currentPhase = p.feed(fieldLineName);
 				break;
 			case HttpRequestParser::PS_FIELD_LINE_VALUE_AND_CRLF:
-				currentPhase = p.feed(fieldLineValue.c_str());
+				currentPhase = p.feed(fieldLineValue);
 				break;
 			case HttpRequestParser::PS_BODY_START:
 				break;
 			case HttpRequestParser::PS_BODY:
-				currentPhase = p.feed(body.c_str());
+				currentPhase = p.feed(body);
 				break;
 			default:
 				return;
@@ -79,9 +79,20 @@ void advanceTo(HttpRequestParser& p, HttpRequestParser::PhaseState target)
 
 void advanceToBody(HttpRequestParser& p, size_t contentLength)
 {
-	p.feed("GET / HTTP/1.0\r\n");
+	p.feed("POST / HTTP/1.0\r\n");
 
 	std::ostringstream oss;
 	oss << "Content-Length: " << contentLength << "\r\n\r\n";
-	p.feed(oss.str().c_str());
+	p.feed(oss.str());
+}
+
+
+std::string readBodyFile(const std::string& path)
+{
+	if (path.empty()) return "";
+	std::ifstream ifs(path.c_str(), std::ios::binary);
+	if (!ifs.is_open()) return "";
+	std::ostringstream oss;
+	oss << ifs.rdbuf();
+	return oss.str();
 }

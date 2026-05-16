@@ -31,7 +31,7 @@ static const HttpStatusCodeSet STATUS_TABLE[] = {
 	// {SC_PERMANENT_REDIRECT,  "Permanent Redirect"},
 
 	// 4xx Client Error
-	{SC_BAD_REQUEST,         "Bad Request"},
+	{SC_BAD_REQUEST, "Bad Request"},
 	// {SC_UNAUTHORIZED,        "Unauthorized"},
 	// {SC_PAYMENT_REQUIRED,    "Payment Required"},
 	// {SC_FORBIDDEN,           "Forbidden"},
@@ -44,13 +44,14 @@ static const HttpStatusCodeSet STATUS_TABLE[] = {
 	// {SC_GONE,                "Gone"},
 	// {SC_LENGTH_REQUIRED,     "Length Required"},
 	// {SC_PRECOND_FAILED,      "Precondition Failed"},
-	// {SC_CONTENT_TOO_LARGE,   "Content Too Large"},
+	{SC_CONTENT_TOO_LARGE,   "Content Too Large"},
 	{SC_URI_TOO_LONG, "URI Too Long"},
 	// {SC_UNSUPPORTED_MEDIA,   "Unsupported Media Type"},
 	// {SC_RANGE_NOT_SATIS,     "Range Not Satisfiable"},
 	// {SC_EXPECTATION_FAILED,  "Expectation Failed"},
 	// {SC_UNPROCESSABLE,       "Unprocessable Content"},
 	// {SC_UPGRADE_REQUIRED,    "Upgrade Required"},
+	{SC_REQUEST_HEADER_FIELDS_TOO_LARGE, "Request header fields too large"},
 
 	// 5xx Server Error
 	{SC_INTERNAL_SERVER_ERROR, "Internal Server Error"}

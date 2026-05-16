@@ -1,8 +1,7 @@
-// TODO: test: unit test needs more, interation should be more
-
 #ifndef HTTP_REQUEST_PARSER_HPP
 #define HTTP_REQUEST_PARSER_HPP
 
+#include <fstream>
 #include <map>
 #include <ostream>
 #include <string>
@@ -12,6 +11,10 @@
 #include "HttpRequest.hpp"
 #include "HttpStatusCode.hpp"
 #define CRLF "\r\n"
+
+const size_t CLIENT_MAX_URI_SIZE = 8 * 1024;			// 8KB
+const size_t CLIENT_MAX_HEADER_SIZE = 8 * 1024;			// 8KB
+const size_t CLIENT_MAX_BODY_SIZE = 100 * 1024 * 1024;	// 100MB
 
 class HttpRequestParser
 {
@@ -31,11 +34,9 @@ class HttpRequestParser
 	};
 
 	HttpRequestParser(HttpRequest &req);
-	HttpRequestParser(const HttpRequestParser &other);
-	HttpRequestParser &operator=(const HttpRequestParser &other);
 	~HttpRequestParser();
 
-	PhaseState feed(const char *buf);
+	PhaseState feed(const std::string &data);
 	bool isCompleted();
 
 	private:
@@ -62,12 +63,18 @@ class HttpRequestParser
 	PhaseState phase;
 	std::string tmpToken;  // temporary buffer before determination
 	std::string tmpName;   // tmp buf for header. ex) Host:
+
+	// field-line
+	size_t written_header_size;
+	 
+	// body
+	std::ofstream ofs;
+	size_t written_body_size;
 	size_t contentLength;
 };
 
 bool isOws(char c);
 int isPchar(std::string::const_iterator it, std::string::const_iterator end);
-
 bool isTchar(unsigned char c);
 
 #endif

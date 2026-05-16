@@ -9,8 +9,11 @@
 #include "HttpStatusCode.hpp"
 
 typedef std::map<std::string, std::string> StrMap;
+
 struct HttpRequest
 {
+	~HttpRequest();
+
 	std::string method;
 	std::string path;
 	std::string queryStr;
@@ -19,7 +22,8 @@ struct HttpRequest
 	StrMap headers;	 // name is going to be stored as lower case
 	std::vector<std::string> setCookieHeaders;
 
-	std::string body;
+	std::string absolute_body_path;	 // not fd because cpp98 cannot construct
+									 // std::fstream with fd
 };
 
 #endif

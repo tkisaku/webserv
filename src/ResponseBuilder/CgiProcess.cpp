@@ -19,12 +19,12 @@ void CgiProcess::launch(Connection* conn, std::string const& interp,
 	int stdoutPipe[2];
 
 	if (pipe(stdinPipe) < 0)
-		throw HTTPError("Failed to create stdin pipe for CGI process");
+		throw HTTPError(SC_INTERNAL_SERVER_ERROR);
 	if (pipe(stdoutPipe) < 0)
 	{
 		close(stdinPipe[READ]);
 		close(stdinPipe[WRITE]);
-		throw HTTPError("Failed to create stdout pipe for CGI process");
+		throw HTTPError(SC_INTERNAL_SERVER_ERROR);
 	}
 
 	conn->cgi_pid = fork();
@@ -34,7 +34,7 @@ void CgiProcess::launch(Connection* conn, std::string const& interp,
 		close(stdinPipe[WRITE]);
 		close(stdoutPipe[READ]);
 		close(stdoutPipe[WRITE]);
-		throw HTTPError("Failed to fork CGI process");
+		throw HTTPError(SC_SERVICE_UNAVAILABLE);
 	}
 	if (conn->cgi_pid == 0)
 	{
@@ -96,7 +96,7 @@ bool CgiProcess::write(Connection* conn)
 		return false;
 	}
 	if (errno == EAGAIN) return false;
-	throw HTTPError("Failed to write to CGI process");
+	throw HTTPError(SC_BAD_GATEWAY);
 }
 
 bool CgiProcess::read(Connection* conn)
@@ -112,7 +112,7 @@ bool CgiProcess::read(Connection* conn)
 		}
 		if (n == 0) return true;
 		if (errno == EAGAIN) break;
-		throw HTTPError("Failed to read to CGI process");
+		throw HTTPError(SC_BAD_GATEWAY);
 	}
 	return false;
 }

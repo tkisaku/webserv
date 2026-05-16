@@ -105,12 +105,12 @@ namespace
 		}
 	}
 
-	Connection*	accept_new_connection(int listen_fd)
+	Connection*	accept_new_connection(int listen_fd, int port_num)
 	{
 		int	new_fd = accept_connection_fd(listen_fd);
 		if (new_fd < 0)
 			return (0);
-		return (new Connection(new_fd));
+		return (new Connection(new_fd, port_num));
 	}
 }
 
@@ -137,9 +137,10 @@ void	Server::start(void)
 
 void	Server::handle_fired_fd(int fd)
 {
-	if (listen_fd_port_map_.find(fd) != listen_fd_port_map_.end())
+	std::map<int, int>::const_iterator it = listen_fd_port_map_.find(fd);
+	if (it != listen_fd_port_map_.end())
 	{
-		Connection*	new_conection = accept_new_connection(fd);
+		Connection*	new_conection = accept_new_connection(fd, it->second);
 		if (!new_conection)
 			return ;
 		connections_table_.add(new_conection, new_conection->sock_fd, Poller::READ);
@@ -150,13 +151,16 @@ void	Server::handle_fired_fd(int fd)
 	{
 		Connection*	fired_conection = connections_table_.connections_map().at(fd);
 		fired_conection->last_fired_time = std::time(NULL);
-		Logger::debug() << "recieve event from connection fd:" << fd;
+		Logger::debug() << "recieve event from fd:" << fd << " sock fd:" << fired_conection->sock_fd << " port:" << fired_conection->port_number;
 		try
 		{
 			process_state_(fired_conection, fd);
 		}
 		catch (const ConnectionError& e)
 		{
+			Logger::error() << "Connection Error:" << e.what();
+			connections_table_.remove(fired_conection->cgi_read);
+			connections_table_.remove(fired_conection->cgi_write);
 			connections_table_.remove(fired_conection->sock_fd);
 		}
 		return ;

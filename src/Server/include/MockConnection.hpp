@@ -76,9 +76,10 @@ struct Connection
 			IO_CGI,
 			SENDING_RESPONSE
 		};
-		Connection(int fd): state(RECIEVING_REQUEST), sock_fd(fd), req_parser(req), res_builder(res) {}
+		Connection(int fd, int port_num): state(RECIEVING_REQUEST), sock_fd(fd), port_number(port_num), cgi_write(-1), cgi_read(-1), req_parser(req), res_builder(res) {}
 		State	state;
 		int		sock_fd;
+		int		port_number;
 		pid_t	cgi_pid;
 		int		cgi_write;
 		int		cgi_read;

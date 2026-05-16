@@ -32,10 +32,9 @@ void	ConnectionsTable::remove(int& fd)
 	Connection*	conn = connections_map_[fd];
 	connections_map_.erase(fd);
 	poller_.remove(fd);
+	if (close(fd) == -1)
+		Logger::error() << "close() failed";
 	if (fd == conn->sock_fd)
 		delete conn;
-	if (fd >= 0)
-		if (close(fd) == -1)
-			Logger::error() << "close() failed";
 	fd = -1;
 }

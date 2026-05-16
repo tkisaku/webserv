@@ -7,25 +7,52 @@
 #include "Server.hpp"
 #include "ServerExcept.hpp"
 
+namespace
+{
+	std::string recieve(int fd)
+	{
+		static const std::size_t RECIEVE_BUF_SIZE = 10;
+		char recieveBuffer[RECIEVE_BUF_SIZE];
+		ssize_t recieve_size;
+		recieve_size = recv(fd, recieveBuffer, RECIEVE_BUF_SIZE, 0);
+		if (recieve_size < 0)
+			throw(ConnectionError("recv() failed or connection closed prematurely"));
+		if (recieve_size == 0)
+			throw(ConnectionError("recieved EOF"));
+		return (std::string(recieveBuffer, static_cast<std::size_t>(recieve_size)));
+	}
+}
+
 void Server::process_state_(Connection* conn, int fired_fd)
 {
 	switch (conn->state)
 	{
 		case (Connection::RECIEVING_REQUEST):
+			Logger::debug() << "recieving request";
 			process_recieving_request_(conn);
 			break;
 		case (Connection::IO_CGI):
 			if (conn->cgi_write == fired_fd)
 			{
+				Logger::debug() << "writing cgi";
 				process_writing_cgi_(conn);
-				break;
+				break ;
 			}
 			else if (conn->cgi_read == fired_fd)
 			{
+				Logger::debug() << "reading cgi";
 				process_reading_cgi_(conn);
-				break;
+				break ;
 			}
+			else if (conn->sock_fd == fired_fd)
+			{
+				std::string message = recieve(fired_fd);
+				Logger::debug() << "unexpected message from socket fd while CGI: " << message;
+				break ;
+			}
+			throw std::logic_error("event from unexpect fd");
 		case (Connection::SENDING_RESPONSE):
+			Logger::debug() << "sending response";
 			process_sending_response_(conn);
 			break;
 		default:
@@ -35,17 +62,6 @@ void Server::process_state_(Connection* conn, int fired_fd)
 
 namespace
 {
-	std::string recieve(int fd)
-	{
-		static const std::size_t RECIEVE_BUF_SIZE = 10;
-		char recieveBuffer[RECIEVE_BUF_SIZE];
-		ssize_t recieve_size;
-		recieve_size = recv(fd, recieveBuffer, RECIEVE_BUF_SIZE, 0);
-		if (recieve_size < 0) throw(ConnectionError("recv() failed or connection closed prematurely"));
-		if (recieve_size == 0) throw(ConnectionError("recieved EOF"));
-		return (std::string(recieveBuffer, static_cast<std::size_t>(recieve_size)));
-	}
-
 	void parse_request(HTTPRequestParser& parser, const std::string& message)
 	{
 		parser.feed(message.c_str());
@@ -132,7 +148,6 @@ void Server::process_writing_cgi_(Connection* conn)
 {
 	try
 	{
-		Logger::debug() << "recieved event WRITE_CGI";
 		if (conn->res_builder.write_cgi(conn))
 			connections_table_.remove(conn->cgi_write);
 		return;
@@ -158,7 +173,6 @@ void Server::process_reading_cgi_(Connection* conn)
 {
 	try
 	{
-		Logger::debug() << "recieved event READ_CGI";
 		if (!conn->res_builder.read_cgi(conn))	// true is cgi done
 			return;
 		close_cgi(connections_table_, conn);
@@ -215,7 +229,10 @@ void	Server::process_timeout_connections_(void)
 	for (std::map<int, Connection*>::const_iterator it = connections_table_.connections_map().begin(); it != connections_table_.connections_map().end(); ++it)
 	{
 		if (is_timeout(it->second, static_cast<double>(TIMEOUT_SEC)))
+		{
+			Logger::debug() << "fd: " << it->first << " is timeout";
 			handle_timeout_connection(it->second, delete_list);
+		}
 	}
 	for (std::vector<int>::iterator it = delete_list.begin(); it != delete_list.end(); ++it)
 		connections_table_.remove(*it);
@@ -226,11 +243,13 @@ void	Server::handle_timeout_connection(Connection* timeout_conn, std::vector<int
 	switch (timeout_conn->state)
 	{
 		case (Connection::RECIEVING_REQUEST):
+			Logger::debug() << "timeout state is RECIEVING_REQUEST";
 			build_error_response(timeout_conn->res_builder, ClientTimeoutError(TIMEOUT_SEC));
 			process_to_SENDING_RESPONSE(timeout_conn, poller_);
 			timeout_conn->last_fired_time = std::time(NULL);
 			break ;
 		case (Connection::IO_CGI):
+			Logger::debug() << "timeout state is IO_CGI";
 			delete_list.push_back(timeout_conn->cgi_read);
 			delete_list.push_back(timeout_conn->cgi_write);
 			timeout_conn->res_builder.kill_cgi(timeout_conn);
@@ -240,6 +259,7 @@ void	Server::handle_timeout_connection(Connection* timeout_conn, std::vector<int
 			timeout_conn->last_fired_time = std::time(NULL);
 			break ;
 		case (Connection::SENDING_RESPONSE):
+			Logger::debug() << "timeout state is SENDING_RESPONSE";
 			delete_list.push_back(timeout_conn->sock_fd);
 			break ;
 	}

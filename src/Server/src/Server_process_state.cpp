@@ -5,14 +5,9 @@
 #include "HTTPError.hpp"
 #include "Logger.hpp"
 #include "Server.hpp"
-<<<<<<< HEAD
-
-void Server::process_state(Connection* conn, int fired_fd)
-=======
 #include "ServerExcept.hpp"
 
 void Server::process_state_(Connection* conn, int fired_fd)
->>>>>>> feat/response-builder
 {
 	switch (conn->state)
 	{
@@ -40,65 +35,6 @@ void Server::process_state_(Connection* conn, int fired_fd)
 
 namespace
 {
-<<<<<<< HEAD
-std::string recieve(int fd)
-{
-	static const std::size_t RECIEVE_BUF_SIZE = 10;
-	char recieveBuffer[RECIEVE_BUF_SIZE];
-	ssize_t recieve_size;
-	recieve_size = recv(fd, recieveBuffer, RECIEVE_BUF_SIZE, 0);
-	if (recieve_size < 0)
-		throw(std::runtime_error(
-			"recv() failed or connection closed prematurely"));
-	return (std::string(recieveBuffer, static_cast<std::size_t>(recieve_size)));
-}
-
-void parse_request(MockRequestParser& parser, const std::string& message)
-{
-	parser.parse(message);
-}
-
-void build_response(MockResponseBuilder& builder, const MockHttpRequest& req)
-{
-	builder.build(req);
-}
-
-void build_error_response(MockResponseBuilder& builder, int error_status_code)
-{
-	builder.build_error(error_status_code);
-}
-
-void launch_cgi(Connection* conn, ConnectionsManager& manager)
-{
-	conn->res_builder.launch_cgi(conn);
-	Logger::debug() << "launched cgi process";
-	manager.add(conn, conn->cgi_read, Poller::READ);
-	manager.add(conn, conn->cgi_write, Poller::WRITE);
-	Logger::debug() << "add cgi pipefd: R:" << conn->cgi_read
-					<< " and W:" << conn->cgi_write;
-}
-
-bool is_parse_complete(Connection* conn)
-{
-	return (conn->req_parser.step() == MockRequestParser::PS_COMPLETE);
-}
-
-bool is_cgi(Connection* conn)
-{
-	return (conn->res_builder.step() == MockResponseBuilder::BI_REQUEST_CGI);
-}
-
-void process_to_SENDING_RESPONSE(Connection* conn, Poller& poller)
-{
-	conn->state = Connection::SENDING_RESPONSE;
-	Logger::debug() << "state processed to SENDING_RESPONCE";
-	poller.modify(conn->sock_fd, Poller::WRITE);
-	conn->sending_offset = 0;
-}
-}  // namespace
-
-void Server::process_recieving_request(Connection* conn)
-=======
 	std::string recieve(int fd)
 	{
 		static const std::size_t RECIEVE_BUF_SIZE = 10;
@@ -155,7 +91,6 @@ void Server::process_recieving_request(Connection* conn)
 }  // namespace
 
 void Server::process_recieving_request_(Connection* conn)
->>>>>>> feat/response-builder
 {
 	try
 	{
@@ -174,16 +109,10 @@ void Server::process_recieving_request_(Connection* conn)
 			return;
 		}
 	}
-<<<<<<< HEAD
-	catch (const HTTPError& e)
-	{
-		build_error_response(conn->res_builder, e.status_code());
-=======
 	catch (const ProtcolError& e)
 	{
 		Logger::error() << e.what();
 		build_error_response(conn->res_builder, e);
->>>>>>> feat/response-builder
 	}
 	process_to_SENDING_RESPONSE(conn, poller_);
 }

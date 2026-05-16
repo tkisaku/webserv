@@ -27,3 +27,9 @@ void	ResponseBuilder::kill_cgi(Connection* conn)
 {
 	cgi_.kill(conn);
 }
+
+void	ResponseBuilder::build_cgi(HTTPResponse* res)
+{
+	cgi_.build(res);
+	res->to_str();
+}

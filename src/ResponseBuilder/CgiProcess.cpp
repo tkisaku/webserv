@@ -2,9 +2,12 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
+#include <sstream>
+
 #include "Connection.hpp"
 #include "HTTPError.hpp"
 #include "ResponseBuilder.hpp"
+#include "utils.hpp"
 
 enum
 {
@@ -18,8 +21,7 @@ void CgiProcess::launch(Connection* conn, std::string const& interp,
 	int stdinPipe[2];
 	int stdoutPipe[2];
 
-	if (pipe(stdinPipe) < 0)
-		throw HTTPError(SC_INTERNAL_SERVER_ERROR);
+	if (pipe(stdinPipe) < 0) throw HTTPError(SC_INTERNAL_SERVER_ERROR);
 	if (pipe(stdoutPipe) < 0)
 	{
 		close(stdinPipe[READ]);
@@ -125,4 +127,59 @@ void CgiProcess::kill(Connection* conn)
 		waitpid(conn->cgi_pid, 0, 0);
 	}
 	conn->cgi_pid = -1;
+}
+
+namespace
+{
+void parseCgiOutput(std::string const& cgi_output, HTTPResponse* res)
+{
+	std::istringstream ss(cgi_output);
+	std::string line;
+	while (std::getline(ss, line))
+	{
+		if (!line.empty() && line[line.size() - 1] == '\r')
+			line.erase(line.size() - 1);
+		if (line.empty())
+		{
+			std::ostringstream oss;
+			oss << ss.rdbuf();
+			res->body = oss.str();
+			return;
+		}
+		if (line.substr(0, 7) == "Status:")
+		{
+			res->status_code =
+				static_cast<HTTPStatusCode>(std::atoi(line.substr(7).c_str()));
+			// 意図してないステータスコードが来ると、弱い。要検討
+			continue;
+		}
+		size_t colon = line.find(':');
+		if (colon != std::string::npos)
+		{
+			std::string name = line.substr(0, colon);
+			remove_prefix(name, is_ows);
+			remove_suffix(name, is_ows);
+			std::string value = line.substr(colon + 1);
+			remove_prefix(value, is_ows);
+			remove_suffix(value, is_ows);
+			res->headers[name] = value;
+		}
+	}
+	res->body = cgi_output;
+}
+
+void setCgiResponse(HTTPResponse* res)
+{
+	//ステータスコードセマンティクス
+	if (res->headers.find("Content-Type") == res->headers_.end())
+		res->headers["Content-Type"] = "text/html";
+	res->headers["Content-Length"] =
+		toString(static_cast<long>(res->body.size()));
+}
+}  // namespace
+
+void CgiProcess::build(HTTPResponse* res)
+{
+	parseCgiOutput(cgi_rd_buf_, res);
+	setCgiResponse(res);
 }

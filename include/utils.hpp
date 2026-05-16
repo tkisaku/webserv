@@ -6,4 +6,17 @@
 
 std::string toLower(const std::string &input);
 
+bool is_ows(char c);
+
+template <typename Pred>
+void remove_prefix(std::string &s, Pred target);
+template <typename Pred>
+void remove_suffix(std::string &s, Pred target);
+
+template <typename T>
+std::string num_to_str(T Number);
+
+#include "trim.tpp"
+#include "num_to_str.tpp"
+
 #endif

@@ -25,6 +25,7 @@ class ResponseBuilder
 		bool	write_cgi(Connection* conn);
 		bool	read_cgi(Connection* conn);
 		void	kill_cgi(Connection* conn);
+		void	build_cgi(HTTPResponse* res);
 		Step	step(void) const { return (step_); }
 	private:
 		LocationConf* location_;
@@ -44,6 +45,7 @@ class CgiProcess
 		bool	write(Connection* conn);
 		bool	read(Connection* conn);
 		void	kill(Connection* conn);
+		void	build(HTTPResponse* res);
 	private:
 		std::string			cgi_rd_buf_;
 		size_t				cgi_wt_offset_;

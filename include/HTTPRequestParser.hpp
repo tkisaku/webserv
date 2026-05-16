@@ -73,7 +73,6 @@ class HTTPRequestParser
 	size_t contentLength;
 };
 
-bool isOws(char c);
 int isPchar(std::string::const_iterator it, std::string::const_iterator end);
 bool isTchar(unsigned char c);
 

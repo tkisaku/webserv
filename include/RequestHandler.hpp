@@ -1,13 +1,13 @@
 #ifndef REQUESTHANDLER_HPP
 #define REQUESTHANDLER_HPP
 
-#include "HttpRequest.hpp"
-#include "HttpResponse.hpp"
+#include "HTTPRequest.hpp"
+#include "HTTPResponse.hpp"
 
 class RequestHandler
 {
 	private:
-	HttpRequest const _req;
+	HTTPRequest const _req;
 	Location _location;
 	FilePath _filepath;
 
@@ -17,9 +17,9 @@ class RequestHandler
 		~RequestHandler(void);
 
 	public:
-	RequestHandler(HttpRequest const& req);
+	RequestHandler(HTTPRequest const& req);
 	~RequestHandler();
-	HttpResponse BuildResponse();
+	HTTPResponse BuildResponse();
 };
 
 class PathResolver

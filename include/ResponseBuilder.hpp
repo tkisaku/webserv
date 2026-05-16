@@ -5,7 +5,8 @@
 #include <string>
 
 // #include "Config.hpp"
-#include "HTTP.hpp"
+#include "HTTPRequest.hpp"
+#include "HTTPResponse.hpp"
 struct Connection;
 
 class ResponseBuilder
@@ -14,7 +15,7 @@ class ResponseBuilder
 	ResponseBuilder(void);
 	~ResponseBuilder();
 
-	void build_response(HttpResponse& res, const HttpRequest& req);
+	void build_response(HTTPResponse& res, const HTTPRequest& req);
 	void launch_cgi(Connection* conn);
 	bool write_cgi(Connection* conn);
 	bool read_cgi(Connection* conn);

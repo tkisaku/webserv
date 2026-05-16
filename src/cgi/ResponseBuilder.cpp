@@ -14,19 +14,19 @@ ResponseBuilder::ResponseBuilder()
 
 // TODO: implement for http server!!
 // TODO: add config arg to determine whether cgi is applied to this request
-void ResponseBuilder::build_response(HttpResponse& res, const HttpRequest& req)
+void ResponseBuilder::build_response(HTTPResponse& res, const HTTPRequest& req)
 {
 	// TODO: cat file, generaqte error page, etc...
 	(void)req;
 	if (is_cgi_)
-		res.step = HttpResponse::REQUESTING_CGI;
+		res.step = HTTPResponse::REQUESTING_CGI;
 	else
-		res.step = HttpResponse::COMPLETE;
+		res.step = HTTPResponse::COMPLETE;
 }
 
 namespace
 {
-char** toEnvp(HttpRequest req)
+char** toEnvp(HTTPRequest req)
 {
 	static_cast<void>(req);
 	char** test = new char*[1];

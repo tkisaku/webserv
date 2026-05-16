@@ -44,11 +44,11 @@ Serverモジュールは以下のような依存関係を持つ
 	- Poller
 	- ConncectionManager
 		- Connection
-			- HttpRequestParser
-			- HttpRequest
-			- HttpResponseBuilder
-			- HttpResponse
-			- HttpStatusCode
+			- HTTPRequestParser
+			- HTTPRequest
+			- HTTPResponseBuilder
+			- HTTPResponse
+			- HTTPStatusCode
 	- Config
 	- Logger
 

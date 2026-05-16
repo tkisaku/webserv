@@ -46,12 +46,12 @@ namespace
 		return (std::string(recieveBuffer, static_cast<std::size_t>(recieve_size)));
 	}
 
-	void parse_request(HttpRequestParser& parser, const std::string& message)
+	void parse_request(HTTPRequestParser& parser, const std::string& message)
 	{
 		parser.feed(message.c_str());
 	}
 
-	void build_response(MockResponseBuilder& builder, const HttpRequest& req)
+	void build_response(MockResponseBuilder& builder, const HTTPRequest& req)
 	{
 		builder.build(req);
 	}

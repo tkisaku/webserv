@@ -8,14 +8,14 @@
 # include <unistd.h>
 # include <ctime>
 
-# include "HttpRequest.hpp"
-# include "HttpRequestParser.hpp"
+# include "HTTPRequest.hpp"
+# include "HTTPRequestParser.hpp"
 # include "ServerExcept.hpp"
 
-struct MockHttpRequest
+struct MockHTTPRequest
 {
 	std::string	body;
-	MockHttpRequest(void):body() {}
+	MockHTTPRequest(void):body() {}
 };
 
 class MockRequestParser
@@ -26,15 +26,15 @@ class MockRequestParser
 			_PS_IN_PROGESS_,
 			PS_COMPLETE
 		};
-		MockRequestParser(MockHttpRequest& req): step_(_PS_IN_PROGESS_), req_(req) {}
+		MockRequestParser(MockHTTPRequest& req): step_(_PS_IN_PROGESS_), req_(req) {}
 		void	parse(const std::string& message);
 		Step	step(void) const { return (step_); }
 	private:
 		Step				step_;
-		MockHttpRequest&	req_;
+		MockHTTPRequest&	req_;
 };
 
-struct MockHttpResponse
+struct MockHTTPResponse
 {
 	const std::string&	to_str(void) const { return (body); }
 	std::string	body;
@@ -51,8 +51,8 @@ class MockResponseBuilder
 			BI_PROCESSING_CGI,
 			BI_COMPLETE
 		};
-		MockResponseBuilder(MockHttpResponse& res): res_(res) {}
-		void	build(const HttpRequest& req);
+		MockResponseBuilder(MockHTTPResponse& res): res_(res) {}
+		void	build(const HTTPRequest& req);
 		void	build_error(const ProtcolError& e);
 		void	launch_cgi(Connection* conn);
 		bool	write_cgi(Connection* conn);
@@ -63,7 +63,7 @@ class MockResponseBuilder
 		Step				step_;
 		std::string			cgi_rd_buf_;
 		size_t				cgi_wt_offset_;
-		MockHttpResponse&	res_;
+		MockHTTPResponse&	res_;
 };
 
 struct Connection
@@ -81,9 +81,9 @@ struct Connection
 		pid_t	cgi_pid;
 		int		cgi_write;
 		int		cgi_read;
-		HttpRequest			req;
-		MockHttpResponse	res;
-		HttpRequestParser	req_parser;
+		HTTPRequest			req;
+		MockHTTPResponse	res;
+		HTTPRequestParser	req_parser;
 		MockResponseBuilder	res_builder;
 		size_t				sending_offset;
 		std::time_t			last_fired_time;

@@ -28,7 +28,7 @@ Connection::Connection(int fd, Connection::State s)
 }
 
 // HTTP.hpp で宣言された to_str() の実装
-std::string HttpResponse::to_str() { return ""; }
+std::string HTTPResponse::to_str() { return ""; }
 
 // ResponseBuilder.hpp で宣言されているが ResponseBuilder.cpp にない定義
 ResponseBuilder::~ResponseBuilder() {}

@@ -12,7 +12,7 @@ void	MockRequestParser::parse(const std::string& message)
 }
 
 
-void	MockResponseBuilder::build(const HttpRequest& req)
+void	MockResponseBuilder::build(const HTTPRequest& req)
 {
 	if (req.path.find(".py") != std::string::npos)
 	{

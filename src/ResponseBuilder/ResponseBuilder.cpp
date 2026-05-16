@@ -1,6 +1,6 @@
 #include "ResponseBuilder.hpp"
 
-void	ResponseBuilder::build(const HttpRequest& req){}
+void	ResponseBuilder::build(const HTTPRequest& req){}
 void	ResponseBuilder::build_error(int error_status_code){}
 
 void	ResponseBuilder::launch_cgi(Connection* conn)

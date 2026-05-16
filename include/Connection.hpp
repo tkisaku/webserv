@@ -1,9 +1,9 @@
 #ifndef CONNECTION
 # define CONNECTION
 
-#include "HttpRequest.hpp"
-#include "HttpResponse.hpp"
-#include "HttpRequestParser.hpp"
+#include "HTTPRequest.hpp"
+#include "HTTPResponse.hpp"
+#include "HTTPRequestParser.hpp"
 #include "ResponseBuilder.hpp"
 
 struct Connection
@@ -23,9 +23,9 @@ struct Connection
 		pid_t	cgi_pid;
 		int		cgi_write;
 		int		cgi_read;
-		HttpRequest		req;
-		HttpResponse	res;
-		HttpRequestParser	req_parser;
+		HTTPRequest		req;
+		HTTPResponse	res;
+		HTTPRequestParser	req_parser;
 		ResponseBuilder	res_builder;
 		size_t				sending_offset;
 };

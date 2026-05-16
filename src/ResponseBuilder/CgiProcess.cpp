@@ -75,7 +75,7 @@ void CgiProcess::launch(Connection* conn, std::string const& interp,
 
 namespace
 {
-char** toEnvp(HttpRequest req)	// CGIの環境変数を作る関数。実装はモック。用実装
+char** toEnvp(HTTPRequest req)	// CGIの環境変数を作る関数。実装はモック。用実装
 {
 	static_cast<void>(req);
 	char** test = new char*[1];

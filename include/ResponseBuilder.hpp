@@ -4,8 +4,8 @@
 #include <string>
 
 #include "Config.hpp"
-#include "HttpResponse.hpp"
-#include "HttpRequest.hpp"
+#include "HTTPResponse.hpp"
+#include "HTTPRequest.hpp"
 
 struct Connection;
 
@@ -18,8 +18,8 @@ class ResponseBuilder
 			BI_PROCESSING_CGI,
 			BI_COMPLETE
 		};
-		ResponseBuilder(HttpResponse& res): res_(res) {}
-		void	build(const HttpRequest& req);
+		ResponseBuilder(HTTPResponse& res): res_(res) {}
+		void	build(const HTTPRequest& req);
 		void	build_error(int error_status_code);
 		void	launch_cgi(Connection* conn);
 		bool	write_cgi(Connection* conn);
@@ -33,7 +33,7 @@ class ResponseBuilder
 		Step				step_;
 
 		CgiProcess cgi_;
-		HttpResponse&	res_;
+		HTTPResponse&	res_;
 };
 
 class CgiProcess

@@ -58,7 +58,7 @@ void parse_request(MockRequestParser& parser, const std::string& message)
 	parser.parse(message);
 }
 
-void build_response(MockResponseBuilder& builder, const MockHttpRequest& req)
+void build_response(MockResponseBuilder& builder, const MockHTTPRequest& req)
 {
 	builder.build(req);
 }

@@ -109,9 +109,13 @@ bool	MockResponseBuilder::read_cgi(Connection* conn)
 	cgi_rd_buf_ += recieved_buf;
 	if (rd_size > 0) // ここで読み切ったかのチェック
 		return (false);
+	return (true);
+}
+
+void	MockResponseBuilder::build_cgi(void)
+{
 	res_.body = cgi_rd_buf_;
 	step_ = BI_COMPLETE;
-	return (true);
 }
 
 void	MockResponseBuilder::kill_cgi(Connection* conn)

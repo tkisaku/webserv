@@ -19,7 +19,7 @@ class ResponseBuilder
 			BI_COMPLETE
 		};
 		ResponseBuilder(HttpResponse& res): res_(res) {}
-		void	build(const HttpRequest& req);
+		void	build(const HttpRequest& req, Config const& conf, int port);
 		void	build_error(int error_status_code);
 		void	launch_cgi(Connection* conn);
 		bool	write_cgi(Connection* conn);
@@ -29,10 +29,11 @@ class ResponseBuilder
 	private:
 		LocationConf* location_;
 		std::string file_path_;
-		std::string interp_;
+
 		Step				step_;
 
 		CgiProcess cgi_;
+		std::string interp_;
 		HttpResponse&	res_;
 };
 

@@ -12,7 +12,7 @@ class ConnectionsTable
 		ConnectionsTable(Poller& plr) : poller_(plr) {};
 		~ConnectionsTable();
 		void	add(Connection* conn, int fd, Poller::Event event);
-		void	remove(int fd);
+		void	remove(int& fd);
 		const std::map<int, Connection*>&	connections_map(void) const { return (connections_map_); }
 	private:
 		std::map<int, Connection*>	connections_map_;

@@ -126,7 +126,7 @@ void	Server::start(void)
 			std::vector<int>	fired_fd_arr = poller_.poll(0);
 			for (std::vector<int>::iterator it = fired_fd_arr.begin(); it != fired_fd_arr.end(); it++)
 				handle_fired_fd(*it);
-			process_timeout_connections();
+			process_timeout_connections_();
 		}
 	}
 	catch (const SystemError& e)
@@ -153,7 +153,7 @@ void	Server::handle_fired_fd(int fd)
 		Logger::debug() << "recieve event from connection fd:" << fd;
 		try
 		{
-			process_state(fired_conection, fd);
+			process_state_(fired_conection, fd);
 		}
 		catch (const ConnectionError& e)
 		{

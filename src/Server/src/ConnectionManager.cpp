@@ -20,12 +20,13 @@ void	ConnectionsTable::add(Connection* conn, int fd, Poller::Event event)
 	if (connections_map_.find(fd) != connections_map_.end())
 		throw (std::logic_error("already exists in map"));
 	connections_map_[fd] = conn;
-	Logger::debug() << "add new connection. sock fd:" << conn->sock_fd;
+	Logger::debug() << "add new fd:" << fd << ". sock fd:" << conn->sock_fd;
 }
 
-void	ConnectionsTable::remove(int fd)
+void	ConnectionsTable::remove(int& fd)
 {
 	Logger::debug() << "remove fd:" << fd;
+	if (fd < 0) return ;
 	if (connections_map_.find(fd) == connections_map_.end())
 		return ;
 	Connection*	conn = connections_map_[fd];
@@ -36,4 +37,5 @@ void	ConnectionsTable::remove(int fd)
 	if (fd >= 0)
 		if (close(fd) == -1)
 			Logger::error() << "close() failed";
+	fd = -1;
 }

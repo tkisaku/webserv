@@ -1,7 +1,7 @@
 ### 前提事項:エラーの種類の定義
 異常発生時の対応は３つに分類。すべてstd::runtime_errorを投げる。
-- Fatal(サーバーのリソースをすべて開放し、ループを止めプロセスを終了する)
-- Disconnect(以上が発生したセッションのみクローズして復旧する)
+- System(サーバーのリソースをすべて開放し、ループを止めプロセスを終了する)
+- Connection(以上が発生したセッションのみクローズして復旧する)
 - JustLog(ログだけ出す)
 > HTTPプロトコル上のエラーはサーバーエラーとみなさずHTTPErrorクラスで対処
 
@@ -19,7 +19,7 @@ Pollerは依存関係を持たない
 - epoll_fdを生成する
 
 **異常系**
-- epoll_create1が失敗->Fatal
+- epoll_create1が失敗->System
 
 ## add, remove, modify
 
@@ -27,7 +27,7 @@ Pollerは依存関係を持たない
 - fdと監視イベントが正しく登録(または除外)される
 
 **異常系**
-- epoll_ctlがメモリ不足で失敗(errno == ENOMEM)->Fatal
+- epoll_ctlがメモリ不足で失敗(errno == ENOMEM)->System
 
 ### poll
 
@@ -35,7 +35,7 @@ Pollerは依存関係を持たない
 - イベントが発火したfdがvector<int>で返される
 
 **異常系**
-- epoll_waitがシグナルで止められる（errno == EINTR）->Fatal
+- epoll_waitがシグナルで止められる（errno == EINTR）->System
 	> もしかするとこれは投げられないかもしれない（SIGINTとかだったらデフォルトでプロセス止まるので。）
 
 # Server Module
@@ -69,7 +69,7 @@ Serverモジュールは以下のような依存関係を持つ
 - Poller, ConncectionManager, Configを初期化し、Configファイルから取得したポートをソケットにつなぎ、bind, listenする。ついでに[socket_fd:port_number]の辞書を作成する。
 
 **異常系**
-- socket, setsockopt, bind, listenシステムコールが失敗する → Fatal(それまでに確保したlisten_fdをloseする)
+- socket, setsockopt, bind, listenシステムコールが失敗する → System(それまでに確保したlisten_fdをloseする)
 
 以下の処理はIOイベント発生後に発火したfd(またはConnection)を特定してから呼ばれる
 
@@ -81,8 +81,8 @@ Serverモジュールは以下のような依存関係を持つ
 
 **異常系**
 - acceptが失敗->JustLog
-- fcntlが失敗->Disconnect
-- newが失敗->Fatal
+- fcntlが失敗->Connection
+- newが失敗->System
 
 ### process_recieving_request
 > READイベント

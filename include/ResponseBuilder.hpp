@@ -17,7 +17,6 @@ class CgiProcess
 	CgiProcess(void) {}
 	void launch(Connection* conn, std::string const& interp,
 				std::string const& file_path);
-	bool write(Connection* conn);
 	bool read(Connection* conn);
 	void kill(Connection* conn);
 	void build(HTTPResponse* res);
@@ -26,7 +25,6 @@ class CgiProcess
 	std::string cgi_rd_buf_;
 	StrMap cgi_headers_;
 	std::vector<std::string> cgi_cookie_headers_;
-	size_t cgi_wt_offset_;
 };
 
 class ResponseBuilder

@@ -23,7 +23,6 @@ class ResponseBuilder
 	void build(const HTTPRequest& req);
 	void build_error(int error_status_code);
 	void launch_cgi(Connection* conn);
-	bool write_cgi(Connection* conn);
 	bool read_cgi(Connection* conn);
 	void kill_cgi(Connection* conn);
 	void build_cgi(HTTPResponse* res);
@@ -45,7 +44,6 @@ class CgiProcess
 	CgiProcess(void) {}
 	void launch(Connection* conn, std::string const& interp,
 				std::string const& file_path);
-	bool write(Connection* conn);
 	bool read(Connection* conn);
 	void kill(Connection* conn);
 	void build(HTTPResponse* res);
@@ -53,7 +51,6 @@ class CgiProcess
 	private:
 	std::string cgi_rd_buf_;
 	StrMap cgi_headers_;
-	size_t cgi_wt_offset_;
 };
 
 #endif

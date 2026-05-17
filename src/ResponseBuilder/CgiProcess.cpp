@@ -18,33 +18,26 @@ enum
 void CgiProcess::launch(Connection* conn, std::string const& interp,
 						std::string const& file_path)
 {
-	int stdinPipe[2];
 	int stdoutPipe[2];
 
-	if (pipe(stdinPipe) < 0) throw HTTPError(SC_INTERNAL_SERVER_ERROR);
-	if (pipe(stdoutPipe) < 0)
-	{
-		close(stdinPipe[READ]);
-		close(stdinPipe[WRITE]);
-		throw HTTPError(SC_INTERNAL_SERVER_ERROR);
-	}
+	if (pipe(stdoutPipe) < 0) throw HTTPError(SC_INTERNAL_SERVER_ERROR);
 
 	conn->cgi_pid = fork();
 	if (conn->cgi_pid < 0)
 	{
-		close(stdinPipe[READ]);
-		close(stdinPipe[WRITE]);
 		close(stdoutPipe[READ]);
 		close(stdoutPipe[WRITE]);
 		throw HTTPError(SC_SERVICE_UNAVAILABLE);
 	}
 	if (conn->cgi_pid == 0)
 	{
-		close(stdinPipe[WRITE]);
 		close(stdoutPipe[READ]);
-		if (dup2(stdinPipe[READ], STDIN_FILENO) < 0) _exit(1);
+		if (conn->req.method == "POST")
+		{
+			if (dup2(conn->req.body.fd(), STDIN_FILENO) < 0) _exit(1);
+			close(conn->req.body.fd());
+		}
 		if (dup2(stdoutPipe[WRITE], STDOUT_FILENO) < 0) _exit(1);
-		close(stdinPipe[READ]);
 		close(stdoutPipe[WRITE]);
 
 		std::string dir = file_path.substr(0, file_path.rfind('/'));
@@ -60,19 +53,10 @@ void CgiProcess::launch(Connection* conn, std::string const& interp,
 		execve(interp.c_str(), argv, envp);
 		_exit(1);
 	}
-	close(stdinPipe[READ]);
 	close(stdoutPipe[WRITE]);
 
-	conn->cgi_write = stdinPipe[WRITE];
 	conn->cgi_read = stdoutPipe[READ];
-	fcntl(conn->cgi_write, F_SETFL, O_NONBLOCK);  // エラーハンドリング必要？
 	fcntl(conn->cgi_read, F_SETFL, O_NONBLOCK);
-
-	if (conn->req.method == "GET")
-	{
-		close(conn->cgi_write);
-		conn->cgi_write = -1;
-	}
 }
 
 namespace
@@ -85,21 +69,6 @@ char** toEnvp(HTTPRequest req)	// CGIの環境変数を作る関数。実装は�
 	return test;
 }
 }  // namespace
-
-bool CgiProcess::write(Connection* conn)
-{
-	size_t remaining = conn->req.body.size() - cgi_wt_offset_;
-	ssize_t n = ::write(conn->cgi_write,
-						conn->req.body.c_str() + cgi_wt_offset_, remaining);
-	if (n >= 0)
-	{
-		cgi_wt_offset_ += static_cast<size_t>(n);
-		if (cgi_wt_offset_ == conn->req.body.size()) return true;
-		return false;
-	}
-	if (errno == EAGAIN) return false;
-	throw HTTPError(SC_BAD_GATEWAY);
-}
 
 bool CgiProcess::read(Connection* conn)
 {

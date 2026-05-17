@@ -10,6 +10,15 @@
 
 typedef std::map<std::string, std::string> StrMap;
 
+class FileStream
+{
+	public:
+	int fd() const { return fd_; }
+
+	private:
+	int fd_;
+};
+
 struct HTTPRequest
 {
 	~HTTPRequest();
@@ -22,9 +31,7 @@ struct HTTPRequest
 	StrMap headers;	 // name is going to be stored as lower case
 	std::vector<std::string> setCookieHeaders;
 
-	std::string body; // TODO: this is for test compiling
-	std::string absolute_body_path;	 // not fd because cpp98 cannot construct
-									 // std::fstream with fd
+	FileStream body;
 };
 
 #endif

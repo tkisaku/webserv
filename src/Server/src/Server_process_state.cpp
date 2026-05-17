@@ -36,7 +36,7 @@ void Server::process_state_(Connection* conn, int fired_fd)
 				process_recieving_request_(conn);
 				break;
 			}
-			throw std::logic_error("event from unexpect fd");
+			Logger::error() << "event from unexpect fd";
 		case (Connection::IO_CGI):
 			if (conn->cgi_write == fired_fd)
 			{
@@ -53,7 +53,7 @@ void Server::process_state_(Connection* conn, int fired_fd)
 			else if (conn->sock_fd == fired_fd)
 			{
 				std::string message = recieve(fired_fd);
-				Logger::debug() << "unexpected message from socket fd while CGI: " << message;
+				Logger::error() << "unexpected message from socket fd while CGI: " << message;
 				break ;
 			}
 			throw std::logic_error("event from unexpect fd");
@@ -64,7 +64,7 @@ void Server::process_state_(Connection* conn, int fired_fd)
 				process_sending_response_(conn);
 				break;
 			}
-			throw std::logic_error("event from unexpect fd");
+			Logger::error() << "event from unexpect fd";
 		default:
 			throw std::logic_error("unexpect state of Connection");
 	}

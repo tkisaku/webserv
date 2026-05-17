@@ -42,6 +42,9 @@ CXXFLUG	=	$(INC_FLAGS) -Wall -Werror -Wextra -std=c++98 -pedantic-errors
 RM		=	rm -f
 RMDIR	=	rm -rf
 
+export LOG_LEVEL=DEBUG
+export LOG_OUTPUT=stdout
+
 all: $(NAME)
 
 $(NAME): $(OBJS)

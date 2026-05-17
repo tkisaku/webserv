@@ -38,8 +38,24 @@ void	MockResponseBuilder::build_error(const ProtcolError& e)
 	step_ = BI_COMPLETE;
 }
 
+#include <fcntl.h>
 namespace
 {
+	void	set_nonblocking(int fd)
+	{
+		int flags = fcntl(fd, F_GETFL, 0);
+		if (flags == -1)
+		{
+			close(fd);
+			throw std::runtime_error("fcntl() failed");
+		}
+		if (fcntl(fd, F_SETFL, flags | O_NONBLOCK) == -1)
+		{
+			close(fd);
+			throw std::runtime_error("fcntl() failed");
+		}
+	}
+
 	int	create_cgi_process(pid_t& cgi_pid, int& write_to_cgi, int& read_from_cgi)
 	{
 		int	pipe_fd_to_cgi[2];
@@ -80,6 +96,8 @@ void	MockResponseBuilder::launch_cgi(Connection* conn)
 {
 	create_cgi_process(conn->cgi_pid, conn->cgi_write, conn->cgi_read);
 	//waitpid(cgi_pid, NULL, 0); // 待っちゃだめ
+	set_nonblocking(conn->cgi_write);
+	set_nonblocking(conn->cgi_read);
 	step_ = BI_PROCESSING_CGI;
 	cgi_rd_buf_ = "";
 	cgi_wt_offset_ = 0;
@@ -89,7 +107,11 @@ bool	MockResponseBuilder::write_cgi(Connection* conn)
 {
 	ssize_t wr_size = write(conn->cgi_write, conn->req.body.c_str(), conn->req.body.length());
 	if (wr_size < 0)
+	{
+		if (errno == EAGAIN || errno == EWOULDBLOCK)
+			return (0);
 		throw std::runtime_error("cgi_write() failed");
+	}
 	cgi_wt_offset_ += wr_size;
 	if (cgi_wt_offset_ < conn->req.body.length())
 		return (false);
@@ -103,7 +125,11 @@ bool	MockResponseBuilder::read_cgi(Connection* conn)
 	char	rdbuf[4094];
 	ssize_t	rd_size = read(conn->cgi_read, rdbuf, 4094);
 	if (rd_size < 0)
+	{
+		if (errno == EAGAIN || errno == EWOULDBLOCK)
+			return (false);
 		throw (std::runtime_error("cgi read() failed"));
+	}
 	std::string	recieved_buf(rdbuf, rd_size);
 	Logger::debug() << "ResBuilder:recieved from cgi: " << recieved_buf;
 	cgi_rd_buf_ += recieved_buf;

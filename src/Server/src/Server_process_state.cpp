@@ -16,9 +16,11 @@ namespace
 		ssize_t recieve_size;
 		recieve_size = recv(fd, recieveBuffer, RECIEVE_BUF_SIZE, 0);
 		if (recieve_size < 0)
+		{
+			if (errno == EAGAIN || errno == EWOULDBLOCK)
+				return (std::string(""));
 			throw(ConnectionError("recv() failed or connection closed prematurely"));
-		if (recieve_size == 0)
-			throw(ConnectionError("recieved EOF"));
+		}
 		return (std::string(recieveBuffer, static_cast<std::size_t>(recieve_size)));
 	}
 }
@@ -193,7 +195,12 @@ namespace
 	{
 		ssize_t sent_bytes =
 			::send(fd, message.c_str(), message.length(), MSG_NOSIGNAL);
-		if (sent_bytes < 0) throw(ConnectionError("failed to send()"));
+		if (sent_bytes < 0)
+		{
+			if (errno == EAGAIN || errno == EWOULDBLOCK)
+				return (0);
+			throw(ConnectionError("failed to send()"));
+		}
 		return (sent_bytes);
 	}
 

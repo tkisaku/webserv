@@ -22,11 +22,27 @@ namespace
 		addr.sin_port = htons(port_number);
 	}
 
+	void	set_nonblocking(int fd)
+	{
+		int flags = fcntl(fd, F_GETFL, 0);
+		if (flags == -1)
+		{
+			close(fd);
+			throw std::runtime_error("fcntl() failed");
+		}
+		if (fcntl(fd, F_SETFL, flags | O_NONBLOCK) == -1)
+		{
+			close(fd);
+			throw std::runtime_error("fcntl() failed");
+		}
+	}
+
 	int	open_listen_sock_fd(unsigned short port_number)
 	{
 		int	fd = socket(PF_INET, SOCK_STREAM, IPPROTO_TCP);
 		if (fd < 0)
 			throw std::runtime_error("socket() failed");
+		set_nonblocking(fd);
 		int opt = 1;
 		if (setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt)) < 0)
 			throw std::runtime_error("setsockopt() failed");
@@ -70,21 +86,6 @@ Server::~Server()
 
 namespace
 {
-	void	set_nonblocking(int fd)
-	{
-		int flags = fcntl(fd, F_GETFL, 0);
-		if (flags == -1)
-		{
-			close(fd);
-			throw std::runtime_error("fcntl() failed");
-		}
-		if (fcntl(fd, F_SETFL, flags | O_NONBLOCK) == -1)
-		{
-			close(fd);
-			throw std::runtime_error("fcntl() failed");
-		}
-	}
-
 	int	accept_connection_fd(int listen_fd)
 	{
 		try

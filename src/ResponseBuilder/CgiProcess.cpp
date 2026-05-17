@@ -131,16 +131,19 @@ void CgiProcess::kill(Connection* conn)
 
 namespace
 {
-void parseCgiOutput(std::string const& cgi_output, HTTPResponse* res)
+void parseCgiOutput(std::string const& cgi_output, HTTPResponse* res,
+					StrMap* cgi_headers)
 {
 	std::istringstream ss(cgi_output);
 	std::string line;
+	StrMap tmp_headers;
 	while (std::getline(ss, line))
 	{
 		if (!line.empty() && line[line.size() - 1] == '\r')
 			line.erase(line.size() - 1);
 		if (line.empty())
 		{
+			*cgi_headers = tmp_headers;
 			std::ostringstream oss;
 			oss << ss.rdbuf();
 			res->body = oss.str();
@@ -148,9 +151,9 @@ void parseCgiOutput(std::string const& cgi_output, HTTPResponse* res)
 		}
 		if (line.substr(0, 7) == "Status:")
 		{
-			res->status_code =
-				static_cast<HTTPStatusCode>(std::atoi(line.substr(7).c_str()));
-			// 意図してないステータスコードが来ると、弱い。要検討
+			int code = std::atoi(line.substr(7).c_str());
+			if (code < 100 || code > 599) throw HTTPError(SC_BAD_GATEWAY);
+			res->status_code = static_cast<HTTPStatusCode>(code);
 			continue;
 		}
 		size_t colon = line.find(':');
@@ -162,24 +165,28 @@ void parseCgiOutput(std::string const& cgi_output, HTTPResponse* res)
 			std::string value = line.substr(colon + 1);
 			remove_prefix(value, is_ows);
 			remove_suffix(value, is_ows);
-			res->headers[name] = value;
+			tmp_headers[name] = value;
 		}
 	}
 	res->body = cgi_output;
 }
 
-void setCgiResponse(HTTPResponse* res)
+void set_cgi_headers(HTTPResponse* res, StrMap* cgi_headers)
 {
-	//ステータスコードセマンティクス
-	if (res->headers.find("Content-Type") == res->headers_.end())
-		res->headers["Content-Type"] = "text/html";
-	res->headers["Content-Length"] =
-		toString(static_cast<long>(res->body.size()));
+	if ((*cgi_headers).find("Content-Type") == (*cgi_headers).end())
+		(*cgi_headers)["Content-Type"] = "text/html";
+	(*cgi_headers)["Content-Length"] =
+		num_to_str(static_cast<long>(res->body.size()));
+	for (StrMap::iterator it = (*cgi_headers).begin();
+		 it != (*cgi_headers).end(); ++it)
+	{
+		res->headers.push_back(it->first + ": " + it->second);
+	}
 }
 }  // namespace
 
 void CgiProcess::build(HTTPResponse* res)
 {
-	parseCgiOutput(cgi_rd_buf_, res);
-	setCgiResponse(res);
+	parseCgiOutput(cgi_rd_buf_, res, &cgi_headers_);
+	set_cgi_headers(res, &cgi_headers_);
 }

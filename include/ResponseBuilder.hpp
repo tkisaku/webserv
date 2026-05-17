@@ -4,51 +4,56 @@
 #include <string>
 
 #include "Config.hpp"
-#include "HTTPResponse.hpp"
 #include "HTTPRequest.hpp"
+#include "HTTPResponse.hpp"
 
 struct Connection;
+typedef std::map<std::string, std::string> StrMap;
 
 class ResponseBuilder
 {
 	public:
-		enum Step
-		{
-			BI_REQUEST_CGI,
-			BI_PROCESSING_CGI,
-			BI_COMPLETE
-		};
-		ResponseBuilder(HTTPResponse& res): res_(res) {}
-		void	build(const HTTPRequest& req);
-		void	build_error(int error_status_code);
-		void	launch_cgi(Connection* conn);
-		bool	write_cgi(Connection* conn);
-		bool	read_cgi(Connection* conn);
-		void	kill_cgi(Connection* conn);
-		void	build_cgi(HTTPResponse* res);
-		Step	step(void) const { return (step_); }
-	private:
-		LocationConf* location_;
-		std::string file_path_;
-		std::string interp_;
-		Step				step_;
+	enum Step
+	{
+		BI_REQUEST_CGI,
+		BI_PROCESSING_CGI,
+		BI_COMPLETE
+	};
+	ResponseBuilder(HTTPResponse& res) : res_(res) {}
+	void build(const HTTPRequest& req);
+	void build_error(int error_status_code);
+	void launch_cgi(Connection* conn);
+	bool write_cgi(Connection* conn);
+	bool read_cgi(Connection* conn);
+	void kill_cgi(Connection* conn);
+	void build_cgi(HTTPResponse* res);
+	Step step(void) const { return (step_); }
 
-		CgiProcess cgi_;
-		HTTPResponse&	res_;
+	private:
+	LocationConf* location_;
+	std::string file_path_;
+	std::string interp_;
+	Step step_;
+
+	CgiProcess cgi_;
+	HTTPResponse& res_;
 };
 
 class CgiProcess
 {
 	public:
-		CgiProcess(void){}
-		void	launch(Connection* conn, std::string const& interp, std::string const& file_path);
-		bool	write(Connection* conn);
-		bool	read(Connection* conn);
-		void	kill(Connection* conn);
-		void	build(HTTPResponse* res);
+	CgiProcess(void) {}
+	void launch(Connection* conn, std::string const& interp,
+				std::string const& file_path);
+	bool write(Connection* conn);
+	bool read(Connection* conn);
+	void kill(Connection* conn);
+	void build(HTTPResponse* res);
+
 	private:
-		std::string			cgi_rd_buf_;
-		size_t				cgi_wt_offset_;
+	std::string cgi_rd_buf_;
+	StrMap cgi_headers_;
+	size_t cgi_wt_offset_;
 };
 
 #endif

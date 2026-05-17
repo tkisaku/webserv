@@ -175,6 +175,7 @@ namespace
 {
 	void	build_cgi_response(MockResponseBuilder& builder)
 	{
+		Logger::debug() << "build CGI response";
 		builder.build_cgi();
 	}
 }
@@ -185,6 +186,7 @@ void Server::process_reading_cgi_(Connection* conn)
 	{
 		if (!conn->res_builder.read_cgi(conn))	// true is cgi done
 			return;
+		Logger::debug() << "reading CGI done";
 		close_cgi(connections_table_, conn);
 		build_cgi_response(conn->res_builder);
 	}

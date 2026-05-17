@@ -20,7 +20,7 @@ void	MockResponseBuilder::build(const HTTPRequest& req)
 		return ;
 	}
 	res_.body = "[RESPONSE]";
-	res_.body += req.body;
+	res_.body += req.absolute_body_path;
 	step_ = BI_COMPLETE;
 }
 
@@ -105,7 +105,7 @@ void	MockResponseBuilder::launch_cgi(Connection* conn)
 
 bool	MockResponseBuilder::write_cgi(Connection* conn)
 {
-	ssize_t wr_size = write(conn->cgi_write, conn->req.body.c_str(), conn->req.body.length());
+	ssize_t wr_size = write(conn->cgi_write, conn->req.absolute_body_path.c_str(), conn->req.absolute_body_path.length());
 	if (wr_size < 0)
 	{
 		if (errno == EAGAIN || errno == EWOULDBLOCK)
@@ -113,9 +113,9 @@ bool	MockResponseBuilder::write_cgi(Connection* conn)
 		throw ProtcolError("cgi_write() failed");
 	}
 	cgi_wt_offset_ += wr_size;
-	if (cgi_wt_offset_ < conn->req.body.length())
+	if (cgi_wt_offset_ < conn->req.absolute_body_path.length())
 		return (false);
-	Logger::debug() << "ResBuilder:write to cgi: " << conn->req.body;
+	Logger::debug() << "ResBuilder:write to cgi: " << conn->req.absolute_body_path;
 	step_ = BI_PROCESSING_CGI;
 	return (true);
 }

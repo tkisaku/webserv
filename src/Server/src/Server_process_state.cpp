@@ -52,8 +52,9 @@ void Server::process_state_(Connection* conn, int fired_fd)
 			}
 			else if (conn->sock_fd == fired_fd)
 			{
+				// catch either of (EPOLLERR | EPOLLHUP | EPOLLRDHUP) nothing to do. just send a CGI response then close connection.
 				std::string message = recieve(fired_fd);
-				Logger::error() << "unexpected message from socket fd while CGI: " << message;
+				Logger::debug() << "unexpected message from socket fd while CGI: " << message;
 				break ;
 			}
 			throw std::logic_error("event from unexpect fd");

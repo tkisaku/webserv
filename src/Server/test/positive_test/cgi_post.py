@@ -1,19 +1,15 @@
 #!/bin/python3
-import requests
+import happy_client
 
-PORT = 8080
-BASE_URL = f"http://127.0.0.1:{PORT}"
+body = b'{"name": "ikawamuk", "message": "HERE Hello webserv!!!"}'
 
-def	send_post_request():
-	url = f"{BASE_URL}/cgi/sample_cgi.py"
-	payload = {"name":"ikawamuk", "message":"HERE Hello webserv!!!"}
-	try:
-		print(f"sending post request {url}")
-		response = requests.post(url, json=payload)
-		print(f"statuc code:{response.status_code}")
-		print("response content:{response.text}")
-	except requests.exceptions.ConnectionError:
-		print(f"Error:port:{PORT}")
+request = (
+	b"POST /cgi/sample_cgi.py HTTP/1.0\r\n"
+	b"Host: 127.0.0.1:8080\r\n"
+	+ f"Content-Length: {len(body)}\r\n".encode()
+	+ b"\r\n"
+	+ body
+)
 
 if __name__ == "__main__":
-	send_post_request()
+	happy_client.send_request(request)

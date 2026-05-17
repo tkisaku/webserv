@@ -1,20 +1,11 @@
 #!/bin/python3
-import requests
+import happy_client
 
-PORT = 8080
-BASE_URL = f"http://127.0.0.1:{PORT}"
-
-def	send_get_request():
-	url = f"{BASE_URL}/html/index.html"
-	params = {"name":"ikawamuk"}
-	try:
-		print(f"send GET request {url}")
-		response = requests.get(url, params=params)
-		print(f"statuc code:{response.status_code}")
-		print("response content:{response.text}")
-	except requests.exceptions.ConnectionError:
-		print(f"Error:port:{PORT}")
+request = (
+	b"GET / HTTP/1.1\r\n"
+	b"Host: 127.0.0.1:8080\r\n"
+	b"\r\n"
+)
 
 if __name__ == "__main__":
-	send_get_request()
-
+	happy_client.send_request(request)

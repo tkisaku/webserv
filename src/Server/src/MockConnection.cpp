@@ -58,6 +58,7 @@ namespace
 
 	int	create_cgi_process(pid_t& cgi_pid, int& write_to_cgi, int& read_from_cgi)
 	{
+		std::string CGI_exe_path = "./cgi/sample_cgi.py";
 		int	pipe_fd_to_cgi[2];
 		int	pipe_fd_from_cgi[2];
 		if (pipe(pipe_fd_to_cgi) < 0)
@@ -79,8 +80,10 @@ namespace
 			if (dup2(cgi_stdout, STDOUT_FILENO) < 0)
 				exit(1);
 			close(cgi_stdout);
-			char * const argv[] = { (char *)"./cgi/sample_cgi.py", (char *)0 };
-			execve("./cgi/sample_cgi.py", argv, NULL);
+			CGI_exe_path = "./cgi/sample_cgi.py";
+			//CGI_exe_path = "./test/negative_test/endless_body_cgi.py";
+			char * const argv[] = { (char *)CGI_exe_path.c_str(), (char *)0 };
+			execve(CGI_exe_path.c_str(), argv, NULL);
 			exit(0);
 		}
 		close(pipe_fd_to_cgi[0]);

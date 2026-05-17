@@ -29,7 +29,7 @@ class Server
 		ConnectionsTable	connections_table_;
 		const Config&		config_;
 		std::map<int, int>	listen_fd_port_map_;
-		static const int	TIMEOUT_SEC = 3;
+		static const int	TIMEOUT_SEC = 5;
 };
 
 #endif

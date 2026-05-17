@@ -1,11 +1,6 @@
 #include "ResponseBuilder.hpp"
 
-namespace
-{
-
-}
-
-void ResponseBuilder::build(const HttpRequest& req)
+void ResponseBuilder::build(const HTTPRequest& req)
 {
 	location_ = detect_loation(conf, port, req_path);
 	file_path_ = detect_file_path(location_,req_path);
@@ -31,4 +26,12 @@ bool ResponseBuilder::read_cgi(Connection* conn)
 	return false;
 }
 
-void ResponseBuilder::kill_cgi(Connection* conn) { cgi_.kill(conn); }
+void	ResponseBuilder::kill_cgi(Connection* conn)
+{
+	cgi_.kill(conn);
+}
+
+void	ResponseBuilder::build_cgi(HTTPResponse* res)
+{
+	cgi_.build(res);
+}

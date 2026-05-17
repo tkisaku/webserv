@@ -20,7 +20,7 @@ void	MockResponseBuilder::build(const HTTPRequest& req)
 		return ;
 	}
 	res_.body = "[RESPONSE]";
-	res_.body += req.body;
+	res_.body += (req.body + "\n");
 	step_ = BI_COMPLETE;
 }
 
@@ -33,7 +33,7 @@ void	MockResponseBuilder::build_error(const ProtcolError& e)
 	else
 	{
 		ss << http_err->status_code();
-		res_.body = "it's Error response!!" + ss.str();
+		res_.body = "it's Error response!!" + ss.str() + "\n";
 	}
 	step_ = BI_COMPLETE;
 }
@@ -133,14 +133,14 @@ bool	MockResponseBuilder::read_cgi(Connection* conn)
 	std::string	recieved_buf(rdbuf, rd_size);
 	Logger::debug() << "ResBuilder:recieved from cgi: " << recieved_buf;
 	cgi_rd_buf_ += recieved_buf;
-	if (rd_size > 0) // ここで読み切ったかのチェック
+	if (rd_size != 0) // ここで読み切ったかのチェック
 		return (false);
 	return (true);
 }
 
 void	MockResponseBuilder::build_cgi(void)
 {
-	res_.body = cgi_rd_buf_;
+	res_.body = (cgi_rd_buf_ + "\n");
 	step_ = BI_COMPLETE;
 }
 

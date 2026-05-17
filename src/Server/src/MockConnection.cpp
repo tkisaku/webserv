@@ -61,12 +61,12 @@ namespace
 		int	pipe_fd_to_cgi[2];
 		int	pipe_fd_from_cgi[2];
 		if (pipe(pipe_fd_to_cgi) < 0)
-			throw std::runtime_error("pipe() failed");
+			throw ProtcolError("pipe() failed");
 		if (pipe(pipe_fd_from_cgi) < 0)
-			throw std::runtime_error("pipe() failed");
+			throw ProtcolError("pipe() failed");
 		pid_t	pid = fork();
 		if (pid < 0)
-			throw std::runtime_error("fork() failed");
+			throw ProtcolError("fork() failed");
 		if (pid == 0)
 		{
 			close(pipe_fd_to_cgi[1]);
@@ -110,7 +110,7 @@ bool	MockResponseBuilder::write_cgi(Connection* conn)
 	{
 		if (errno == EAGAIN || errno == EWOULDBLOCK)
 			return (0);
-		throw std::runtime_error("cgi_write() failed");
+		throw ProtcolError("cgi_write() failed");
 	}
 	cgi_wt_offset_ += wr_size;
 	if (cgi_wt_offset_ < conn->req.body.length())
@@ -128,7 +128,7 @@ bool	MockResponseBuilder::read_cgi(Connection* conn)
 	{
 		if (errno == EAGAIN || errno == EWOULDBLOCK)
 			return (false);
-		throw (std::runtime_error("cgi read() failed"));
+		throw (ProtcolError("cgi read() failed"));
 	}
 	std::string	recieved_buf(rdbuf, rd_size);
 	Logger::debug() << "ResBuilder:recieved from cgi: " << recieved_buf;

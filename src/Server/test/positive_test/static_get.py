@@ -2,10 +2,10 @@
 import requests
 
 PORT = 8080
-BASE_URL = "http://127.0.0.1:{PORT}"
+BASE_URL = f"http://127.0.0.1:{PORT}"
 
 def	send_get_request():
-	url = "f{BASE_URL}/html/index.html"
+	url = f"{BASE_URL}/html/index.html"
 	params = {"name":"ikawamuk"}
 	try:
 		print(f"send GET request {url}")

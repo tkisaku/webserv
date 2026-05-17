@@ -20,7 +20,7 @@ void	MockResponseBuilder::build(const HTTPRequest& req)
 		return ;
 	}
 	res_.body = "[RESPONSE]";
-	res_.body += (req.body + "\n");
+	res_.body += req.body;
 	step_ = BI_COMPLETE;
 }
 
@@ -33,7 +33,7 @@ void	MockResponseBuilder::build_error(const ProtcolError& e)
 	else
 	{
 		ss << http_err->status_code();
-		res_.body = "it's Error response!!" + ss.str() + "\n";
+		res_.body = "it's Error response!!" + ss.str();
 	}
 	step_ = BI_COMPLETE;
 }
@@ -140,7 +140,7 @@ bool	MockResponseBuilder::read_cgi(Connection* conn)
 
 void	MockResponseBuilder::build_cgi(void)
 {
-	res_.body = (cgi_rd_buf_ + "\n");
+	res_.body = cgi_rd_buf_;
 	step_ = BI_COMPLETE;
 }
 

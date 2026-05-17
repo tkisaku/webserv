@@ -11,7 +11,7 @@ namespace
 {
 	std::string recieve(int fd)
 	{
-		static const std::size_t RECIEVE_BUF_SIZE = 10;
+		static const std::size_t RECIEVE_BUF_SIZE = 1000;
 		char recieveBuffer[RECIEVE_BUF_SIZE];
 		ssize_t recieve_size;
 		recieve_size = recv(fd, recieveBuffer, RECIEVE_BUF_SIZE, 0);
@@ -74,7 +74,7 @@ namespace
 {
 	void parse_request(HTTPRequestParser& parser, const std::string& message)
 	{
-		parser.feed(message.c_str());
+		parser.feed(message);
 	}
 
 	void build_response(MockResponseBuilder& builder, const HTTPRequest& req)

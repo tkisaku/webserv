@@ -49,9 +49,12 @@
 			timeout_request_transmission.py
 			halfway_request_transmission.py
 			idle_connection.py
+			huge_request.py
+			endless_request.py
 		io_cgi/
 			close_connection_while_cgi.py
 			endless_body_cgi.py
+			timeout_cgi.py
 		sending_response/
 			slow_response_reception.py
 			timeout_response_reception.py

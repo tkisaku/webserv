@@ -3,7 +3,7 @@ NAME	=	server_module
 SRCS	=	./src/server_main.cpp \
 			./src/Server.cpp \
 			./src/Server_process_state.cpp \
-			./src/ConnectionManager.cpp \
+			./src/ConnectionTable.cpp \
 			./src/MockConnection.cpp \
 			../Config/Config.cpp \
 			../Poller/Poller.cpp \

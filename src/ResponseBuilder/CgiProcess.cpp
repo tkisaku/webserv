@@ -49,7 +49,7 @@ void CgiProcess::launch(Connection* conn, std::string const& interp,
 
 		std::string dir = file_path.substr(0, file_path.rfind('/'));
 		std::string base = file_path.substr(file_path.rfind('/') + 1);
-		if (!dir.empty()) chdir(dir.c_str());
+		if (!dir.empty() && chdir(dir.c_str()) < 0) _exit(1);
 
 		char* argv[3];
 		argv[0] = const_cast<char*>(interp.c_str());

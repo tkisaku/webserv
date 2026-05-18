@@ -15,17 +15,17 @@ enum
 	WRITE = 1
 };
 
-
 namespace
 {
 char** toEnvp(HTTPRequest req)	// CGIの環境変数を作る関数。実装はモック。用実装
 {
 	static_cast<void>(req);
 	char** test = new char*[1];
-	test[1] = new char[1];
-	return test;
+test[0] = NULL;   // NULL 終端の envp → 環境変数なしで動作
+return test;
 }
 }  // namespace
+
 
 void CgiProcess::launch(Connection* conn, std::string const& interp,
 						std::string const& file_path)
@@ -70,7 +70,6 @@ void CgiProcess::launch(Connection* conn, std::string const& interp,
 	conn->cgi_read = stdoutPipe[READ];
 	fcntl(conn->cgi_read, F_SETFL, O_NONBLOCK);
 }
-
 
 bool CgiProcess::read(Connection* conn)
 {

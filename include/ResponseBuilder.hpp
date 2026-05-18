@@ -60,5 +60,4 @@ class ResponseBuilder
 	HTTPResponse& res_;
 };
 
-
 #endif

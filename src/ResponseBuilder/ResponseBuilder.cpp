@@ -6,8 +6,6 @@ void ResponseBuilder::build(const HTTPRequest& req)
 	file_path_ = detect_file_path(location_,req_path);
 }
 
-void ResponseBuilder::build_error(int error_status_code) {}
-
 void ResponseBuilder::launch_cgi(Connection* conn)
 {
 	step_ = BI_PROCESSING_CGI;

@@ -6,6 +6,7 @@
 #include "Config.hpp"
 #include "HTTPRequest.hpp"
 #include "HTTPResponse.hpp"
+#include "ServerExcept.hpp"
 
 struct Connection;
 typedef std::map<std::string, std::string> StrMap;
@@ -21,7 +22,7 @@ class ResponseBuilder
 	};
 	ResponseBuilder(HTTPResponse& res) : res_(res) {}
 	void build(const HTTPRequest& req);
-	void build_error(int error_status_code);
+	void build_error(const ProtcolError& e);
 	void launch_cgi(Connection* conn);
 	bool write_cgi(Connection* conn);
 	bool read_cgi(Connection* conn);

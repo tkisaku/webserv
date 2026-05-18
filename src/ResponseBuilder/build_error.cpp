@@ -38,6 +38,7 @@ namespace
 
 void    ResponseBuilder::build_error(const ProtcolError& e)
 {
+    
     try
     {
         build_timeout_error(res_, dynamic_cast<const TimeoutError&>(e));

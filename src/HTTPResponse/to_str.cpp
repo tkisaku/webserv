@@ -4,17 +4,7 @@
 
 #include "HTTPResponse.hpp"
 #include "HTTPStatusCode.hpp"
-
-namespace
-{
-template <typename T>
-std::string num_to_str(T Number)
-{
-	std::ostringstream ss;
-	ss << Number;
-	return ss.str();
-}
-}  // namespace
+#include "utils.hpp"
 
 std::string HTTPResponse::to_str()
 {

@@ -11,14 +11,16 @@ namespace
 {
 	std::string recieve(int fd)
 	{
-		static const std::size_t RECIEVE_BUF_SIZE = 10;
+		static const std::size_t RECIEVE_BUF_SIZE = 1000;
 		char recieveBuffer[RECIEVE_BUF_SIZE];
 		ssize_t recieve_size;
 		recieve_size = recv(fd, recieveBuffer, RECIEVE_BUF_SIZE, 0);
 		if (recieve_size < 0)
+		{
+			if (errno == EAGAIN || errno == EWOULDBLOCK)
+				return (std::string(""));
 			throw(ConnectionError("recv() failed or connection closed prematurely"));
-		if (recieve_size == 0)
-			throw(ConnectionError("recieved EOF"));
+		}
 		return (std::string(recieveBuffer, static_cast<std::size_t>(recieve_size)));
 	}
 }
@@ -28,9 +30,13 @@ void Server::process_state_(Connection* conn, int fired_fd)
 	switch (conn->state)
 	{
 		case (Connection::RECIEVING_REQUEST):
-			Logger::debug() << "recieving request";
-			process_recieving_request_(conn);
-			break;
+			if (conn->sock_fd == fired_fd)
+			{
+				Logger::debug() << "recieving request";
+				process_recieving_request_(conn);
+				break;
+			}
+			Logger::error() << "event from unexpect fd";
 		case (Connection::IO_CGI):
 			if (conn->cgi_write == fired_fd)
 			{
@@ -46,15 +52,20 @@ void Server::process_state_(Connection* conn, int fired_fd)
 			}
 			else if (conn->sock_fd == fired_fd)
 			{
+				// catch either of (EPOLLERR | EPOLLHUP | EPOLLRDHUP) nothing to do. just send a CGI response then close connection.
 				std::string message = recieve(fired_fd);
 				Logger::debug() << "unexpected message from socket fd while CGI: " << message;
 				break ;
 			}
 			throw std::logic_error("event from unexpect fd");
 		case (Connection::SENDING_RESPONSE):
-			Logger::debug() << "sending response";
-			process_sending_response_(conn);
-			break;
+			if (conn->sock_fd == fired_fd)
+			{
+				Logger::debug() << "sending response";
+				process_sending_response_(conn);
+				break;
+			}
+			Logger::error() << "event from unexpect fd";
 		default:
 			throw std::logic_error("unexpect state of Connection");
 	}
@@ -64,7 +75,7 @@ namespace
 {
 	void parse_request(HTTPRequestParser& parser, const std::string& message)
 	{
-		parser.feed(message.c_str());
+		parser.feed(message);
 	}
 
 	void build_response(MockResponseBuilder& builder, const HTTPRequest& req)
@@ -166,6 +177,7 @@ namespace
 {
 	void	build_cgi_response(MockResponseBuilder& builder)
 	{
+		Logger::debug() << "build CGI response";
 		builder.build_cgi();
 	}
 }
@@ -176,6 +188,7 @@ void Server::process_reading_cgi_(Connection* conn)
 	{
 		if (!conn->res_builder.read_cgi(conn))	// true is cgi done
 			return;
+		Logger::debug() << "reading CGI done";
 		close_cgi(connections_table_, conn);
 		build_cgi_response(conn->res_builder);
 	}
@@ -194,7 +207,12 @@ namespace
 	{
 		ssize_t sent_bytes =
 			::send(fd, message.c_str(), message.length(), MSG_NOSIGNAL);
-		if (sent_bytes < 0) throw(ConnectionError("failed to send()"));
+		if (sent_bytes < 0)
+		{
+			if (errno == EAGAIN || errno == EWOULDBLOCK)
+				return (0);
+			throw(ConnectionError("failed to send()"));
+		}
 		return (sent_bytes);
 	}
 

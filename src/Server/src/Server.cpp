@@ -1,5 +1,6 @@
 #include "Server.hpp"
 #include "Logger.hpp"
+#include "ServerExcept.hpp"
 
 #include <netinet/in.h>
 #include <sys/socket.h>
@@ -22,21 +23,37 @@ namespace
 		addr.sin_port = htons(port_number);
 	}
 
+	void	set_nonblocking(int fd)
+	{
+		int flags = fcntl(fd, F_GETFL, 0);
+		if (flags == -1)
+		{
+			close(fd);
+			throw std::runtime_error("fcntl() failed");
+		}
+		if (fcntl(fd, F_SETFL, flags | O_NONBLOCK) == -1)
+		{
+			close(fd);
+			throw std::runtime_error("fcntl() failed");
+		}
+	}
+
 	int	open_listen_sock_fd(unsigned short port_number)
 	{
 		int	fd = socket(PF_INET, SOCK_STREAM, IPPROTO_TCP);
 		if (fd < 0)
-			throw std::runtime_error("socket() failed");
+			throw SystemError("socket() failed");
+		set_nonblocking(fd);
 		int opt = 1;
 		if (setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt)) < 0)
-			throw std::runtime_error("setsockopt() failed");
+			throw SystemError("setsockopt() failed");
 		struct sockaddr_in	addr;
 		init_socket_address(addr, port_number);
 		if (bind(fd, reinterpret_cast<struct sockaddr *>(&addr), sizeof(addr)) < 0)
-			throw std::runtime_error("bind() failed");
+			throw SystemError("bind() failed");
 		static const std::size_t MAX_PENDING = 5;
 		if (listen(fd, MAX_PENDING) < 0)
-			throw std::runtime_error("listen() failed");
+			throw SystemError("listen() failed");
 		return (fd);
 	}
 }
@@ -54,7 +71,7 @@ Server::Server(const Config& config)
 			poller_.add(listen_sock_fd, Poller::READ);
 		}
 	}
-	catch (std::runtime_error& e)
+	catch (SystemError& e)
 	{
 		for (std::map<int, int>::iterator it = listen_fd_port_map_.begin(); it != listen_fd_port_map_.end(); ++it)
 			close(it->second);
@@ -70,21 +87,6 @@ Server::~Server()
 
 namespace
 {
-	void	set_nonblocking(int fd)
-	{
-		int flags = fcntl(fd, F_GETFL, 0);
-		if (flags == -1)
-		{
-			close(fd);
-			throw std::runtime_error("fcntl() failed");
-		}
-		if (fcntl(fd, F_SETFL, flags | O_NONBLOCK) == -1)
-		{
-			close(fd);
-			throw std::runtime_error("fcntl() failed");
-		}
-	}
-
 	int	accept_connection_fd(int listen_fd)
 	{
 		try
@@ -140,18 +142,21 @@ void	Server::handle_fired_fd(int fd)
 	std::map<int, int>::const_iterator it = listen_fd_port_map_.find(fd);
 	if (it != listen_fd_port_map_.end())
 	{
+		Logger::debug() << "listen socket fired";
 		Connection*	new_conection = accept_new_connection(fd, it->second);
 		if (!new_conection)
 			return ;
 		connections_table_.add(new_conection, new_conection->sock_fd, Poller::READ);
 		new_conection->last_fired_time = std::time(NULL);
+		Logger::debug() << "updated last_fired_time:" << std::ctime(&new_conection->last_fired_time);
 		return ;
 	}
 	if (connections_table_.connections_map().find(fd) != connections_table_.connections_map().end())
 	{
 		Connection*	fired_conection = connections_table_.connections_map().at(fd);
-		fired_conection->last_fired_time = std::time(NULL);
 		Logger::debug() << "recieve event from fd:" << fd << " sock fd:" << fired_conection->sock_fd << " port:" << fired_conection->port_number;
+		fired_conection->last_fired_time = std::time(NULL);
+		Logger::debug() << "updated last_fired_time:" << std::ctime(&fired_conection->last_fired_time);
 		try
 		{
 			process_state_(fired_conection, fd);

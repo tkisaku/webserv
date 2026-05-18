@@ -16,6 +16,18 @@ const size_t CLIENT_MAX_URI_SIZE = 8 * 1024;			// 8KB
 const size_t CLIENT_MAX_HEADER_SIZE = 8 * 1024;			// 8KB
 const size_t CLIENT_MAX_BODY_SIZE = 100 * 1024 * 1024;	// 100MB
 
+static const std::string	PhaseStateString[] = {
+	"PS_METHOD_AND_SP",
+	"PS_REQUEST_TARGET_AND_SP",
+	"PS_HTTP_VERSION_AND_CRLF",
+	"PS_FIELD_LINE_START",
+	"PS_FIELD_LINE_NAME_AND_COLON",
+	"PS_FIELD_LINE_VALUE_AND_CRLF",
+	"PS_BODY_START",
+	"PS_BODY",
+	"PS_COMPLETE"
+};
+
 class HTTPRequestParser
 {
 	public:
@@ -32,6 +44,7 @@ class HTTPRequestParser
 				  // sufficiently.
 		PS_COMPLETE
 	};
+	
 
 	HTTPRequestParser(HTTPRequest &req);
 	~HTTPRequestParser();

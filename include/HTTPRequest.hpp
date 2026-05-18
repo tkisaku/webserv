@@ -21,7 +21,7 @@ class FileStream
 
 struct HTTPRequest
 {
-	~HTTPRequest();
+	// ~HTTPRequest();
 
 	std::string method;
 	std::string path;

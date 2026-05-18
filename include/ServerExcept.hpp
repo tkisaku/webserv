@@ -13,6 +13,7 @@ class TimeoutError: public ProtcolError
 {
 	public:
 		TimeoutError(const std::string& msg, double to_sec): ProtcolError(msg), timeout_sec_(to_sec) {}
+		virtual ~TimeoutError() = 0;
 		double	timeout_sec(void) const { return (timeout_sec_); }
 	private:
 		double	timeout_sec_;

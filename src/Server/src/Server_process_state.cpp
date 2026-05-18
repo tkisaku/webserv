@@ -83,10 +83,10 @@ namespace
 		builder.build(req);
 	}
 
-	void build_error_response(Connection* conn, const ProtcolError& e)
+	void build_error_response(const Config& conf, Connection* conn, const ProtcolError& e)
 	{
-		
-		conn->res_builder.build_error(e);
+		const std::map<int, std::string>	error_pages = conf.servers().at(conn->port_number).error_pages();
+		conn->res_builder.build_error(error_pages, e);
 	}
 
 	void launch_cgi(Connection* conn, ConnectionsTable& manager)
@@ -140,7 +140,7 @@ void Server::process_recieving_request_(Connection* conn)
 	catch (const ProtcolError& e)
 	{
 		Logger::error() << e.what();
-		build_error_response(conn, e);
+		build_error_response(config_, conn, e);
 	}
 	process_to_SENDING_RESPONSE(conn, poller_);
 }
@@ -167,7 +167,7 @@ void Server::process_writing_cgi_(Connection* conn)
 	catch (const ProtcolError& e)
 	{
 		Logger::debug() << "CGI write throw " << e.what();
-		build_error_response(conn, e);
+		build_error_response(config_, conn, e);
 	}
 	close_cgi(connections_table_, conn);
 	process_to_SENDING_RESPONSE(conn, poller_);
@@ -196,7 +196,7 @@ void Server::process_reading_cgi_(Connection* conn)
 	{
 		Logger::error() << "CGI read throw " << e.what();
 		close_cgi(connections_table_, conn);
-		build_error_response(conn, e);
+		build_error_response(config_, conn, e);
 	}
 	process_to_SENDING_RESPONSE(conn, poller_);
 }
@@ -263,7 +263,7 @@ void	Server::handle_timeout_connection(Connection* timeout_conn, std::vector<int
 	{
 		case (Connection::RECIEVING_REQUEST):
 			Logger::debug() << "timeout state is RECIEVING_REQUEST";
-			build_error_response(timeout_conn, ClientTimeoutError(TIMEOUT_SEC));
+			build_error_response(config_, timeout_conn, ClientTimeoutError(TIMEOUT_SEC));
 			process_to_SENDING_RESPONSE(timeout_conn, poller_);
 			timeout_conn->last_fired_time = std::time(NULL);
 			break ;
@@ -273,7 +273,7 @@ void	Server::handle_timeout_connection(Connection* timeout_conn, std::vector<int
 			delete_list.push_back(timeout_conn->cgi_write);
 			timeout_conn->res_builder.kill_cgi(timeout_conn);
 			Logger::debug() << "killed CGI process";
-			build_error_response(timeout_conn, CGITimeoutError(TIMEOUT_SEC));
+			build_error_response(config_, timeout_conn, CGITimeoutError(TIMEOUT_SEC));
 			process_to_SENDING_RESPONSE(timeout_conn, poller_);
 			timeout_conn->last_fired_time = std::time(NULL);
 			break ;

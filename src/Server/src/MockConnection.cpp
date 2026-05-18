@@ -24,7 +24,7 @@ void	MockResponseBuilder::build(const HTTPRequest& req)
 	step_ = BI_COMPLETE;
 }
 
-void	MockResponseBuilder::build_error(const ProtcolError& e)
+void	MockResponseBuilder::build_error(const std::map<int, std::string>& error_pages, const ProtcolError& e)
 {
 	std::stringstream	ss;
 	const HTTPError*	http_err = dynamic_cast<const HTTPError*>(&e);
@@ -34,6 +34,9 @@ void	MockResponseBuilder::build_error(const ProtcolError& e)
 	{
 		ss << http_err->status_code();
 		res_.body = "it's Error response!!" + ss.str();
+		std::map<int, std::string>::const_iterator	it = error_pages.find(http_err->status_code());
+		if (it != error_pages.end())
+			res_.body += ("error page path:" + it->second);
 	}
 	step_ = BI_COMPLETE;
 }

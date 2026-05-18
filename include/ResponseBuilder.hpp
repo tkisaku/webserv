@@ -22,7 +22,7 @@ class ResponseBuilder
 	};
 	ResponseBuilder(HTTPResponse& res) : res_(res) {}
 	void build(const HTTPRequest& req);
-	void build_error(const ProtcolError& e);
+	void build_error(const std::map<int, std::string>& error_pages, const ProtcolError& e);
 	void launch_cgi(Connection* conn);
 	bool write_cgi(Connection* conn);
 	bool read_cgi(Connection* conn);

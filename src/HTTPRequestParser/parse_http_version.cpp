@@ -5,6 +5,9 @@ static const int VERSIONS_COUNT = 2;
 
 void HTTPRequestParser::parse_HTTP_VERSION_AND_CRLF()
 {
+	if (phase != PS_HTTP_VERSION_AND_CRLF)
+		throw HTTPError(SC_INTERNAL_SERVER_ERROR);
+
 	int invalid_count = 0;
 
 	for (size_t i = 0; i < VERSIONS_COUNT; ++i)

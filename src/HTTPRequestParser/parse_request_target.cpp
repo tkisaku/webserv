@@ -48,6 +48,7 @@ bool isQueryStr(const std::string& queryStr)
 
 void HTTPRequestParser::parse_REQUEST_TARGET_AND_SP()
 {
+	if (phase != PS_REQUEST_TARGET_AND_SP) throw HTTPError(SC_INTERNAL_SERVER_ERROR);
 	std::string::size_type sp_pos = tmpToken.find(' ');
 	if (sp_pos == std::string::npos) return;
 	if (sp_pos > CLIENT_MAX_URI_SIZE) throw HTTPError(SC_URI_TOO_LONG);

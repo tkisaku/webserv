@@ -9,7 +9,6 @@
 #include "HTTPRequestParser.hpp"
 #include "utils.hpp"
 
-
 // POST /dummy-content.html HTTP/1.0
 // key: value
 // Content-Length: 4
@@ -35,7 +34,7 @@ TEST(HTTPRequestIntegration, Basic)
 			{"C", HTTPRequestParser::PS_FIELD_LINE_NAME_AND_COLON},
 			{"ontent-Length:", HTTPRequestParser::PS_FIELD_LINE_VALUE_AND_CRLF},
 			{" 4\r\n", HTTPRequestParser::PS_FIELD_LINE_START},
-			{"\r\n", HTTPRequestParser::PS_BODY_START},
+			{"\r\n", HTTPRequestParser::PS_BODY},
 			// body
 			{"b", HTTPRequestParser::PS_BODY},
 			{"ody", HTTPRequestParser::PS_COMPLETE},

@@ -142,7 +142,7 @@ INSTANTIATE_TEST_SUITE_P(
 
 TEST_F(HTTPRequestFieldLineFixture, EndOfHeaders)
 {
-	AssertSet set = {"\r\n", HTTPRequestParser::PS_BODY_START};
+	AssertSet set = {"\r\n", HTTPRequestParser::PS_COMPLETE};
 	assertFeedingSet(req_p, set);
 }
 
@@ -150,7 +150,7 @@ TEST_F(HTTPRequestFieldLineFixture, Multiple)
 {
 	req_p.feed("Host: example.com\r\n");
 	req_p.feed("Content-Type: text/plain\r\n");
-	EXPECT_EQ(req_p.feed("\r\n"), HTTPRequestParser::PS_BODY_START);
+	EXPECT_EQ(req_p.feed("\r\n"), HTTPRequestParser::PS_COMPLETE);
 
 	ASSERT_GT(req.headers.count("host"), 0u);
 	EXPECT_EQ(req.headers.at("host"), "example.com");
@@ -175,7 +175,7 @@ TEST_F(HTTPRequestFieldLineFixture, DuplicateKey)
 {
 	req_p.feed("Accept: text/html\r\n");
 	req_p.feed("Accept: application/json\r\n");
-	EXPECT_EQ(req_p.feed("\r\n"), HTTPRequestParser::PS_BODY_START);
+	EXPECT_EQ(req_p.feed("\r\n"), HTTPRequestParser::PS_COMPLETE);
 
 	ASSERT_GT(req.headers.count("accept"), 0u);
 	EXPECT_EQ(req.headers.at("accept"), "text/html,application/json");

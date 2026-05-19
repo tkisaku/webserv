@@ -1,15 +1,19 @@
+#include <pthread.h>
+
+#include "HTTPError.hpp"
 #include "HTTPRequestParser.hpp"
 #include "HTTPStatusCode.hpp"
 
-HTTPRequestParser::PhaseState HTTPRequestParser::feed(const std::string &data)
+HTTPRequestParser::PhaseState HTTPRequestParser::feed(const std::string& data)
 {
 	try
 	{
-		HTTPRequestParser::PhaseState prevPhase;
-
+		if (data.empty() && phase != PS_COMPLETE)
+			throw HTTPError(SC_BAD_REQUEST);
 		tmpToken += data;
 
-		while (phase != HTTPRequestParser::PS_COMPLETE && !tmpToken.empty())
+		HTTPRequestParser::PhaseState prevPhase;
+		while (phase != HTTPRequestParser::PS_COMPLETE)
 		{
 			prevPhase = phase;
 			switch (phase)

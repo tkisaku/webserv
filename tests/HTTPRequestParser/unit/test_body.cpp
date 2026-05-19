@@ -101,6 +101,5 @@ TEST_F(HTTPRequestBody, ExceedsMaxBodySize)
 	std::ostringstream oss;
 	oss << "POST / HTTP/1.0\r\nContent-Length: " << (CLIENT_MAX_BODY_SIZE + 1)
 		<< "\r\n\r\n";
-	req_p.feed(oss.str());
-	EXPECT_THROW(req_p.feed("x"), HTTPError);
+	EXPECT_THROW(req_p.feed(oss.str()), HTTPError);
 }

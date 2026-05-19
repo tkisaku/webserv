@@ -18,6 +18,7 @@ SRCS	=	./src/server_main.cpp \
 			../HTTPRequestParser/parse_request_target.cpp \
 			../HTTPRequestParser/utils.cpp \
 			../utils/to_lower.cpp \
+			../utils/is_ows.cpp \
 			../HTTPStatusCode/HTTPStatusCode.cpp \
 
 VPATH	=	./src \
@@ -30,7 +31,8 @@ VPATH	=	./src \
 			: ../HTTPStatusCode \
 
 INCDIRS	=	../../include \
-			./include
+			./include \
+			../utils
 
 INC_FLAGS = $(patsubst %, -I%, $(INCDIRS))
 

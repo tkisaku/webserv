@@ -1,9 +1,9 @@
 #ifndef WEBSERV_UTILS_HPP
 #define WEBSERV_UTILS_HPP
 
-#include <algorithm>
-#include <string>
-
+# include <algorithm>
+# include <string>
+# include <sstream>
 std::string toLower(const std::string &input);
 
 bool is_ows(char c);
@@ -16,7 +16,7 @@ void remove_suffix(std::string &s, Pred target);
 template <typename T>
 std::string num_to_str(T Number);
 
-#include "trim.tpp"
-#include "num_to_str.tpp"
+# include "trim.tpp"
+# include "num_to_str.tpp"
 
 #endif

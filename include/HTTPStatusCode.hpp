@@ -57,7 +57,7 @@ enum HTTPStatusCode
 	// SC_NOT_IMPLEMENTED       = 501,
 	SC_BAD_GATEWAY           = 502,
 	SC_SERVICE_UNAVAILABLE   = 503,
-	SC_GATEWAY_TIMEOUT       = 504,
+	SC_GATEWAY_TIMEOUT       = 504
 	// SC_HTTP_VER_NOT_SUPP     = 505,
 };
 

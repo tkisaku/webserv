@@ -1,12 +1,16 @@
 #include <iostream>
 #include <vector>
 
+#include "HTTPError.hpp"
 #include "HTTPRequestParser.hpp"
+#include "HTTPStatusCode.hpp"
 static const char* METHODS[] = {"GET", "POST", "DELETE"};
 static const int METHODS_COUNT = 3;
 
 void HTTPRequestParser::parse_METHOD_AND_SP()
 {
+	if (phase != PS_METHOD_AND_SP) throw HTTPError(SC_INTERNAL_SERVER_ERROR);
+
 	int invalid_count = 0;
 	for (size_t i = 0; i < METHODS_COUNT; ++i)
 	{

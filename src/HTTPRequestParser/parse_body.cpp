@@ -13,6 +13,7 @@
 
 void HTTPRequestParser::parse_BODY_START()
 {
+	if (phase != PS_BODY_START) throw HTTPError(SC_INTERNAL_SERVER_ERROR);
 	if (contentLength == 0 || req.method != "POST")
 	{
 		phase = PS_COMPLETE;
@@ -53,6 +54,7 @@ std::string create_tmp_path()
 
 void HTTPRequestParser::parse_BODY()
 {
+	if (phase != PS_BODY) throw HTTPError(SC_INTERNAL_SERVER_ERROR);
 	if (req.absolute_body_path.empty())
 		req.absolute_body_path = create_tmp_path();
 	if (!ofs.is_open())

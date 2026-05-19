@@ -36,7 +36,7 @@ void Server::process_state_(Connection* conn, int fired_fd)
 				process_recieving_request_(conn);
 				break;
 			}
-			Logger::error() << "event from unexpect fd";
+			throw std::logic_error("event from unexpect fd");
 		case (Connection::IO_CGI):
 			if (conn->cgi_write == fired_fd)
 			{
@@ -65,7 +65,7 @@ void Server::process_state_(Connection* conn, int fired_fd)
 				process_sending_response_(conn);
 				break;
 			}
-			Logger::error() << "event from unexpect fd";
+			throw std::logic_error("event from unexpect fd");
 		default:
 			throw std::logic_error("unexpect state of Connection");
 	}
@@ -250,14 +250,14 @@ void	Server::process_timeout_connections_(void)
 		if (is_timeout(it->second, static_cast<double>(TIMEOUT_SEC)))
 		{
 			Logger::debug() << "fd: " << it->first << " is timeout";
-			handle_timeout_connection(it->second, delete_list);
+			handle_timeout_connection_(it->second, delete_list);
 		}
 	}
 	for (std::vector<int>::iterator it = delete_list.begin(); it != delete_list.end(); ++it)
 		connections_table_.remove(*it);
 }
 
-void	Server::handle_timeout_connection(Connection* timeout_conn, std::vector<int>& delete_list)
+void	Server::handle_timeout_connection_(Connection* timeout_conn, std::vector<int>& delete_list)
 {
 	switch (timeout_conn->state)
 	{

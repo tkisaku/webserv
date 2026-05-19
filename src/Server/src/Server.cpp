@@ -127,7 +127,7 @@ void	Server::start(void)
 		{
 			std::vector<int>	fired_fd_arr = poller_.poll(0);
 			for (std::vector<int>::iterator it = fired_fd_arr.begin(); it != fired_fd_arr.end(); it++)
-				handle_fired_fd(*it);
+				handle_fired_fd_(*it);
 			process_timeout_connections_();
 		}
 	}
@@ -137,7 +137,7 @@ void	Server::start(void)
 	}
 }
 
-void	Server::handle_fired_fd(int fd)
+void	Server::handle_fired_fd_(int fd)
 {
 	std::map<int, int>::const_iterator it = listen_fd_port_map_.find(fd);
 	if (it != listen_fd_port_map_.end())

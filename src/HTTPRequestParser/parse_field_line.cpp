@@ -110,7 +110,6 @@ void set_cookie_header(std::vector<std::string> &cookie_headers,
 
 }  // namespace
 
-// REFACT:
 void HTTPRequestParser::storeField(const std::string &name,
 								   const std::string &value)
 {

@@ -1,29 +1,11 @@
 SRCS = \
-src/HTTPRequest/ofc.cpp \
-src/HTTPRequestParser/feed.cpp \
-src/HTTPRequestParser/parse_body.cpp \
-src/HTTPRequestParser/parse_field_line.cpp \
-src/HTTPRequestParser/parse_http_version.cpp \
-src/HTTPRequestParser/parse_method.cpp \
-src/HTTPRequestParser/parse_request_target.cpp \
 src/HTTPRequestParser/parser_ocf.cpp \
-src/HTTPRequestParser/utils.cpp \
-src/HTTPResponse/to_str.cpp \
 src/HTTPStatusCode/HTTPStatusCode.cpp \
-src/Logger/Logger.cpp \
-src/Poller/Poller.cpp \
-src/Config/Config.cpp \
-src/main.cpp \
-src/utils/to_lower.cpp \
 src/utils/is_ows.cpp
 
 TEST_SRCS = \
-tests/HTTPRequestParser/integration/test_invalid_requests.cpp \
-tests/HTTPRequestParser/integration/test_valid_requests.cpp \
-tests/HTTPRequestParser/test_http_request_utils.cpp \
-tests/HTTPRequestParser/unit/test_body.cpp \
-tests/HTTPRequestParser/unit/test_field_line.cpp \
-tests/HTTPRequestParser/unit/test_http_version.cpp \
-tests/HTTPRequestParser/unit/test_method.cpp \
-tests/HTTPRequestParser/unit/test_request_target.cpp \
-tests/HTTPResponse/test_to_str.cpp \
+tests/CgiProcess/test_cgi_process_unit.cpp \
+tests/CgiProcess/test_cgi_process_integration.cpp \
+src/Connection/Connection.cpp \
+src/ResponseBuilder/ResponseBuilder.cpp \
+src/ResponseBuilder/CgiProcess.cpp \

@@ -30,4 +30,4 @@ struct Connection
 		size_t				sending_offset;
 };
 
-#endif;
+#endif

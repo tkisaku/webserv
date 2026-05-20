@@ -1,6 +1,6 @@
 #include <string>
 
-std::string escape_str(const std::string &s)
+std::string escape_crlf(const std::string &s)
 {
 	std::string out;
 	for (size_t i = 0; i < s.size(); i++)

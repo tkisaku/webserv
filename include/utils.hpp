@@ -5,5 +5,6 @@
 #include <string>
 
 std::string toLower(const std::string &input);
+std::string escape_str(const std::string &str);
 
 #endif

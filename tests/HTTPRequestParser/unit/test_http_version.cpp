@@ -4,6 +4,7 @@
 #include "HTTPRequest.hpp"
 #include "HTTPRequestParser.hpp"
 #include "HTTPStatusCode.hpp"
+#include "utils.hpp"
 
 struct HTTPVersionParam
 {
@@ -22,7 +23,7 @@ struct HTTPVersionErrorParam
 
 void PrintTo(const HTTPVersionParam& p, std::ostream* os)
 {
-	*os << "\"" << escapeStr(p.input) << "\"";
+	*os << "\"" << escape_str(p.input) << "\"";
 }
 
 class HTTPRequestHTTPVersionTest

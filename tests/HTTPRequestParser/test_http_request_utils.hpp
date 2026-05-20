@@ -30,7 +30,6 @@ class HTTPRequestParserFixture : public ::testing::TestWithParam<T>
 	HTTPRequestParser req_p{req};
 };
 
-std::string escapeStr(const std::string& s);
 void assertFeedingSet(HTTPRequestParser& req_p, const AssertSet& set);
 void assertFeedingSets(HTTPRequestParser& req_p, std::vector<AssertSet> steps);
 

@@ -19,6 +19,7 @@ SRCS	=	./src/server_main.cpp \
 			../HTTPRequestParser/utils.cpp \
 			../utils/to_lower.cpp \
 			../utils/is_ows.cpp \
+			../utils/escape_crlf.cpp \
 			../HTTPStatusCode/HTTPStatusCode.cpp \
 
 VPATH	=	./src \

@@ -5,6 +5,7 @@
 # include <string>
 # include <sstream>
 std::string toLower(const std::string &input);
+std::string escape_str(const std::string &str);
 
 bool is_ows(char c);
 

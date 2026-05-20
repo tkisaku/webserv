@@ -6,6 +6,7 @@
 #include "Logger.hpp"
 #include "Server.hpp"
 #include "ServerExcept.hpp"
+#include "utils.hpp"
 
 namespace
 {
@@ -123,7 +124,7 @@ void Server::process_recieving_request_(Connection* conn)
 	try
 	{
 		std::string message = recieve(conn->sock_fd);
-		Logger::debug() << "recieved message:" << message;
+		Logger::debug() << "recieved message:" << escape_str(message);
 		parse_request(conn->req_parser, message);
 		if (!is_parse_complete(conn)) return;
 		Logger::debug() << "parse completed";

@@ -1,4 +1,10 @@
 #!/bin/python3
+
+"""
+なんかうまい具合にテスト作れなかった。
+カーネルバッファを小さく仕様としてもOSが勝手に数KBにしてしまうよう
+"""
+
 import socket
 import time
 

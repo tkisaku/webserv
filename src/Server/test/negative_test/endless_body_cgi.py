@@ -1,3 +1,4 @@
+#!/bin/python3
 """This test is useless for MockResbuilder
 
 this is cgi program
@@ -6,7 +7,7 @@ use this script instead of ../../cgi/sample_cgi.py.
 and use client program ../positive_test/cgi_get.py
 """
 
-#!/bin/python3
+
 import time
 import sys
 import os

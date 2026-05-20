@@ -147,6 +147,7 @@ bool	MockResponseBuilder::read_cgi(Connection* conn)
 void	MockResponseBuilder::build_cgi(void)
 {
 	res_.body = cgi_rd_buf_;
+	//res_.body = std::string(10 * 1024 * 1024, 'A');
 	step_ = BI_COMPLETE;
 }
 

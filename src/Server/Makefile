@@ -41,7 +41,7 @@ OBJDIR	=	obj
 OBJS	= $(addprefix $(OBJDIR)/, $(notdir $(SRCS:.cpp=.o)))
 
 CXX		=	c++
-CXXFLUG	=	$(INC_FLAGS) -Wall -Werror -Wextra -std=c++98 -pedantic-errors
+CXXFLUG	=	$(INC_FLAGS) -Wall -Werror -Wextra -std=c++98 -pedantic-errors -g -O0 -fsanitize=address
 RM		=	rm -f
 RMDIR	=	rm -rf
 

@@ -23,6 +23,7 @@ tests/HTTPRequestParser/integration/test_invalid_requests.cpp \
 tests/HTTPRequestParser/integration/test_valid_requests.cpp \
 tests/HTTPRequestParser/test_http_request_utils.cpp \
 tests/HTTPRequestParser/unit/test_body.cpp \
+tests/HTTPRequestParser/unit/test_eof.cpp \
 tests/HTTPRequestParser/unit/test_field_line.cpp \
 tests/HTTPRequestParser/unit/test_http_version.cpp \
 tests/HTTPRequestParser/unit/test_method.cpp \

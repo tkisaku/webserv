@@ -15,8 +15,8 @@ class HTTPRequestBody : public HTTPRequestParserBase
 
 TEST_F(HTTPRequestBody, NoBodyForGet)
 {
-	advanceTo(req_p, HTTPRequestParser::PS_BODY_START);
-	EXPECT_EQ(req_p.feed("\r\n"), HTTPRequestParser::PS_COMPLETE);
+	advanceTo(req_p, HTTPRequestParser::PS_FIELD_LINE_VALUE_AND_CRLF);
+	EXPECT_EQ(req_p.feed("\r\n\r\n"), HTTPRequestParser::PS_COMPLETE);
 	EXPECT_TRUE(req.absolute_body_path.empty());
 }
 

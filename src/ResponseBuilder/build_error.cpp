@@ -15,7 +15,7 @@ namespace
     {
         if (dynamic_cast<const ClientTimeoutError*>(&e))
             res.status_code = SC_REQUEST_TIMEOUT;
-        else if (dynamic_cast<const CGITimeoutError*>(&e))
+        else if (dynamic_cast<const ServerTimeoutError*>(&e))
             res.status_code = SC_GATEWAY_TIMEOUT;
         else
             throw std::logic_error("unknown timeout error");

@@ -273,7 +273,7 @@ void	Server::handle_timeout_connection_(Connection* timeout_conn, std::vector<in
 			delete_list.push_back(timeout_conn->cgi_write);
 			timeout_conn->res_builder.kill_cgi(timeout_conn);
 			Logger::debug() << "killed CGI process";
-			build_error_response(config_, timeout_conn, CGITimeoutError(TIMEOUT_SEC));
+			build_error_response(config_, timeout_conn, ServerTimeoutError(TIMEOUT_SEC));
 			process_to_SENDING_RESPONSE(timeout_conn, poller_);
 			timeout_conn->last_fired_time = std::time(NULL);
 			break ;

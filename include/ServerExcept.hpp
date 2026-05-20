@@ -27,10 +27,10 @@ class ClientTimeoutError: public TimeoutError
 		ClientTimeoutError(double to_sec):TimeoutError("Client timeout", to_sec) {}
 };
 
-class CGITimeoutError: public TimeoutError
+class ServerTimeoutError: public TimeoutError
 {
 	public:
-		CGITimeoutError(double to_sec):TimeoutError("CGI timeout", to_sec) {}
+		ServerTimeoutError(double to_sec):TimeoutError("Server timeout", to_sec) {}
 };
 
 class ConnectionError: public std::runtime_error

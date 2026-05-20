@@ -23,7 +23,7 @@ struct HTTPVersionErrorParam
 
 void PrintTo(const HTTPVersionParam& p, std::ostream* os)
 {
-	*os << "\"" << escape_str(p.input) << "\"";
+	*os << "\"" << escape_crlf(p.input) << "\"";
 }
 
 class HTTPRequestHTTPVersionTest

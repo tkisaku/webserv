@@ -9,7 +9,7 @@ void assertFeedingSet(HTTPRequestParser& req_p, const AssertSet& set)
 {
 	if (set.reqStr.empty()) return;
 	HTTPRequestParser::PhaseState cur = req_p.feed(set.reqStr);
-	SCOPED_TRACE("string: \"" + escape_str(set.reqStr) + "\"");
+	SCOPED_TRACE("string: \"" + escape_crlf(set.reqStr) + "\"");
 	ASSERT_EQ(cur, set.nextPhase);
 }
 

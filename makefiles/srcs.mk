@@ -16,6 +16,7 @@ src/Config/Config.cpp \
 src/main.cpp \
 src/utils/to_lower.cpp \
 src/utils/is_ows.cpp
+src/utils/escape_crlf.cpp \
 
 TEST_SRCS = \
 tests/HTTPRequestParser/integration/test_invalid_requests.cpp \

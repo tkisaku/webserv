@@ -108,13 +108,13 @@ class ArrayParser: public IParser
 			expect(cur, end, "[");
 			if (expect(cur, end, "]"))
 				return (new JSONArray());
-			std::vector<IJSONValue*>	elements;
+			std::vector<IJSONValue*>	*elements = new std::vector<IJSONValue*>;
 			while (cur != end)
 			{
 				try
 				{
 					IJSONValue* val = (*valueP)(cur, end);
-					elements.push_back(val);
+					elements->push_back(val);
 				}
 				catch (std::runtime_error& e)
 				{
@@ -131,11 +131,12 @@ class ArrayParser: public IParser
 			return (new JSONArray(elements));
 		}
 	private:
-		void cleanup(std::vector<IJSONValue*>& v) const
+		void cleanup(std::vector<IJSONValue*>* v) const
 		{
-			for (std::vector<IJSONValue*>::iterator it = v.begin(); it != v.end(); ++it)
+			for (std::vector<IJSONValue*>::iterator it = v->begin(); it != v->end(); ++it)
 				delete *it;
-			v.clear();
+			v->clear();
+			delete v;
 		}
 		const IParser*	valueP;
 };
@@ -150,7 +151,7 @@ class ObjectParser: public IParser
 			expect(cur, end, "{");
 			if (expect(cur, end, "}"))
 				return (new JSONObject);
-			std::map<std::string, IJSONValue*>	members;
+			std::map<std::string, IJSONValue*>	*members = new std::map<std::string, IJSONValue*>;
 			while (cur != end)
 			{
 				JSONString*	key = 0;
@@ -162,7 +163,7 @@ class ObjectParser: public IParser
 						throw std::runtime_error("syntax error: expected ':'");
 					}
 					IJSONValue* val = (*valueP)(cur, end);
-					members[key->data()] = val;
+					(*members)[key->data()] = val;
 					delete (key);
 				}
 				catch (std::runtime_error& e)
@@ -181,13 +182,14 @@ class ObjectParser: public IParser
 			return (new JSONObject(members));
 		}
 	private:
-		void cleanup(std::map<std::string, IJSONValue*>& m) const
+		void cleanup(std::map<std::string, IJSONValue*>* m) const
 		{
-			for (std::map<std::string, IJSONValue*>::iterator it = m.begin(); it != m.end(); ++it)
+			for (std::map<std::string, IJSONValue*>::iterator it = m->begin(); it != m->end(); ++it)
 			{
 				delete it->second;
 			}
-			m.clear();
+			m->clear();
+			delete m;
 		}
 		const StringParser*	stringP;
 		const IParser*		valueP;

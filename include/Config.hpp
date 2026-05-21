@@ -72,6 +72,8 @@ class Config
 		~Config() { delete conf_json_value_;}
 		const std::map<int, ServerConf>&	servers(void) const { return (servers_); }
 	private:
+		Config(const Config&);
+		Config&	operator=(const Config&);
 		std::map<int, ServerConf>	servers_;
 		const IJSONValue*			conf_json_value_;
 };

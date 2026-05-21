@@ -12,8 +12,8 @@ namespace
 {
 	IJSONValue*	find_key(const JSONObject& obj, const std::string& key)
 	{
-		std::map<std::string, IJSONValue*>::const_iterator it = obj.data().find(key);
-		if (it == obj.data().end())
+		std::map<std::string, IJSONValue*>::const_iterator it = obj.data()->find(key);
+		if (it == obj.data()->end())
 			return (NULL);
 		return (it->second);
 	}
@@ -35,27 +35,33 @@ namespace
 Config::Config(const IJSONValue* conf_json_value)
 :conf_json_value_(conf_json_value)
 {
-	const JSONObject*	obj = dynamic_cast<const JSONObject*>(conf_json_value);
-	if (!obj)
-		throw std::invalid_argument("invalid config");
-	JSONArray* server_obj_array = dynamic_cast<JSONArray*>(expect_key(*obj, "servers"));
-	if (!server_obj_array)
-		throw std::invalid_argument("incvalid value in \"servers\"");
-	for (std::vector<IJSONValue*>::const_iterator it = server_obj_array->data().begin(); it != server_obj_array->data().end(); ++it)
+	try
 	{
-		JSONObject* serv_obj = dynamic_cast<JSONObject*>(*it);
-		if (!serv_obj)
-			throw std::invalid_argument("invalid value in array of \"servers\"");
-		ServerConf	serv_conf(*serv_obj);
-		for (std::set<int>::const_iterator it = serv_conf.listens().begin(); it != serv_conf.listens().end(); ++it)
+		const JSONObject*	obj = dynamic_cast<const JSONObject*>(conf_json_value);
+		if (!obj)
+			throw std::invalid_argument("invalid config");
+		JSONArray* server_obj_array = dynamic_cast<JSONArray*>(expect_key(*obj, "servers"));
+		if (!server_obj_array)
+			throw std::invalid_argument("incvalid value in \"servers\"");
+		for (std::vector<IJSONValue*>::const_iterator it = server_obj_array->data()->begin(); it != server_obj_array->data()->end(); ++it)
 		{
-			if (servers_.find(*it) != servers_.end())
-				throw std::invalid_argument("dupulicatoin of listen port with other servers");
-			servers_.insert(std::make_pair(*it, serv_conf));
+			JSONObject* serv_obj = dynamic_cast<JSONObject*>(*it);
+			if (!serv_obj)
+				throw std::invalid_argument("invalid value in array of \"servers\"");
+			ServerConf	serv_conf(*serv_obj);
+			for (std::set<int>::const_iterator it = serv_conf.listens().begin(); it != serv_conf.listens().end(); ++it)
+			{
+				if (servers_.find(*it) != servers_.end())
+					throw std::invalid_argument("dupulicatoin of listen port with other servers");
+				servers_.insert(std::make_pair(*it, serv_conf));
+			}
 		}
-		
 	}
-
+	catch (...)
+	{
+		delete conf_json_value_;
+		throw ;
+	}
 }
 
 std::ostream&	operator<<(std::ostream& os, const Config& conf)
@@ -119,9 +125,9 @@ namespace
 void ServerConf::set_listens_(const JSONObject& obj)
 {
 	JSONArray* listen_array = dynamic_cast<JSONArray*>(expect_key(obj, "listens"));
-	if (!listen_array || listen_array->data().empty())
+	if (!listen_array || listen_array->data()->empty())
 		throw std::invalid_argument("invalid value in \"listens\"");
-	for (std::vector<IJSONValue*>::const_iterator it = listen_array->data().begin(); it != listen_array->data().end(); ++it)
+	for (std::vector<IJSONValue*>::const_iterator it = listen_array->data()->begin(); it != listen_array->data()->end(); ++it)
 	{
 		JSONNumber* listen_number = dynamic_cast<JSONNumber*>(*it);
 		if (!listen_number)
@@ -156,7 +162,7 @@ void ServerConf::set_error_pages_(const JSONObject& obj)
 	JSONObject* error_pages_obj = dynamic_cast<JSONObject*>(expect_key(obj, "error_pages"));
 	if (!error_pages_obj)
 		throw std::invalid_argument("invalid value in \"error_pages\"");
-	for (std::map<std::string, IJSONValue*>::const_iterator it = error_pages_obj->data().begin(); it != error_pages_obj->data().end(); ++it)
+	for (std::map<std::string, IJSONValue*>::const_iterator it = error_pages_obj->data()->begin(); it != error_pages_obj->data()->end(); ++it)
 	{
 		int	code;
 		std::stringstream	ss(it->first);
@@ -172,9 +178,9 @@ void ServerConf::set_error_pages_(const JSONObject& obj)
 void ServerConf::set_locations_(const JSONObject& obj)
 {
 	JSONArray* locatioin_array = dynamic_cast<JSONArray*>(expect_key(obj, "locations"));
-	if (!locatioin_array || locatioin_array->data().empty())
+	if (!locatioin_array || locatioin_array->data()->empty())
 		throw std::invalid_argument("invalid value in \"locations\"");
-	for (std::vector<IJSONValue*>::const_iterator it = locatioin_array->data().begin(); it != locatioin_array->data().end(); ++it)
+	for (std::vector<IJSONValue*>::const_iterator it = locatioin_array->data()->begin(); it != locatioin_array->data()->end(); ++it)
 	{
 		JSONObject* locatoin_obj = dynamic_cast<JSONObject*>(*it);
 		if (!locatoin_obj)
@@ -231,7 +237,7 @@ void	LocationConf::set_methods_(const JSONObject& obj)
 	JSONArray* methods_array = dynamic_cast<JSONArray*>(expect_key(obj, "methods"));
 	if (!methods_array)
 		throw std::invalid_argument("invalid value in array of \"methods\"");
-	for (std::vector<IJSONValue*>::const_iterator it = methods_array->data().begin(); it != methods_array->data().end(); ++it)
+	for (std::vector<IJSONValue*>::const_iterator it = methods_array->data()->begin(); it != methods_array->data()->end(); ++it)
 	{
 		JSONString*	method = dynamic_cast<JSONString*>(*it);
 		if (!method)
@@ -287,7 +293,7 @@ void	LocationConf::set_cgi_(const JSONObject& obj)
 	JSONObject* cgi_obj = dynamic_cast<JSONObject*>(value);
 	if (!cgi_obj)
 		throw std::invalid_argument("invalid value in array of \"cgi\"");
-	for (std::map<std::string, IJSONValue*>::const_iterator it = cgi_obj->data().begin(); it != cgi_obj->data().end(); ++it)
+	for (std::map<std::string, IJSONValue*>::const_iterator it = cgi_obj->data()->begin(); it != cgi_obj->data()->end(); ++it)
 	{
 		std::string	extention = it->first;
 		if (extention.empty() || extention[0] != '.')

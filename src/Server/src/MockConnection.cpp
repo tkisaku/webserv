@@ -61,7 +61,7 @@ namespace
 		return ;
 	}
 
-	void    build_http_error(HTTPResponse& res, const std::map<int, std::string>& error_pages)
+	void	build_http_error(HTTPResponse& res, const std::map<int, std::string>& error_pages)
 	{
 		res.headers.push_back("Connection: close");
 		std::map<int, std::string>::const_iterator it = error_pages.find(res.status_code);

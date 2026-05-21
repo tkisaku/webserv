@@ -228,6 +228,8 @@ void Server::process_sending_response_(Connection* conn)
 	std::string messaage = conn->res.to_str().substr(conn->sending_offset);
 	ssize_t sent_bytes = send(conn->sock_fd, messaage);
 	conn->sending_offset += sent_bytes;
+	//Logger::debug() << "message: " << messaage;
+	//Logger::debug() << "send " << sent_bytes << " bytes.";
 	if (!is_all_sended(conn)) return;
 	Logger::debug() << "send message \"" << escape_crlf(messaage)
 					<< "\" to client:" << conn->sock_fd;

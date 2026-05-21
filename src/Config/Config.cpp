@@ -200,6 +200,8 @@ LocationConf::LocationConf(const JSONObject& obj)
 	set_redirect_(obj);
 	if (root_.empty() && !redirect_.is_set())
 		throw std::invalid_argument("Either \"root\" or \"redirect\" must be configured");
+	if (root_.empty() && !redirect_.is_set())
+		throw std::invalid_argument("\"root\" and \"redirect\" cannot coexist");
 }
 
 

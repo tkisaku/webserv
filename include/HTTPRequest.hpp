@@ -24,8 +24,6 @@ class TempFile
 
 struct HTTPRequest
 {
-	~HTTPRequest();
-
 	std::string method;
 	std::string path;
 	std::string queryStr;

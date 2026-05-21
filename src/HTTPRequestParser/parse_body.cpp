@@ -42,7 +42,8 @@ void HTTPRequestParser::parse_BODY()
 	if (ofstream.fail())
 	{
 		ofstream.close();
-		Logger::error() << "write failed: " << strerror(errno);
+		Logger::error() << req.body.file_path()
+						<< " couldn't be written: " << strerror(errno);
 		throw HTTPError(SC_INTERNAL_SERVER_ERROR);
 	}
 	written_body_size += write_size;

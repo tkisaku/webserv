@@ -1,5 +1,5 @@
 SRCS = \
-src/HTTPRequest/ofc.cpp \
+src/Config/Config.cpp \
 src/HTTPRequestParser/feed.cpp \
 src/HTTPRequestParser/parse_body.cpp \
 src/HTTPRequestParser/parse_field_line.cpp \
@@ -8,14 +8,15 @@ src/HTTPRequestParser/parse_method.cpp \
 src/HTTPRequestParser/parse_request_target.cpp \
 src/HTTPRequestParser/parser_ocf.cpp \
 src/HTTPRequestParser/utils.cpp \
+src/HTTPRequest/TempFile.cpp \
 src/HTTPResponse/to_str.cpp \
 src/HTTPStatusCode/HTTPStatusCode.cpp \
 src/Logger/Logger.cpp \
-src/Poller/Poller.cpp \
-src/Config/Config.cpp \
 src/main.cpp \
-src/utils/to_lower.cpp \
+src/Poller/Poller.cpp \
 src/utils/escape_crlf.cpp \
+src/utils/ft_mkstemp.cpp \
+src/utils/to_lower.cpp \
 
 TEST_SRCS = \
 tests/HTTPRequestParser/integration/test_invalid_requests.cpp \

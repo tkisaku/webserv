@@ -2,6 +2,8 @@
 // https://github.com/ikawamuk/ft_mkstemp.git
 #include <unistd.h>
 
+#include <cstdio>
+
 #include "HTTPError.hpp"
 #include "HTTPRequest.hpp"
 #include "Logger.hpp"
@@ -11,7 +13,7 @@ TempFile::~TempFile()
 {
 	if (file_path_.empty()) return;
 	if (std::remove(file_path_.c_str()) != 0)
-		Logger::error() << file_path_ << " could't be removed on destructor";
+		Logger::error() << file_path_ << " couldn't be removed on destructor";
 }
 
 void TempFile::generate_file()

@@ -11,6 +11,7 @@
 # include "HTTPRequest.hpp"
 # include "HTTPRequestParser.hpp"
 # include "ServerExcept.hpp"
+# include "HTTPResponse.hpp"
 
 struct MockHTTPRequest
 {
@@ -51,7 +52,7 @@ class MockResponseBuilder
 			BI_PROCESSING_CGI,
 			BI_COMPLETE
 		};
-		MockResponseBuilder(MockHTTPResponse& res): res_(res) {}
+		MockResponseBuilder(HTTPResponse& res): res_(res) {}
 		void	build(const HTTPRequest& req);
 		void	build_error(const std::map<int, std::string>& error_pages, const ProtcolError& e);
 		void	build_cgi(void);
@@ -61,10 +62,10 @@ class MockResponseBuilder
 		void	kill_cgi(Connection* conn);
 		Step	step(void) const { return (step_); }
 	private:
-		Step				step_;
-		std::string			cgi_rd_buf_;
-		size_t				cgi_wt_offset_;
-		MockHTTPResponse&	res_;
+		Step			step_;
+		std::string		cgi_rd_buf_;
+		size_t			cgi_wt_offset_;
+		HTTPResponse&	res_;
 };
 
 struct Connection
@@ -84,7 +85,7 @@ struct Connection
 		int		cgi_write;
 		int		cgi_read;
 		HTTPRequest			req;
-		MockHTTPResponse	res;
+		HTTPResponse		res;
 		HTTPRequestParser	req_parser;
 		MockResponseBuilder	res_builder;
 		size_t				sending_offset;

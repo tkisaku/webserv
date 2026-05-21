@@ -21,6 +21,7 @@ SRCS	=	./src/server_main.cpp \
 			../utils/is_ows.cpp \
 			../utils/escape_crlf.cpp \
 			../HTTPStatusCode/HTTPStatusCode.cpp \
+			../HTTPResponse/to_str.cpp \
 
 VPATH	=	./src \
 			: ../Config \
@@ -30,6 +31,7 @@ VPATH	=	./src \
 			: ../HTTPRequestParser \
 			: ../utils \
 			: ../HTTPStatusCode \
+			: ../HTTPResponse \
 
 INCDIRS	=	../../include \
 			./include \

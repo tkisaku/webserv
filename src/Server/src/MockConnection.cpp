@@ -24,22 +24,70 @@ void	MockResponseBuilder::build(const HTTPRequest& req)
 	step_ = BI_COMPLETE;
 }
 
-void	MockResponseBuilder::build_error(const std::map<int, std::string>& error_pages, const ProtcolError& e)
+//void	MockResponseBuilder::build_error(const std::map<int, std::string>& error_pages, const ProtcolError& e)
+//{
+//	std::stringstream	ss;
+//	const HTTPError*	http_err = dynamic_cast<const HTTPError*>(&e);
+//	if (!http_err)
+//		res_.body = e.what();
+//	else
+//	{
+//		ss << http_err->status_code();
+//		res_.body = "it's Error response!!" + ss.str();
+//		std::map<int, std::string>::const_iterator	it = error_pages.find(http_err->status_code());
+//		if (it != error_pages.end())
+//			res_.body += ("error page path:" + it->second);
+//	}
+//	step_ = BI_COMPLETE;
+//}
+
+
+#include "HTTPError.hpp"
+#include "HTTPResponse.hpp"
+
+template<typename T>
+std::string num_to_str(T);
+
+namespace
 {
-	std::stringstream	ss;
-	const HTTPError*	http_err = dynamic_cast<const HTTPError*>(&e);
-	if (!http_err)
-		res_.body = e.what();
-	else
+	void	handle_timeout_error(HTTPResponse& res, const TimeoutError& e)
 	{
-		ss << http_err->status_code();
-		res_.body = "it's Error response!!" + ss.str();
-		std::map<int, std::string>::const_iterator	it = error_pages.find(http_err->status_code());
-		if (it != error_pages.end())
-			res_.body += ("error page path:" + it->second);
+		if (dynamic_cast<const ClientTimeoutError*>(&e))
+			res.status_code = SC_REQUEST_TIMEOUT;
+		else if (dynamic_cast<const ServerTimeoutError*>(&e))
+			res.status_code = SC_GATEWAY_TIMEOUT;
+		else
+			throw std::logic_error("unknown timeout error");
+		return ;
 	}
-	step_ = BI_COMPLETE;
+
+	void    build_http_error(HTTPResponse& res, const std::map<int, std::string>& error_pages)
+	{
+		res.headers.push_back("Connection: close");
+		std::map<int, std::string>::const_iterator it = error_pages.find(res.status_code);
+		if (it == error_pages.end())
+		{
+			res.body = "HTTPprotcol something went wrong \r\n webserv by Protocoholl.com \r\n";
+			res.headers.push_back("Content-Length: " + num_to_str<std::size_t>(res.body.length()));
+			return ;
+		}
+		res.body = it->second; // 仮で。[TODO]open file and cat
+		res.headers.push_back("Content-Length: " + num_to_str<std::size_t>(res.body.length()));
+		return ;
+	}
 }
+
+void    MockResponseBuilder::build_error(const std::map<int, std::string>& error_pages, const ProtcolError& e)
+{
+	if (dynamic_cast<const TimeoutError*>(&e)) 
+		handle_timeout_error(res_, dynamic_cast<const TimeoutError&>(e));
+	else if (dynamic_cast<const HTTPError*>(&e))
+		res_.status_code = dynamic_cast<const HTTPError&>(e).status_code();
+	else
+		throw std::logic_error("unknown Protcol Error throwed");
+	build_http_error(res_, error_pages);
+}
+
 
 #include <fcntl.h>
 namespace

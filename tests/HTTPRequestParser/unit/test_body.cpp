@@ -17,7 +17,7 @@ TEST_F(HTTPRequestBody, NoBodyForGet)
 {
 	advanceTo(req_p, HTTPRequestParser::PS_FIELD_LINE_VALUE_AND_CRLF);
 	EXPECT_EQ(req_p.feed("\r\n\r\n"), HTTPRequestParser::PS_COMPLETE);
-	EXPECT_TRUE(req.absolute_body_path.empty());
+	EXPECT_TRUE(req.body.file_path().empty());
 }
 
 TEST_F(HTTPRequestBody, ZeroContentLength)
@@ -27,15 +27,15 @@ TEST_F(HTTPRequestBody, ZeroContentLength)
 	req_p.feed(
 		"\r\n");  // consumes blank line → PS_BODY_START; tmpToken now empty
 	EXPECT_EQ(req_p.feed("\r\n"), HTTPRequestParser::PS_COMPLETE);
-	EXPECT_TRUE(req.absolute_body_path.empty());
+	EXPECT_TRUE(req.body.file_path().empty());
 }
 
 TEST_F(HTTPRequestBody, Complete)
 {
 	advanceToBody(req_p, 5);
 	EXPECT_EQ(req_p.feed("hello"), HTTPRequestParser::PS_COMPLETE);
-	EXPECT_FALSE(req.absolute_body_path.empty());
-	EXPECT_EQ(readBodyFile(req.absolute_body_path), "hello");
+	EXPECT_FALSE(req.body.file_path().empty());
+	EXPECT_EQ(readBodyFile(req.body.file_path()), "hello");
 }
 
 TEST_F(HTTPRequestBody, Incomplete)
@@ -43,7 +43,7 @@ TEST_F(HTTPRequestBody, Incomplete)
 	advanceToBody(req_p, 5);
 	AssertSet set = {"hel", HTTPRequestParser::PS_BODY};
 	assertFeedingSet(req_p, set);
-	EXPECT_FALSE(req.absolute_body_path.empty());
+	EXPECT_FALSE(req.body.file_path().empty());
 }
 
 TEST_F(HTTPRequestBody, FedInChunks)
@@ -52,14 +52,14 @@ TEST_F(HTTPRequestBody, FedInChunks)
 	req_p.feed("he");
 	req_p.feed("ll");
 	EXPECT_EQ(req_p.feed("o"), HTTPRequestParser::PS_COMPLETE);
-	EXPECT_EQ(readBodyFile(req.absolute_body_path), "hello");
+	EXPECT_EQ(readBodyFile(req.body.file_path()), "hello");
 }
 
 TEST_F(HTTPRequestBody, ExactLengthTrimmed)
 {
 	advanceToBody(req_p, 3);
 	EXPECT_EQ(req_p.feed("helloworld"), HTTPRequestParser::PS_COMPLETE);
-	EXPECT_EQ(readBodyFile(req.absolute_body_path), "hel");
+	EXPECT_EQ(readBodyFile(req.body.file_path()), "hel");
 }
 
 // Binary data including a null byte is stored verbatim (would silently
@@ -70,14 +70,14 @@ TEST_F(HTTPRequestBody, NonPrintable)
 	std::string bin(data, sizeof(data));
 	advanceToBody(req_p, bin.size());
 	EXPECT_EQ(req_p.feed(bin), HTTPRequestParser::PS_COMPLETE);
-	EXPECT_EQ(readBodyFile(req.absolute_body_path), bin);
+	EXPECT_EQ(readBodyFile(req.body.file_path()), bin);
 }
 
 TEST_F(HTTPRequestBody, TmpFileExistsOnDisk)
 {
 	advanceToBody(req_p, 5);
 	req_p.feed("hello");
-	EXPECT_EQ(access(req.absolute_body_path.c_str(), F_OK), 0);
+	EXPECT_EQ(access(req.body.file_path().c_str(), F_OK), 0);
 }
 
 TEST_F(HTTPRequestBody, UniqueTmpPaths)
@@ -91,9 +91,9 @@ TEST_F(HTTPRequestBody, UniqueTmpPaths)
 	advanceToBody(req_p2, 3);
 	req_p2.feed("bbb");
 
-	EXPECT_NE(req.absolute_body_path, req2.absolute_body_path);
-	EXPECT_EQ(readBodyFile(req.absolute_body_path), "aaa");
-	EXPECT_EQ(readBodyFile(req2.absolute_body_path), "bbb");
+	EXPECT_NE(req.body.file_path(), req2.body.file_path());
+	EXPECT_EQ(readBodyFile(req.body.file_path()), "aaa");
+	EXPECT_EQ(readBodyFile(req2.body.file_path()), "bbb");
 }
 
 TEST_F(HTTPRequestBody, ExceedsMaxBodySize)

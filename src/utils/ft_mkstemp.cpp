@@ -1,12 +1,13 @@
 // INFO: webserv_mkstemp implementation is refered to
 // https://github.com/ikawamuk/ft_mkstemp.git
+#include <fcntl.h>
 #include <stddef.h>
 #include <unistd.h>
-#include <fcntl.h>
+
+#include "utils.hpp"
 
 namespace
 {
-#define TRYAL_MAX 20
 size_t ft_strlen(const char *s)
 {
 	size_t len;
@@ -84,7 +85,7 @@ int try_create_tmpfile(char *template_str)
 	len = 0;
 	while (x[len] == 'X' && len < 256) len++;
 	if (fill_random_str(x, len) != 0) return (-1);
-	return (open(template_str, O_CREAT | O_EXCL | O_RDWR));
+	return (open(template_str, O_CREAT | O_EXCL | O_RDWR, S_IRUSR | S_IWUSR));
 }
 
 }  // namespace
@@ -95,7 +96,7 @@ int ft_mkstemp(char *template_str)
 	size_t i;
 
 	i = 0;
-	while (i++ < TRYAL_MAX)
+	while (i++ < MKSTEMP_TRYAL_MAX)
 	{
 		fd = try_create_tmpfile(template_str);
 		if (fd != -1) return (fd);

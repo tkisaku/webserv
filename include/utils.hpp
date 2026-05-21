@@ -6,5 +6,6 @@
 
 std::string toLower(const std::string &input);
 std::string escape_crlf(const std::string &str);
+int ft_mkstemp(char *template_str);
 
 #endif

@@ -12,6 +12,7 @@
 # include "HTTPRequestParser.hpp"
 # include "ServerExcept.hpp"
 # include "HTTPResponse.hpp"
+# include "Config.hpp"
 
 struct MockHTTPRequest
 {
@@ -53,7 +54,7 @@ class MockResponseBuilder
 			BI_COMPLETE
 		};
 		MockResponseBuilder(HTTPResponse& res): res_(res) {}
-		void	build(const HTTPRequest& req);
+		void	build(const HTTPRequest& req, Config const& conf, int port);
 		void	build_error(const std::map<int, std::string>& error_pages, const ProtcolError& e);
 		void	build_cgi(void);
 		void	launch_cgi(Connection* conn);

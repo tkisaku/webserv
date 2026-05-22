@@ -79,9 +79,9 @@ namespace
 		parser.feed(message);
 	}
 
-	void build_response(MockResponseBuilder& builder, const HTTPRequest& req)
+	void build_response(MockResponseBuilder& builder, const HTTPRequest& req, const Config& conf, int port)
 	{
-		builder.build(req);
+		builder.build(req, conf, port);
 	}
 
 	void build_error_response(const Config& conf, Connection* conn, const ProtcolError& e)
@@ -128,7 +128,7 @@ void Server::process_recieving_request_(Connection* conn)
 		parse_request(conn->req_parser, message);
 		if (!is_parse_complete(conn)) return;
 		Logger::debug() << "parse completed";
-		build_response(conn->res_builder, conn->req);
+		build_response(conn->res_builder, conn->req, config_, conn->port_number);
 		if (is_cgi(conn))
 		{
 			Logger::debug() << "cgi requested";

@@ -19,5 +19,7 @@ std::string num_to_str(T Number);
 
 # include "trim.tpp"
 # include "num_to_str.tpp"
+const int MKSTEMP_TRYAL_MAX = 20;
+int ft_mkstemp(char *template_str);
 
 #endif

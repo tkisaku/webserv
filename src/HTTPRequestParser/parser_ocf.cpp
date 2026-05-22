@@ -6,11 +6,10 @@ HTTPRequestParser::HTTPRequestParser(HTTPRequest &req)
 	  tmpToken(),
 	  tmpName(),
 	  written_header_size(0),
-	  ofs(),
+	  ofstream(),
 	  written_body_size(0),
 	  contentLength(0)
 {
 }
 
-HTTPRequestParser::~HTTPRequestParser() {
-}
+HTTPRequestParser::~HTTPRequestParser() {}

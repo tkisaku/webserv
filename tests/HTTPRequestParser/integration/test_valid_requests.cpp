@@ -46,6 +46,6 @@ TEST(HTTPRequestIntegration, Basic)
 	EXPECT_EQ(req.httpVersion, "HTTP/1.0");
 	EXPECT_EQ(req.headers.at("key"), "value");
 	EXPECT_EQ(req.headers.at(toLower("Content-Length")), "4");
-	EXPECT_EQ(readBodyFile(req.absolute_body_path), "body");
+	EXPECT_EQ(readBodyFile(req.body.file_path()), "body");
 	// req destructor deletes the tmp file
 };

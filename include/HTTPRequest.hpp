@@ -10,10 +10,20 @@
 
 typedef std::map<std::string, std::string> StrMap;
 
+class TempFile
+{
+	public:
+	~TempFile();
+
+	void generate_file();
+	const std::string& file_path();
+
+	private:
+	std::string file_path_;
+};
+
 struct HTTPRequest
 {
-	~HTTPRequest();
-
 	std::string method;
 	std::string path;
 	std::string queryStr;
@@ -22,9 +32,7 @@ struct HTTPRequest
 	StrMap headers;	 // name is going to be stored as lower case
 	std::vector<std::string> setCookieHeaders;
 
-	std::string body; // TODO: this is for test compiling
-	std::string absolute_body_path;	 // not fd because cpp98 cannot construct
-									 // std::fstream with fd
+	TempFile body;
 };
 
 #endif

@@ -35,27 +35,33 @@ namespace
 Config::Config(const IJSONValue* conf_json_value)
 :conf_json_value_(conf_json_value)
 {
-	const JSONObject*	obj = dynamic_cast<const JSONObject*>(conf_json_value);
-	if (!obj)
-		throw std::invalid_argument("invalid config");
-	JSONArray* server_obj_array = dynamic_cast<JSONArray*>(expect_key(*obj, "servers"));
-	if (!server_obj_array)
-		throw std::invalid_argument("incvalid value in \"servers\"");
-	for (std::vector<IJSONValue*>::const_iterator it = server_obj_array->data().begin(); it != server_obj_array->data().end(); ++it)
+	try
 	{
-		JSONObject* serv_obj = dynamic_cast<JSONObject*>(*it);
-		if (!serv_obj)
-			throw std::invalid_argument("invalid value in array of \"servers\"");
-		ServerConf	serv_conf(*serv_obj);
-		for (std::set<int>::const_iterator it = serv_conf.listens().begin(); it != serv_conf.listens().end(); ++it)
+		const JSONObject*	obj = dynamic_cast<const JSONObject*>(conf_json_value);
+		if (!obj)
+			throw std::invalid_argument("invalid config");
+		JSONArray* server_obj_array = dynamic_cast<JSONArray*>(expect_key(*obj, "servers"));
+		if (!server_obj_array)
+			throw std::invalid_argument("incvalid value in \"servers\"");
+		for (std::vector<IJSONValue*>::const_iterator it = server_obj_array->data().begin(); it != server_obj_array->data().end(); ++it)
 		{
-			if (servers_.find(*it) != servers_.end())
-				throw std::invalid_argument("dupulicatoin of listen port with other servers");
-			servers_.insert(std::make_pair(*it, serv_conf));
+			JSONObject* serv_obj = dynamic_cast<JSONObject*>(*it);
+			if (!serv_obj)
+				throw std::invalid_argument("invalid value in array of \"servers\"");
+			ServerConf	serv_conf(*serv_obj);
+			for (std::set<int>::const_iterator it = serv_conf.listens().begin(); it != serv_conf.listens().end(); ++it)
+			{
+				if (servers_.find(*it) != servers_.end())
+					throw std::invalid_argument("dupulicatoin of listen port with other servers");
+				servers_.insert(std::make_pair(*it, serv_conf));
+			}
 		}
-		
 	}
-
+	catch (...)
+	{
+		delete conf_json_value_;
+		throw ;
+	}
 }
 
 std::ostream&	operator<<(std::ostream& os, const Config& conf)

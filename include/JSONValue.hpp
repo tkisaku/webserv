@@ -13,7 +13,7 @@ class IJSONValue
 		IJSONValue(void) {}
 	private:
 		IJSONValue(const IJSONValue&);
-		IJSONValue& operator=(const IJSONValue&);
+		IJSONValue&	operator=(const IJSONValue&);
 };
 
 inline std::ostream& operator<<(std::ostream& os, const IJSONValue& json_value)
@@ -91,6 +91,9 @@ class JSONArray : public JSONValue<std::vector<IJSONValue*> >
 			}
 			os << "]";
 		}
+	private:
+		JSONArray(const JSONArray&);
+		JSONArray&	operator=(const JSONArray&);
 };
 
 #include <map>
@@ -98,7 +101,7 @@ class JSONObject : public JSONValue<std::map<std::string, IJSONValue*> >
 {
 	public:
 		JSONObject(void): JSONValue(std::map<std::string, IJSONValue*>()) {}
-		JSONObject(const std::map<std::string, IJSONValue*> object): JSONValue(object) {}
+		JSONObject(const std::map<std::string, IJSONValue*> &object): JSONValue(object) {}
 		~JSONObject()
 		{
 			for (std::map<std::string, IJSONValue*>::const_iterator it = data().begin(); it != data().end(); ++it)
@@ -119,6 +122,9 @@ class JSONObject : public JSONValue<std::map<std::string, IJSONValue*> >
 			}
 			os << "}";
 		}
+	private:
+		JSONObject(const JSONObject&);
+		JSONObject&	operator=(const JSONObject&);
 };
 
 #endif

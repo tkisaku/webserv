@@ -7,6 +7,7 @@
 
 struct HTTPResponse
 {
+	HTTPResponse(): status_code(SC_OK){}
 	HTTPStatusCode status_code;
 	std::vector<std::string> headers;
 	std::string body;

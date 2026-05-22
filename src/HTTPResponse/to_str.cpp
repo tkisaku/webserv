@@ -4,17 +4,7 @@
 
 #include "HTTPResponse.hpp"
 #include "HTTPStatusCode.hpp"
-
-namespace
-{
-template <typename T>
-std::string num_to_str(T Number)
-{
-	std::ostringstream ss;
-	ss << Number;
-	return ss.str();
-}
-}  // namespace
+#include "utils.hpp"
 
 std::string HTTPResponse::to_str()
 {
@@ -25,7 +15,7 @@ std::string HTTPResponse::to_str()
 			   getStatusMessage(status_code) + crlf;
 	// field-line
 	for (std::vector<std::string>::size_type i = 0; i < headers.size(); ++i)
-		res_str += headers[i] += crlf;
+		res_str += (headers[i] + crlf);
 	res_str += "Connection: close" + crlf;
 	if (body.size() > 0)
 		res_str += "Content-Length: " + num_to_str(body.size()) + crlf;

@@ -23,13 +23,31 @@ namespace
 		addr.sin_port = htons(port_number);
 	}
 
+	void	set_nonblocking(int fd)
+	{
+		int flags = fcntl(fd, F_GETFL, 0);
+		if (flags == -1)
+		{
+			close(fd);
+			throw std::runtime_error("fcntl() failed");
+		}
+		if (fcntl(fd, F_SETFL, flags | O_NONBLOCK) == -1)
+		{
+			close(fd);
+			throw std::runtime_error("fcntl() failed");
+		}
+	}
+
 	int	open_listen_sock_fd(unsigned short port_number)
 	{
 		int	fd = socket(PF_INET, SOCK_STREAM, IPPROTO_TCP);
 		if (fd < 0)
 			throw SystemError("socket() failed");
+		set_nonblocking(fd);
 		int opt = 1;
 		if (setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt)) < 0)
+			throw SystemError("setsockopt() failed");
+		if (setsockopt(fd, SOL_SOCKET, SO_REUSEPORT, &opt, sizeof(opt)) < 0)
 			throw SystemError("setsockopt() failed");
 		struct sockaddr_in	addr;
 		init_socket_address(addr, port_number);
@@ -71,21 +89,6 @@ Server::~Server()
 
 namespace
 {
-	void	set_nonblocking(int fd)
-	{
-		int flags = fcntl(fd, F_GETFL, 0);
-		if (flags == -1)
-		{
-			close(fd);
-			throw std::runtime_error("fcntl() failed");
-		}
-		if (fcntl(fd, F_SETFL, flags | O_NONBLOCK) == -1)
-		{
-			close(fd);
-			throw std::runtime_error("fcntl() failed");
-		}
-	}
-
 	int	accept_connection_fd(int listen_fd)
 	{
 		try
@@ -126,7 +129,7 @@ void	Server::start(void)
 		{
 			std::vector<int>	fired_fd_arr = poller_.poll(0);
 			for (std::vector<int>::iterator it = fired_fd_arr.begin(); it != fired_fd_arr.end(); it++)
-				handle_fired_fd(*it);
+				handle_fired_fd_(*it);
 			process_timeout_connections_();
 		}
 	}
@@ -136,7 +139,7 @@ void	Server::start(void)
 	}
 }
 
-void	Server::handle_fired_fd(int fd)
+void	Server::handle_fired_fd_(int fd)
 {
 	std::map<int, int>::const_iterator it = listen_fd_port_map_.find(fd);
 	if (it != listen_fd_port_map_.end())

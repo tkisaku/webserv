@@ -1,3 +1,0 @@
-GET /dummy-content.html HTTP/1.0
-
-

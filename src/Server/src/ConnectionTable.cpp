@@ -35,5 +35,6 @@ void	ConnectionsTable::remove(int& fd)
 		Logger::error() << "close() failed";
 	if (fd == conn->sock_fd)
 		delete conn;
-	fd = -1;
+	else
+		fd = -1;
 }

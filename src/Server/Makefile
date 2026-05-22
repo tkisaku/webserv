@@ -18,8 +18,10 @@ SRCS	=	./src/server_main.cpp \
 			../HTTPRequestParser/parse_request_target.cpp \
 			../HTTPRequestParser/utils.cpp \
 			../utils/to_lower.cpp \
+			../utils/is_ows.cpp \
 			../utils/escape_crlf.cpp \
 			../HTTPStatusCode/HTTPStatusCode.cpp \
+			../HTTPResponse/to_str.cpp \
 
 VPATH	=	./src \
 			: ../Config \
@@ -29,9 +31,11 @@ VPATH	=	./src \
 			: ../HTTPRequestParser \
 			: ../utils \
 			: ../HTTPStatusCode \
+			: ../HTTPResponse \
 
 INCDIRS	=	../../include \
-			./include
+			./include \
+			../utils
 
 INC_FLAGS = $(patsubst %, -I%, $(INCDIRS))
 
@@ -39,7 +43,7 @@ OBJDIR	=	obj
 OBJS	= $(addprefix $(OBJDIR)/, $(notdir $(SRCS:.cpp=.o)))
 
 CXX		=	c++
-CXXFLUG	=	$(INC_FLAGS) -Wall -Werror -Wextra -std=c++98 -pedantic-errors
+CXXFLUG	=	$(INC_FLAGS) -Wall -Werror -Wextra -std=c++98 -pedantic-errors -g -O0 -fsanitize=address
 RM		=	rm -f
 RMDIR	=	rm -rf
 

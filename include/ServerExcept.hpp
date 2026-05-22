@@ -13,10 +13,13 @@ class TimeoutError: public ProtcolError
 {
 	public:
 		TimeoutError(const std::string& msg, double to_sec): ProtcolError(msg), timeout_sec_(to_sec) {}
+		virtual ~TimeoutError() throw() = 0;
 		double	timeout_sec(void) const { return (timeout_sec_); }
 	private:
 		double	timeout_sec_;
 };
+
+inline TimeoutError::~TimeoutError() throw() {}
 
 class ClientTimeoutError: public TimeoutError
 {
@@ -24,10 +27,10 @@ class ClientTimeoutError: public TimeoutError
 		ClientTimeoutError(double to_sec):TimeoutError("Client timeout", to_sec) {}
 };
 
-class CGITimeoutError: public TimeoutError
+class ServerTimeoutError: public TimeoutError
 {
 	public:
-		CGITimeoutError(double to_sec):TimeoutError("CGI timeout", to_sec) {}
+		ServerTimeoutError(double to_sec):TimeoutError("Server timeout", to_sec) {}
 };
 
 class ConnectionError: public std::runtime_error

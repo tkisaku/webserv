@@ -21,8 +21,6 @@ bool HTTPRequestParser::isCompleted()
 	return phase == PS_COMPLETE;
 }
 
-bool isOws(char c) { return c == ' ' || c == '\t'; }
-
 namespace
 {
 bool isSubDelims(unsigned char c)

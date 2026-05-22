@@ -3,6 +3,7 @@
 #include "HTTPError.hpp"
 #include "HTTPRequestParser.hpp"
 #include "HTTPStatusCode.hpp"
+#include "Logger.hpp"
 
 HTTPRequestParser::PhaseState HTTPRequestParser::feed(const std::string& data)
 {
@@ -15,6 +16,9 @@ HTTPRequestParser::PhaseState HTTPRequestParser::feed(const std::string& data)
 		HTTPRequestParser::PhaseState prevPhase;
 		while (phase != HTTPRequestParser::PS_COMPLETE)
 		{
+			// && !tmpToken.empty() ??????????
+			Logger::debug() << "Parser:Phase before procsss:" << PhaseStateString[phase];
+			Logger::debug() << "Parser:tmpToken before procsss:" << tmpToken;
 			prevPhase = phase;
 			switch (phase)
 			{
@@ -48,6 +52,8 @@ HTTPRequestParser::PhaseState HTTPRequestParser::feed(const std::string& data)
 					break;
 			}
 			if (phase == prevPhase) break;
+			Logger::debug() << "Parser:Phase after procsss:" << PhaseStateString[phase];
+			Logger::debug() << "Parser:tmpToken after procsss:" << tmpToken;
 		}
 		return phase;
 	}

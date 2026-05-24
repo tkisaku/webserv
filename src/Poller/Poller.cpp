@@ -66,7 +66,7 @@ std::vector<int> Poller::poll(int timeout_sec)
 	int num_fd = epoll_wait(epoll_fd_, events, MAX_EVENTS, timeout_ms);
 	if (num_fd == -1)
 	{
-		if (errno == ENOMEM)
+		if (errno == EINTR)
 		{
 			Logger::error() << "epoll_wait() is interrupted";
 			return (std::vector<int>());

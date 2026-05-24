@@ -9,6 +9,7 @@ namespace
 
 void ResponseBuilder::build(HTTPRequest const& req , Config const& conf, int port)
 {
+	step_ = BI_COMPLETE; // TODO: delete this. this is for temporary to test right now 
 	location_ = detect_loation(conf, port, req.path);
 	//if(is_redirect)return ResBuilder::build_redirect(location)
 	file_path_ = detect_file_path(location_, req.path); //filePath正規化

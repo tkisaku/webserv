@@ -166,7 +166,7 @@ void ServerConf::set_error_pages_(const JSONObject& obj)
 	{
 		int	code;
 		std::stringstream	ss(it->first);
-		if (!(ss >> code) || !ss.eof() || code < 400 | 599 < code)
+		if (!(ss >> code) || !ss.eof() || (code < 400) | (599 < code))
 			throw std::invalid_argument("invalid status code");
 		JSONString*	path = dynamic_cast<JSONString*>(it->second);
 		if (!path)

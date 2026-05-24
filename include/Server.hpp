@@ -3,7 +3,7 @@
 
 #include <map>
 
-#include "MockConnection.hpp"
+#include "Connection.hpp"
 #include "Poller.hpp"
 #include "ConnectionsTable.hpp"
 #include "Config.hpp"

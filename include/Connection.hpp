@@ -32,4 +32,4 @@ struct Connection
 		std::time_t			last_fired_time;
 };
 
-#endif;
+#endif

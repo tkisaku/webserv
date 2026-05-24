@@ -15,6 +15,18 @@ enum
 	WRITE = 1
 };
 
+
+namespace
+{
+char** toEnvp(HTTPRequest req)	// CGIの環境変数を作る関数。実装はモック。用実装
+{
+	static_cast<void>(req);
+	char** test = new char*[1];
+	test[1] = new char[1];
+	return test;
+}
+}  // namespace
+
 void CgiProcess::launch(Connection* conn, std::string const& interp,
 						std::string const& file_path)
 {
@@ -75,29 +87,21 @@ void CgiProcess::launch(Connection* conn, std::string const& interp,
 	}
 }
 
-namespace
-{
-char** toEnvp(HTTPRequest req)	// CGIの環境変数を作る関数。実装はモック。用実装
-{
-	static_cast<void>(req);
-	char** test = new char*[1];
-	test[1] = new char[1];
-	return test;
-}
-}  // namespace
 
 bool CgiProcess::write(Connection* conn)
 {
-	size_t remaining = conn->req.body.size() - cgi_wt_offset_;
-	ssize_t n = ::write(conn->cgi_write,
-						conn->req.body.c_str() + cgi_wt_offset_, remaining);
-	if (n >= 0)
-	{
-		cgi_wt_offset_ += static_cast<size_t>(n);
-		if (cgi_wt_offset_ == conn->req.body.size()) return true;
-		return false;
-	}
-	if (errno == EAGAIN) return false;
+	(void) conn;
+	(void) cgi_wt_offset_;
+	// size_t remaining = conn->req.body.size() - cgi_wt_offset_;
+	// ssize_t n = ::write(conn->cgi_write,
+	// 					conn->req.body.c_str() + cgi_wt_offset_, remaining);
+	// if (n >= 0)
+	// {
+	// 	cgi_wt_offset_ += static_cast<size_t>(n);
+	// 	if (cgi_wt_offset_ == conn->req.body.size()) return true;
+	// 	return false;
+	// }
+	// if (errno == EAGAIN) return false;
 	throw HTTPError(SC_BAD_GATEWAY);
 }
 

@@ -11,6 +11,23 @@
 struct Connection;
 typedef std::map<std::string, std::string> StrMap;
 
+class CgiProcess
+{
+	public:
+	CgiProcess(void) {}
+	void launch(Connection* conn, std::string const& interp,
+				std::string const& file_path);
+	bool write(Connection* conn);
+	bool read(Connection* conn);
+	void kill(Connection* conn);
+	void build(HTTPResponse* res);
+
+	private:
+	std::string cgi_rd_buf_;
+	StrMap cgi_headers_;
+	size_t cgi_wt_offset_;
+};
+
 class ResponseBuilder
 {
 	public:
@@ -44,21 +61,5 @@ class ResponseBuilder
 	HTTPResponse& res_;
 };
 
-class CgiProcess
-{
-	public:
-	CgiProcess(void) {}
-	void launch(Connection* conn, std::string const& interp,
-				std::string const& file_path);
-	bool write(Connection* conn);
-	bool read(Connection* conn);
-	void kill(Connection* conn);
-	void build(HTTPResponse* res);
-
-	private:
-	std::string cgi_rd_buf_;
-	StrMap cgi_headers_;
-	size_t cgi_wt_offset_;
-};
 
 #endif

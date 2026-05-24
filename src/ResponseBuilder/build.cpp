@@ -3,8 +3,8 @@
 
 namespace
 {
-	LocationConf *detect_loation(Config const& conf, int port, std::string const& req_path){}
-	std::string detect_file_path(LocationConf* location, std::string const& req_path){}
+	LocationConf *detect_loation(Config const& conf, int port, std::string const& req_path){ (void) conf; (void ) port; (void ) req_path; return NULL;}
+	std::string detect_file_path(LocationConf* location, std::string const& req_path){(void) location; (void) req_path; return "/dummy";}
 }
 
 void ResponseBuilder::build(HTTPRequest const& req , Config const& conf, int port)
@@ -25,14 +25,17 @@ void ResponseBuilder::build(HTTPRequest const& req , Config const& conf, int por
 void ResponseBuilder::get_handler(HTTPRequest const& req) //ディレクトリ、ファイル（静的、CGI）
 {
 	//if(ディレクトリなら)retu
+	(void) req;
 }
 
 void ResponseBuilder::post_handler(HTTPRequest const& req)//ディレクトリ、ファイル(CGI)
 {
 
+	(void) req;
 }
 
 void ResponseBuilder::delete_handler(HTTPRequest const& req)//ファイル
 {
 
+	(void) req;
 }

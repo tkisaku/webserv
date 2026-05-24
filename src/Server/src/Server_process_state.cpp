@@ -3,10 +3,12 @@
 #include <string>
 
 #include "HTTPError.hpp"
+#include "HTTPStatusCode.hpp"
 #include "Logger.hpp"
 #include "Server.hpp"
 #include "ServerExcept.hpp"
 #include "utils.hpp"
+#include "ResponseBuilder.hpp"
 
 namespace
 {
@@ -79,7 +81,7 @@ namespace
 		parser.feed(message);
 	}
 
-	void build_response(MockResponseBuilder& builder, const HTTPRequest& req, const Config& conf, int port)
+	void build_response(ResponseBuilder& builder, const HTTPRequest& req, const Config& conf, int port)
 	{
 		builder.build(req, conf, port);
 	}
@@ -107,7 +109,7 @@ namespace
 
 	bool is_cgi(Connection* conn)
 	{
-		return (conn->res_builder.step() == MockResponseBuilder::BI_REQUEST_CGI);
+		return (conn->res_builder.step() == ResponseBuilder::BI_REQUEST_CGI);
 	}
 
 	void process_to_SENDING_RESPONSE(Connection* conn, Poller& poller)
@@ -176,10 +178,12 @@ void Server::process_writing_cgi_(Connection* conn)
 
 namespace
 {
-	void	build_cgi_response(MockResponseBuilder& builder)
+	void	build_cgi_response(ResponseBuilder& builder)
 	{
 		Logger::debug() << "build CGI response";
-		builder.build_cgi();
+		throw HTTPError(SC_INTERNAL_SERVER_ERROR);
+		(void) builder;
+		// builder.build_cgi();
 	}
 }
 

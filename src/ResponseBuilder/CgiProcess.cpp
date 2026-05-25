@@ -136,11 +136,12 @@ void CgiProcess::kill(Connection* conn)
 namespace
 {
 void parseCgiOutput(std::string const& cgi_output, HTTPResponse* res,
-					StrMap* cgi_headers)
+					StrMap* cgi_headers, std::vector<std::string>* cgi_cookie_headers)
 {
 	std::istringstream ss(cgi_output);
 	std::string line;
 	StrMap tmp_headers;
+	std::vector<std::string> tmp_cookie_headers;
 	while (std::getline(ss, line))
 	{
 		if (!line.empty() && line[line.size() - 1] == '\r')
@@ -148,6 +149,7 @@ void parseCgiOutput(std::string const& cgi_output, HTTPResponse* res,
 		if (line.empty())
 		{
 			*cgi_headers = tmp_headers;
+			*cgi_cookie_headers = tmp_cookie_headers;
 			std::ostringstream oss;
 			oss << ss.rdbuf();
 			res->body = oss.str();
@@ -166,9 +168,12 @@ void parseCgiOutput(std::string const& cgi_output, HTTPResponse* res,
 			std::string name = line.substr(0, colon);
 			remove_prefix(name, is_ows);
 			remove_suffix(name, is_ows);
+			if (tmp_headers.count(name))
+				continue;
 			std::string value = line.substr(colon + 1);
 			remove_prefix(value, is_ows);
 			remove_suffix(value, is_ows);
+			if ()
 			tmp_headers[name] = value;
 		}
 	}

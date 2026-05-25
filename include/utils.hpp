@@ -14,6 +14,12 @@ void remove_prefix(std::string &s, Pred target);
 template <typename Pred>
 void remove_suffix(std::string &s, Pred target);
 
+
+bool start_with(const std::string& str, const std::string& old_prefix);
+std::string replace_prefix(const std::string& str,
+						   const std::string& old_prefix,
+						   const std::string& new_prefix);
+
 template <typename T>
 std::string num_to_str(T Number);
 
@@ -21,5 +27,7 @@ std::string num_to_str(T Number);
 # include "num_to_str.tpp"
 const int MKSTEMP_TRYAL_MAX = 20;
 int ft_mkstemp(char *template_str);
+
+std::string normalize_path(std::string path);
 
 #endif

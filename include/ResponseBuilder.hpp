@@ -45,7 +45,7 @@ class ResponseBuilder
 	Step step(void) const { return (step_); }
 
 	private:
-	LocationConf* location_;
+	const LocationConf* location_;
 	std::string file_path_;
 	Step step_;
 

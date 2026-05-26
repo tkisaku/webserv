@@ -25,6 +25,7 @@ class CgiProcess
 	private:
 	std::string cgi_rd_buf_;
 	StrMap cgi_headers_;
+	std::vector<std::string> cgi_cookie_headers_;
 	size_t cgi_wt_offset_;
 };
 

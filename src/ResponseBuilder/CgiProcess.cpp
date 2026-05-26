@@ -196,6 +196,6 @@ void set_cgi_headers(HTTPResponse* res, StrMap* cgi_headers)
 
 void CgiProcess::build(HTTPResponse* res)
 {
-	parseCgiOutput(cgi_rd_buf_, res, &cgi_headers_);
+	parseCgiOutput(cgi_rd_buf_, res, &cgi_headers_, &cgi_cookie_headers_);
 	set_cgi_headers(res, &cgi_headers_);
 }

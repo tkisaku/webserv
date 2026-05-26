@@ -36,7 +36,7 @@ class ResponseBuilder
 		BI_COMPLETE
 	};
 	ResponseBuilder(HTTPResponse& res) : res_(res) {}
-	void build(const HTTPRequest& req);
+	void build(HTTPRequest const& req , Config const& conf, int port);
 	void build_error(const std::map<int, std::string>& error_pages, const ProtcolError& e);
 	void launch_cgi(Connection* conn);
 	bool read_cgi(Connection* conn);

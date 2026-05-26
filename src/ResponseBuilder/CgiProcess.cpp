@@ -46,15 +46,18 @@ void CgiProcess::launch(Connection* conn, std::string const& interp,
 		close(stdoutPipe[READ]);
 		if (conn->req.method == "POST")
 		{
-			if (dup2(conn->req.body.fd(), STDIN_FILENO) < 0) _exit(1);
-			close(conn->req.body.fd());
+			int fd;
+			fd = open(conn->req.body.file_path().c_str(), O_RDONLY);
+			if (fd < 0) std::exit(1);
+			if (dup2(fd, STDIN_FILENO) < 0) std::exit(1);
+			close(fd);
 		}
-		if (dup2(stdoutPipe[WRITE], STDOUT_FILENO) < 0) _exit(1);
+		if (dup2(stdoutPipe[WRITE], STDOUT_FILENO) < 0) std::exit(1);
 		close(stdoutPipe[WRITE]);
 
 		std::string dir = file_path.substr(0, file_path.rfind('/'));
 		std::string base = file_path.substr(file_path.rfind('/') + 1);
-		if (!dir.empty() && chdir(dir.c_str()) < 0) _exit(1);
+		if (!dir.empty() && chdir(dir.c_str()) < 0) std::exit(1);
 
 		char* argv[3];
 		argv[0] = const_cast<char*>(interp.c_str());
@@ -63,7 +66,7 @@ void CgiProcess::launch(Connection* conn, std::string const& interp,
 		char** envp = toEnvp(conn->req);
 
 		execve(interp.c_str(), argv, envp);
-		_exit(1);
+		std::exit(1);
 	}
 	close(stdoutPipe[WRITE]);
 

@@ -13,7 +13,7 @@ struct Connection
 		enum State
 		{
 			RECIEVING_REQUEST,
-			IO_CGI,
+			READING_CGI,
 			SENDING_RESPONSE
 		};
 		Connection(int fd, int port_num): state(RECIEVING_REQUEST), sock_fd(fd), port_number(port_num), req_parser(req), res_builder(res) {}

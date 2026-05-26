@@ -22,7 +22,6 @@ struct Connection
 		int		sock_fd;
 		int		port_number;
 		pid_t	cgi_pid;
-		int		cgi_write;
 		int		cgi_read;
 		HTTPRequest			req;
 		HTTPResponse		res;

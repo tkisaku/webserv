@@ -17,8 +17,8 @@ void remove_suffix(std::string &s, Pred target);
 template <typename T>
 std::string num_to_str(T Number);
 
-# include "../src/utils/trim.tpp"
-# include "../src/utils/num_to_str.tpp"
+# include "trim.tpp"
+# include "num_to_str.tpp"
 const int MKSTEMP_TRYAL_MAX = 20;
 int ft_mkstemp(char *template_str);
 

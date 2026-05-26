@@ -167,7 +167,6 @@ void	Server::handle_fired_fd_(int fd)
 		{
 			Logger::error() << "Connection Error:" << e.what();
 			connections_table_.remove(fired_conection->cgi_read);
-			connections_table_.remove(fired_conection->cgi_write);
 			connections_table_.remove(fired_conection->sock_fd);
 		}
 		return ;

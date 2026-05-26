@@ -6,8 +6,6 @@ void ResponseBuilder::launch_cgi(Connection* conn)
 	cgi_.launch(conn, interp_, file_path_);
 }
 
-bool ResponseBuilder::write_cgi(Connection* conn) { return cgi_.write(conn); }
-
 bool ResponseBuilder::read_cgi(Connection* conn)
 {
 	if (cgi_.read(conn))

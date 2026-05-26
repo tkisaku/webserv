@@ -41,13 +41,7 @@ void Server::process_state_(Connection* conn, int fired_fd)
 			}
 			throw std::logic_error("event from unexpect fd");
 		case (Connection::IO_CGI):
-			if (conn->cgi_write == fired_fd)
-			{
-				Logger::debug() << "writing cgi";
-				process_writing_cgi_(conn);
-				break ;
-			}
-			else if (conn->cgi_read == fired_fd)
+			if (conn->cgi_read == fired_fd)
 			{
 				Logger::debug() << "reading cgi";
 				process_reading_cgi_(conn);
@@ -157,23 +151,6 @@ namespace
 		conn->res_builder.kill_cgi(conn);
 		Logger::debug() << "killed CGI process";
 	}
-}
-
-void Server::process_writing_cgi_(Connection* conn)
-{
-	try
-	{
-		if (conn->res_builder.write_cgi(conn))
-			connections_table_.remove(conn->cgi_write);
-		return;
-	}
-	catch (const ProtcolError& e)
-	{
-		Logger::debug() << "CGI write throw " << e.what();
-		build_error_response(config_, conn, e);
-	}
-	close_cgi(connections_table_, conn);
-	process_to_SENDING_RESPONSE(conn, poller_);
 }
 
 namespace

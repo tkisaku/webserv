@@ -40,14 +40,8 @@ void Server::process_state_(Connection* conn, int fired_fd)
 				break;
 			}
 			throw std::logic_error("event from unexpect fd");
-		case (Connection::IO_CGI):
-			if (conn->cgi_write == fired_fd)
-			{
-				Logger::debug() << "writing cgi";
-				process_writing_cgi_(conn);
-				break ;
-			}
-			else if (conn->cgi_read == fired_fd)
+		case (Connection::READING_CGI):
+			if (conn->cgi_read == fired_fd)
 			{
 				Logger::debug() << "reading cgi";
 				process_reading_cgi_(conn);
@@ -97,9 +91,7 @@ namespace
 		conn->res_builder.launch_cgi(conn);
 		Logger::debug() << "launched cgi process";
 		manager.add(conn, conn->cgi_read, Poller::READ);
-		manager.add(conn, conn->cgi_write, Poller::WRITE);
-		Logger::debug() << "add cgi pipefd: R:" << conn->cgi_read
-						<< " and W:" << conn->cgi_write;
+		Logger::debug() << "add cgi pipefd: R:" << conn->cgi_read;
 	}
 
 	bool is_parse_complete(Connection* conn)
@@ -135,8 +127,8 @@ void Server::process_recieving_request_(Connection* conn)
 		{
 			Logger::debug() << "cgi requested";
 			launch_cgi(conn, connections_table_);
-			conn->state = Connection::IO_CGI;
-			Logger::debug() << "state processed to IO_CGI";
+			conn->state = Connection::READING_CGI;
+			Logger::debug() << "state processed to READING_CGI";
 			return;
 		}
 	}
@@ -153,27 +145,9 @@ namespace
 	void	close_cgi(ConnectionsTable& connections_table, Connection* conn)
 	{
 		connections_table.remove(conn->cgi_read);
-		connections_table.remove(conn->cgi_write);
 		conn->res_builder.kill_cgi(conn);
 		Logger::debug() << "killed CGI process";
 	}
-}
-
-void Server::process_writing_cgi_(Connection* conn)
-{
-	try
-	{
-		if (conn->res_builder.write_cgi(conn))
-			connections_table_.remove(conn->cgi_write);
-		return;
-	}
-	catch (const ProtcolError& e)
-	{
-		Logger::debug() << "CGI write throw " << e.what();
-		build_error_response(config_, conn, e);
-	}
-	close_cgi(connections_table_, conn);
-	process_to_SENDING_RESPONSE(conn, poller_);
 }
 
 namespace
@@ -274,10 +248,9 @@ void	Server::handle_timeout_connection_(Connection* timeout_conn, std::vector<in
 			process_to_SENDING_RESPONSE(timeout_conn, poller_);
 			timeout_conn->last_fired_time = std::time(NULL);
 			break ;
-		case (Connection::IO_CGI):
-			Logger::debug() << "timeout state is IO_CGI";
+		case (Connection::READING_CGI):
+			Logger::debug() << "timeout state is READING_CGI";
 			delete_list.push_back(timeout_conn->cgi_read);
-			delete_list.push_back(timeout_conn->cgi_write);
 			timeout_conn->res_builder.kill_cgi(timeout_conn);
 			Logger::debug() << "killed CGI process";
 			build_error_response(config_, timeout_conn, ServerTimeoutError(TIMEOUT_SEC));

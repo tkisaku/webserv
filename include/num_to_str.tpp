@@ -1,4 +1,5 @@
 #include "utils.hpp"
+#include <sstream>
 
 template <typename T>
 std::string num_to_str(T Number)

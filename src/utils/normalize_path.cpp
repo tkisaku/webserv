@@ -1,0 +1,51 @@
+#include <sstream>
+#include <stdexcept>
+#include <string>
+#include <vector>
+
+namespace
+{
+void path_to_parts(std::vector<std::string> &parts, const std::string &path)
+{
+	std::string token;
+	std::stringstream ss(path);
+
+	while (std::getline(ss, token, '/'))
+	{
+		if (token.empty() || token == ".") continue;
+
+		if (token == "..")
+		{
+			if (!parts.empty()) parts.pop_back();
+			continue;
+		}
+
+		parts.push_back(token);
+	}
+}
+
+std::string parts_to_path(const std::vector<std::string> &parts,
+						  bool has_trailing_slash)
+{
+	std::string result = "/";
+
+	for (size_t i = 0; i < parts.size(); i++)
+	{
+		result += parts[i];
+		if (i + 1 < parts.size()) result += "/";
+	}
+
+	if (has_trailing_slash && result.size() > 1) result += "/";
+
+	return result;
+}
+}  // namespace
+
+std::string normalize_path(const std::string &path)
+{
+	std::vector<std::string> parts;
+	bool is_trailing_slash = !path.empty() && path.back() == '/';
+
+	path_to_parts(parts, path);
+	return parts_to_path(parts, is_trailing_slash);
+}

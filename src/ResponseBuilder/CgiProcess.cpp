@@ -137,13 +137,13 @@ void parseCgiOutput(std::string const& cgi_output, HTTPResponse* res,
 			std::string name = line.substr(0, colon);
 			remove_prefix(name, is_ows);
 			remove_suffix(name, is_ows);
-			if (tmp_headers.count(name))
-				continue;
 			std::string value = line.substr(colon + 1);
 			remove_prefix(value, is_ows);
 			remove_suffix(value, is_ows);
-			if ()
-			tmp_headers[name] = value;
+			
+			if (name == "set-cookie")
+				set_cookie_header(*cgi_cookie_headers,name, value);
+			set_normal(*cgi_headers, name, value);
 		}
 	}
 	res->body = cgi_output;

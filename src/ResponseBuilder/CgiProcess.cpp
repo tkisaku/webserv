@@ -131,6 +131,7 @@ void parseCgiOutput(std::string const& cgi_output, HTTPResponse* res,
 			std::string name = line.substr(0, colon);
 			remove_prefix(name, is_ows);
 			remove_suffix(name, is_ows);
+			name = toLower(name);
 			std::string value = line.substr(colon + 1);
 			remove_prefix(value, is_ows);
 			remove_suffix(value, is_ows);
@@ -160,9 +161,9 @@ void set_cgi_headers(HTTPResponse* res, StrMap& cgi_headers,
 					 std::vector<std::string>& cgi_cookie_headers,
 					 size_t& cgi_content_length)
 {
-	if (cgi_headers.count("content-type"))
+	if (!cgi_headers.count("content-type"))
 		cgi_headers["content-type"] = "text/html";
-	if (cgi_headers.count("content-length"))
+	if (!cgi_headers.count("content-length"))
 		cgi_headers["content-length"] = cgi_content_length;
 	for (StrMap::iterator it = cgi_headers.begin(); it != cgi_headers.end();
 		 ++it)

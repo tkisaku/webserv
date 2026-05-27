@@ -1,5 +1,4 @@
 #include <errno.h>
-#include <string.h>
 
 #include <stdexcept>
 #include <vector>
@@ -62,40 +61,6 @@ void HTTPRequestParser::parse_FIELD_LINE_VALUE_CRLF()
 
 	phase = PS_FIELD_LINE_START;
 }
-
-namespace
-{
-size_t myStrtoul(const std::string &dst)
-{
-	if (dst.empty()) return 0;
-	if (dst.size() > 1 && dst[0] == '0') throw HTTPError(SC_BAD_REQUEST);
-
-	char *end;
-	unsigned long n = std::strtoul(dst.c_str(), &end, 10);
-
-	if (*end != '\0') throw HTTPError(SC_BAD_REQUEST);
-	if (errno == ERANGE)
-	{
-		Logger::error() << "write failed: " << strerror(errno);
-		throw HTTPError(SC_INTERNAL_SERVER_ERROR);
-	}
-
-	return static_cast<size_t>(n);
-}
-
-void set_content_length(StrMap &headers, size_t &content_length,
-						const std::string &name, const std::string &value)
-{
-	if (headers.count(name))
-	{
-		if (headers.at(name) != value) throw HTTPError(SC_BAD_REQUEST);
-		return;
-	}
-	content_length = myStrtoul(value);
-	headers[name] = value;
-}
-
-}  // namespace
 
 void HTTPRequestParser::storeField(const std::string &name,
 								   const std::string &value)

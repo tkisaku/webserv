@@ -21,11 +21,10 @@ char** toEnvp(HTTPRequest req)	// CGIの環境変数を作る関数。実装は�
 {
 	static_cast<void>(req);
 	char** test = new char*[1];
-test[0] = NULL;   // NULL 終端の envp → 環境変数なしで動作
-return test;
+	test[0] = NULL;	 // NULL 終端の envp → 環境変数なしで動作
+	return test;
 }
 }  // namespace
-
 
 void CgiProcess::launch(Connection* conn, std::string const& interp,
 						std::string const& file_path)
@@ -105,7 +104,9 @@ void CgiProcess::kill(Connection* conn)
 namespace
 {
 void parseCgiOutput(std::string const& cgi_output, HTTPResponse* res,
-					StrMap* cgi_headers, std::vector<std::string>* cgi_cookie_headers)
+					StrMap& cgi_headers,
+					std::vector<std::string>& cgi_cookie_headers,
+					size_t& cgi_content_length)
 {
 	std::istringstream ss(cgi_output);
 	std::string line;
@@ -117,8 +118,8 @@ void parseCgiOutput(std::string const& cgi_output, HTTPResponse* res,
 			line.erase(line.size() - 1);
 		if (line.empty())
 		{
-			*cgi_headers = tmp_headers;
-			*cgi_cookie_headers = tmp_cookie_headers;
+			cgi_headers = tmp_headers;
+			cgi_cookie_headers = tmp_cookie_headers;
 			std::ostringstream oss;
 			oss << ss.rdbuf();
 			res->body = oss.str();
@@ -140,23 +141,31 @@ void parseCgiOutput(std::string const& cgi_output, HTTPResponse* res,
 			std::string value = line.substr(colon + 1);
 			remove_prefix(value, is_ows);
 			remove_suffix(value, is_ows);
-			
+			if (name == "content-length")
+			{
+				set_content_length(cgi_headers, cgi_content_length, name,
+								   value);
+				continue;
+			}
 			if (name == "set-cookie")
-				set_cookie_header(*cgi_cookie_headers,name, value);
-			set_normal(*cgi_headers, name, value);
+			{
+				set_cookie_header(cgi_cookie_headers, name, value);
+				continue;
+			}
+			set_normal(cgi_headers, name, value);
 		}
 	}
 	res->body = cgi_output;
 }
 
-void set_cgi_headers(HTTPResponse* res, StrMap* cgi_headers)
+void set_cgi_headers(HTTPResponse* res, StrMap& cgi_headers)
 {
-	if ((*cgi_headers).find("Content-Type") == (*cgi_headers).end())
-		(*cgi_headers)["Content-Type"] = "text/html";
-	(*cgi_headers)["Content-Length"] =
+	if (cgi_headers.find("Content-Type") == cgi_headers.end())
+		cgi_headers["Content-Type"] = "text/html";
+	cgi_headers["Content-Length"] =
 		num_to_str(static_cast<long>(res->body.size()));
-	for (StrMap::iterator it = (*cgi_headers).begin();
-		 it != (*cgi_headers).end(); ++it)
+	for (StrMap::iterator it = cgi_headers.begin(); it != cgi_headers.end();
+		 ++it)
 	{
 		res->headers.push_back(it->first + ": " + it->second);
 	}
@@ -165,6 +174,7 @@ void set_cgi_headers(HTTPResponse* res, StrMap* cgi_headers)
 
 void CgiProcess::build(HTTPResponse* res)
 {
-	parseCgiOutput(cgi_rd_buf_, res, &cgi_headers_, &cgi_cookie_headers_);
-	set_cgi_headers(res, &cgi_headers_);
+	parseCgiOutput(cgi_rd_buf_, res, cgi_headers_, cgi_cookie_headers_,
+				   cgi_content_length_);
+	set_cgi_headers(res, cgi_headers_);
 }

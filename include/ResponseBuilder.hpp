@@ -25,6 +25,7 @@ class CgiProcess
 	std::string cgi_rd_buf_;
 	StrMap cgi_headers_;
 	std::vector<std::string> cgi_cookie_headers_;
+	size_t cgi_content_length_;
 };
 
 class ResponseBuilder

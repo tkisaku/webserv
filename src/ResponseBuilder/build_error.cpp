@@ -28,7 +28,8 @@ namespace
         std::map<int, std::string>::const_iterator it = error_pages.find(res.status_code);
         if (it == error_pages.end())
         {
-            res.body = "HTTPprotcol something went wrong \r\n webserv by Protocoholl.com \r\n";
+			static const std::string DEFAULT_ERROR_RESPONSE_BODY = "HTTPprotcol something went wrong \r\n webserv by Protocoholl.com \r\n";
+            res.body = std::string(DEFAULT_ERROR_RESPONSE_BODY); // TmpFileが文字列を受け取るメソッド用意してくれますように！
             res.headers.push_back("Content-Length: " + num_to_str<std::size_t>(res.body.length()));
             return ;
         }

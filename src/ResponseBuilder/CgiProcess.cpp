@@ -156,17 +156,20 @@ void parseCgiOutput(std::string const& cgi_output, HTTPResponse* res,
 	res->body = cgi_output;
 }
 
-void set_cgi_headers(HTTPResponse* res, StrMap& cgi_headers)
+void set_cgi_headers(HTTPResponse* res, StrMap& cgi_headers,
+					 std::vector<std::string>& cgi_cookie_headers,
+					 size_t& cgi_content_length)
 {
-	if (cgi_headers.find("Content-Type") == cgi_headers.end())
-		cgi_headers["Content-Type"] = "text/html";
-	cgi_headers["Content-Length"] =
-		num_to_str(static_cast<long>(res->body.size()));
+	if (cgi_headers.count("content-type"))
+		cgi_headers["content-type"] = "text/html";
+	if (cgi_headers.count("content-length"))
+		cgi_headers["content-length"] = cgi_content_length;
 	for (StrMap::iterator it = cgi_headers.begin(); it != cgi_headers.end();
 		 ++it)
-	{
 		res->headers.push_back(it->first + ": " + it->second);
-	}
+	for (std::vector<std::string>::iterator it = cgi_cookie_headers.begin();
+		 it != cgi_cookie_headers.end(); ++it)
+		res->headers.push_back(*it);
 }
 }  // namespace
 
@@ -174,5 +177,6 @@ void CgiProcess::build(HTTPResponse* res)
 {
 	parseCgiOutput(cgi_rd_buf_, res, cgi_headers_, cgi_cookie_headers_,
 				   cgi_content_length_);
-	set_cgi_headers(res, cgi_headers_);
+	set_cgi_headers(res, cgi_headers_, cgi_cookie_headers_,
+					cgi_content_length_);
 }

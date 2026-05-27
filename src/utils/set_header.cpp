@@ -52,3 +52,10 @@ void set_content_length(StrMap& headers, size_t& content_length,
 	content_length = myStrtoul(value);
 	headers[name] = value;
 }
+
+void set_status(HTTPStatusCode& status_code, const std::string& value)
+{
+	size_t code = myStrtoul(value.substr(0, value.find(' ')));
+	if (code < 100 || code > 599) throw HTTPError(SC_BAD_GATEWAY);
+	status_code = static_cast<HTTPStatusCode>(code);
+}

@@ -125,13 +125,6 @@ void parseCgiOutput(std::string const& cgi_output, HTTPResponse* res,
 			res->body = oss.str();
 			return;
 		}
-		if (line.substr(0, 7) == "Status:")
-		{
-			int code = std::atoi(line.substr(7).c_str());
-			if (code < 100 || code > 599) throw HTTPError(SC_BAD_GATEWAY);
-			res->status_code = static_cast<HTTPStatusCode>(code);
-			continue;
-		}
 		size_t colon = line.find(':');
 		if (colon != std::string::npos)
 		{
@@ -141,6 +134,11 @@ void parseCgiOutput(std::string const& cgi_output, HTTPResponse* res,
 			std::string value = line.substr(colon + 1);
 			remove_prefix(value, is_ows);
 			remove_suffix(value, is_ows);
+			if (name == "status")
+			{
+				set_status(res->status_code, value);
+				continue;
+			}
 			if (name == "content-length")
 			{
 				set_content_length(cgi_headers, cgi_content_length, name,

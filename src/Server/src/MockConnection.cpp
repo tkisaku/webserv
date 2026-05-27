@@ -123,7 +123,12 @@ namespace
 		if (pid == 0)
 		{
 			close(pipe_fd_from_cgi[0]);
-			int cgi_stdin = open(file_path.c_str(), O_RDONLY);
+			Logger::debug() << "file path to cgi:" << file_path.c_str();
+			int cgi_stdin;
+			if (file_path.empty())
+				cgi_stdin = open("/dev/null", O_RDONLY);
+			else
+				cgi_stdin = open(file_path.c_str(), O_RDONLY);
 			int cgi_stdout = pipe_fd_from_cgi[1];
 			if (dup2(cgi_stdin, STDIN_FILENO) < 0)
 				exit(1);
@@ -146,6 +151,7 @@ namespace
 
 void	MockResponseBuilder::launch_cgi(Connection* conn)
 {
+	Logger::debug() << "req.bofy.file_path:" << conn->req.body.file_path();
 	create_cgi_process(conn->cgi_pid, conn->req.body.file_path(), conn->cgi_read);
 	//waitpid(cgi_pid, NULL, 0); // 待っちゃだめ
 	set_nonblocking(conn->cgi_read);
@@ -174,8 +180,10 @@ bool	MockResponseBuilder::read_cgi(Connection* conn)
 
 void	MockResponseBuilder::build_cgi(void)
 {
+	
 	res_.body = cgi_rd_buf_;
 	//res_.body = std::string(10 * 1024 * 1024, 'A');
+	Logger::debug() << "res.body:" << res_.body;
 	step_ = BI_COMPLETE;
 }
 

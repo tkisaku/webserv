@@ -1,4 +1,3 @@
-#define CONNECTION
 #ifndef CONNECTION
 # define CONNECTION
 

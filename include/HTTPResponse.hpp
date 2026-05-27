@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "HTTPStatusCode.hpp"
+#include "Logger.hpp"
 
 struct HTTPResponse
 {
@@ -16,11 +17,16 @@ struct HTTPResponse
 	{
 		static int count = 3;
 
+		Logger::debug() << "body:" << body;
 		if (count == 0)
+		{
+			count = 3;
 			return ("");
+		}
 		size_t block_size = body.length() / count--;
 		std::string	buf = body.substr(0, block_size);
-		body = body.substr(block_size);
+		std::string next_body = body.substr(block_size);
+		body = next_body;
 		return (buf);
 	}
 };

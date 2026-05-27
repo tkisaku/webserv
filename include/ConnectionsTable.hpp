@@ -4,7 +4,7 @@
 #include<map>
 
 #include "Poller.hpp"
-#include "MockConnection.hpp"
+#include "Connection.hpp"
 
 class ConnectionsTable
 {

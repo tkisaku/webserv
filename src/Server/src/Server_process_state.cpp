@@ -75,7 +75,7 @@ namespace
 		parser.feed(message);
 	}
 
-	void build_response(MockResponseBuilder& builder, const HTTPRequest& req, const Config& conf, int port)
+	void build_response(ResponseBuilder& builder, const HTTPRequest& req, const Config& conf, int port)
 	{
 		builder.build(req, conf, port);
 	}
@@ -101,7 +101,7 @@ namespace
 
 	bool is_cgi(Connection* conn)
 	{
-		return (conn->res_builder.step() == MockResponseBuilder::BI_REQUEST_CGI);
+		return (conn->res_builder.step() == ResponseBuilder::BI_REQUEST_CGI);
 	}
 
 	void process_to_SENDING_RESPONSE(Connection* conn, Poller& poller)
@@ -153,12 +153,12 @@ namespace
 
 namespace
 {
-	void	build_cgi_response(MockResponseBuilder& builder)
+	void	build_cgi_response(ResponseBuilder& builder)
 	{
 		Logger::debug() << "build CGI response";
-		throw HTTPError(SC_INTERNAL_SERVER_ERROR);
-		(void) builder;
-		// builder.build_cgi();
+		(void)builder;
+		throw HTTPError(SC_INTERNAL_SERVER_ERROR); // for temporarry
+		//builder.build_cgi(req); // acctual
 	}
 }
 

@@ -6,16 +6,21 @@
 #include <vector>
 #include <set>
 #include "JSONValue.hpp"
+#include "HTTPStatusCode.hpp"
 
 # define MAX_CLIENT_MAX_BODY_SIZE (10UL << 20)
 
-struct RedirectConf
+class RedirectConf
 {
-	RedirectConf(void):code_(0), url_() {}
-	RedirectConf(const JSONObject& obj);
-	int	code_;
-	std::string	url_;
-	bool	is_set(void) const { return (code_ != 0); }
+	public:
+		RedirectConf(void):code_(), url_() {}
+		RedirectConf(const JSONObject& obj);
+		bool	is_set(void) const { return (300 <= code_ && code_ <= 399); }
+		HTTPStatusCode	code(void) const { return (code_); }
+		std::string		url(void) const { return (url_); }
+	HTTPStatusCode	code_;
+	std::string		url_;
+	
 };
 
 class LocationConf

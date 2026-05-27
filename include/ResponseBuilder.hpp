@@ -47,6 +47,7 @@ class ResponseBuilder
 	private:
 	const LocationConf* location_;
 	std::string file_path_; // TODO: rename this member because this could be dir path as well
+	std::string upload_path_;
 	Step step_;
 
 	void get_handler(HTTPRequest const& req);

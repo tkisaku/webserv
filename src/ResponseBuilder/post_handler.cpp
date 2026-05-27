@@ -8,6 +8,7 @@
 #include "Config.hpp"
 #include "HTTPError.hpp"
 #include "HTTPStatusCode.hpp"
+#include "Logger.hpp"
 #include "ResponseBuilder.hpp"
 #include "utils.hpp"
 
@@ -20,53 +21,39 @@ int ft_mkstemp(char* template_str);
 
 namespace
 {
-enum PathType
+std::string get_parent_dir(const std::string& path)
 {
-	PATH_NOT_FOUND,
-	PATH_FILE,
-	PATH_DIR
-};
-int ft_mkstemp(char* template_str);
+	std::string::size_type pos = path.find_last_of("/");
 
-const std::string webserv_mkstemp(const std::string& template_str)
-{
-	std::vector<char> tmp_file_path(template_str.begin(), template_str.end());
-	tmp_file_path.push_back('\0');
-	int fd = ft_mkstemp(tmp_file_path.data());
-	if (fd >= 0)
-	{
-		close(fd);
-		return std::string(tmp_file_path.data());
-	}
-	return "";
+	if (pos == std::string::npos) return "";
+	return path.substr(0, pos + 1);
 }
 
-PathType get_path_type(const std::string& path)
-{
-	struct stat st;
-	if (stat(path.c_str(), &st) != 0) return PATH_NOT_FOUND;
-	if (S_ISDIR(st.st_mode)) return PATH_DIR;
-	if (S_ISREG(st.st_mode)) return PATH_FILE;
-	return PATH_NOT_FOUND;	// socket, pipe, device, etc.
-}
-
-void post_upload_handler(const std::string& actual_request_path)
+void upload(HTTPRequest const& req, const std::string& upload_path)
 {
 	std::string upload_dst_file_path;
-	switch (get_path_type(actual_request_path))
+	switch (get_path_type(upload_path))
 	{
 		case PATH_FILE:
-			upload_dst_file_path = actual_request_path;
+			upload_dst_file_path = upload_path;
+			std::remove(upload_dst_file_path.c_str());
+			break;
 		case PATH_DIR:
-			upload_dst_file_path =
-				webserv_mkstemp(actual_request_path + "/" + "XXXXX");
+			upload_dst_file_path = webserv_mkstemp(upload_path + "/" + "XXXXX");
 			if (upload_dst_file_path.empty())
 				throw HTTPError(SC_INTERNAL_SERVER_ERROR);
 			break;
 		case PATH_NOT_FOUND:
-			throw HTTPError(SC_CONFLICT);
+		{
+			if (upload_path.at(upload_path.size() - 1) == '/')
+				throw HTTPError(SC_CONFLICT);
+			if (get_path_type(get_parent_dir(upload_path)) != PATH_DIR)
+				throw HTTPError(SC_CONFLICT);
+			upload_dst_file_path = upload_path;
+			break;
+		}
 	}
-	std::rename("req.body.file_path()", upload_dst_file_path.c_str());
+	std::rename(req.body.file_path().c_str(), upload_dst_file_path.c_str());
 }
 
 }  // namespace
@@ -78,8 +65,9 @@ void ResponseBuilder::post_handler(HTTPRequest const& req)
 	// if (bool is_cgi_req = true) return post_cgi_handler(req);
 	if (bool is_upload = true)
 	{
-		post_upload_handler(file_path_);
+		upload(req, upload_path_);
 		res_.status_code = SC_CREATED;
+		step_ = BI_COMPLETE;
 		return;
 	}
 	throw HTTPError(SC_INTERNAL_SERVER_ERROR);

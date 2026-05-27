@@ -40,19 +40,22 @@ const LocationConf* detect_loation(Config const& conf, int port,
 std::string detect_path(const LocationConf& location,
 						std::string const& req_path)
 {
-	try
-	{
-		const std::string& root = location.root();
-		if (!root.empty() && (root.at(root.size() - 1) != '/'))
-			return replace_prefix(req_path, location.path(),
-								  location.root() + "/");
-		return replace_prefix(req_path, location.path(), location.root());
-	}
-	catch (const std::exception& e)
-	{
-		Logger::error() << e.what();
-		throw HTTPError(SC_INTERNAL_SERVER_ERROR);
-	}
+	const std::string& root = location.root();
+	if (root.empty()) return "";
+	std::string normalized_root = root;
+	if (normalized_root.at(normalized_root.size() - 1) == '/')
+		normalized_root.erase(normalized_root.size() - 1);
+	return normalized_root + req_path;
+}
+std::string detect_upload_path(const LocationConf& location,
+							   std::string const& req_path)
+{
+	const std::string& upload_store = location.upload_store();
+	if (upload_store.empty()) return "";
+	std::string normalized_upload_store = upload_store;
+	if (normalized_upload_store.at(normalized_upload_store.size() - 1) == '/')
+		normalized_upload_store.erase(normalized_upload_store.size() - 1);
+	return normalized_upload_store + req_path;
 }
   
   bool	is_redirect(const LocationConf& location) { return (location.redirect().is_set()); }
@@ -66,10 +69,12 @@ void ResponseBuilder::build(HTTPRequest const& req, Config const& conf,
 	location_ = detect_loation(conf, port, req.path);
 	if(is_redirect(*location_)) return ResponseBuilder::build_redirect(*location_);
 	file_path_ = detect_path(*location_, req.path);	 // filePath正規化
+	upload_path_ = detect_upload_path(*location_, req.path);
 	Logger::debug() << "Request Path: " << req.path
 					<< ", Location Path: " << location_->path()
 					<< ", Location Root: " << location_->root()
-					<< ", Server path: " << file_path_;
+					<< ", Server path: " << file_path_
+					<< ", Upload path: " << upload_path_;
 	// filepathがlocationの範囲外に出ていないかチェック
 	// if(isoutof_range(file_path, location))
 	// throw HTTPError();
@@ -232,12 +237,6 @@ void ResponseBuilder::get_handler(
 	}
 	// if (is_cgi()) return build_get_cgi();
 	build_get_static_file(res_, file_path_);
-}
-
-void ResponseBuilder::post_handler(
-	HTTPRequest const& req)	 //ディレクトリ、ファイル(CGI)
-{
-	(void)req;
 }
 
 void ResponseBuilder::delete_handler(HTTPRequest const& req)  //ファイル

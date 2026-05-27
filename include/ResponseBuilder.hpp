@@ -7,9 +7,9 @@
 #include "HTTPRequest.hpp"
 #include "HTTPResponse.hpp"
 #include "ServerExcept.hpp"
+#include "strMap.hpp"
 
 struct Connection;
-typedef std::map<std::string, std::string> StrMap;
 
 class CgiProcess
 {

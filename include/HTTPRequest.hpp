@@ -7,8 +7,7 @@
 #include <vector>
 
 #include "HTTPStatusCode.hpp"
-
-typedef std::map<std::string, std::string> StrMap;
+#include "strMap.hpp"
 
 class TempFile
 {

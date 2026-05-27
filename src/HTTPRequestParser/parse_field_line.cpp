@@ -82,14 +82,7 @@ size_t myStrtoul(const std::string &dst)
 
 	return static_cast<size_t>(n);
 }
-void set_normal(StrMap &headers, const std::string &name,
-				const std::string &value)
-{
-	if (headers.count(name))
-		headers[name] += "," + value;
-	else
-		headers[name] += value;
-}
+
 void set_content_length(StrMap &headers, size_t &content_length,
 						const std::string &name, const std::string &value)
 {
@@ -100,12 +93,6 @@ void set_content_length(StrMap &headers, size_t &content_length,
 	}
 	content_length = myStrtoul(value);
 	headers[name] = value;
-}
-
-void set_cookie_header(std::vector<std::string> &cookie_headers,
-					   const std::string &name, const std::string &value)
-{
-	cookie_headers.push_back(name + ": " + value);
 }
 
 }  // namespace

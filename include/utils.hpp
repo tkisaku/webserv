@@ -27,7 +27,18 @@ std::string num_to_str(T Number);
 # include "num_to_str.tpp"
 const int MKSTEMP_TRYAL_MAX = 20;
 int ft_mkstemp(char *template_str);
+const std::string webserv_mkstemp(const std::string& template_str);
 
 std::string normalize_path(std::string path);
+
+
+enum PathType
+{
+	PATH_NOT_FOUND,
+	PATH_FILE,
+	PATH_DIR
+};
+
+PathType get_path_type(const std::string& path);
 
 #endif

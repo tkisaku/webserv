@@ -47,8 +47,6 @@ namespace
 		int opt = 1;
 		if (setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt)) < 0)
 			throw SystemError("setsockopt() failed");
-		if (setsockopt(fd, SOL_SOCKET, SO_REUSEPORT, &opt, sizeof(opt)) < 0)
-			throw SystemError("setsockopt() failed");
 		struct sockaddr_in	addr;
 		init_socket_address(addr, port_number);
 		if (bind(fd, reinterpret_cast<struct sockaddr *>(&addr), sizeof(addr)) < 0)

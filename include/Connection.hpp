@@ -1,3 +1,4 @@
+#define CONNECTION
 #ifndef CONNECTION
 # define CONNECTION
 
@@ -27,6 +28,7 @@ struct Connection
 		HTTPResponse		res;
 		HTTPRequestParser	req_parser;
 		ResponseBuilder		res_builder;
+		std::string			sending_buf;
 		size_t				sending_offset;
 		std::time_t			last_fired_time;
 };

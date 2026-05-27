@@ -22,7 +22,7 @@ void	MockResponseBuilder::build(const HTTPRequest& req, Config const& conf, int 
 		return ;
 	}
 	res_.body = "[RESPONSE]";
-	res_.body += req.absolute_body_path;
+	res_.body += req.body.file_path();
 	step_ = BI_COMPLETE;
 }
 
@@ -109,13 +109,12 @@ namespace
 		}
 	}
 
-	int	create_cgi_process(pid_t& cgi_pid, int& write_to_cgi, int& read_from_cgi)
+	int	create_cgi_process(pid_t& cgi_pid, const std::string& file_path, int& read_from_cgi)
 	{
 		std::string CGI_exe_path = "./cgi/sample_cgi.py";
-		int	pipe_fd_to_cgi[2];
+		//int	pipe_fd_to_cgi[2];
 		int	pipe_fd_from_cgi[2];
-		if (pipe(pipe_fd_to_cgi) < 0)
-			throw ProtcolError("pipe() failed");
+
 		if (pipe(pipe_fd_from_cgi) < 0)
 			throw ProtcolError("pipe() failed");
 		pid_t	pid = fork();
@@ -123,9 +122,8 @@ namespace
 			throw ProtcolError("fork() failed");
 		if (pid == 0)
 		{
-			close(pipe_fd_to_cgi[1]);
 			close(pipe_fd_from_cgi[0]);
-			int cgi_stdin = pipe_fd_to_cgi[0];
+			int cgi_stdin = open(file_path.c_str(), O_RDONLY);
 			int cgi_stdout = pipe_fd_from_cgi[1];
 			if (dup2(cgi_stdin, STDIN_FILENO) < 0)
 				exit(1);
@@ -139,10 +137,8 @@ namespace
 			execve(CGI_exe_path.c_str(), argv, NULL);
 			exit(0);
 		}
-		close(pipe_fd_to_cgi[0]);
 		close(pipe_fd_from_cgi[1]);
 		cgi_pid = pid;
-		write_to_cgi = pipe_fd_to_cgi[1];
 		read_from_cgi = pipe_fd_from_cgi[0];
 		return (0);
 	}
@@ -150,30 +146,12 @@ namespace
 
 void	MockResponseBuilder::launch_cgi(Connection* conn)
 {
-	create_cgi_process(conn->cgi_pid, conn->cgi_write, conn->cgi_read);
+	create_cgi_process(conn->cgi_pid, conn->req.body.file_path(), conn->cgi_read);
 	//waitpid(cgi_pid, NULL, 0); // 待っちゃだめ
-	set_nonblocking(conn->cgi_write);
 	set_nonblocking(conn->cgi_read);
 	step_ = BI_PROCESSING_CGI;
 	cgi_rd_buf_ = "";
 	cgi_wt_offset_ = 0;
-}
-
-bool	MockResponseBuilder::write_cgi(Connection* conn)
-{
-	ssize_t wr_size = write(conn->cgi_write, conn->req.absolute_body_path.c_str(), conn->req.absolute_body_path.length());
-	if (wr_size < 0)
-	{
-		if (errno == EAGAIN || errno == EWOULDBLOCK)
-			return (0);
-		throw ProtcolError("cgi_write() failed");
-	}
-	cgi_wt_offset_ += wr_size;
-	if (cgi_wt_offset_ < conn->req.absolute_body_path.length())
-		return (false);
-	Logger::debug() << "ResBuilder:write to cgi: " << conn->req.absolute_body_path;
-	step_ = BI_PROCESSING_CGI;
-	return (true);
 }
 
 bool	MockResponseBuilder::read_cgi(Connection* conn)

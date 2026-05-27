@@ -12,7 +12,7 @@ enum HTTPStatusCode
 
 	// 2xx Successful
 	SC_OK = 200,
-	// SC_CREATED             = 201,
+	SC_CREATED             = 201,
 	// SC_ACCEPTED            = 202,
 	// SC_NON_AUTHORITATIVE   = 203,
 	// SC_NO_CONTENT          = 204,
@@ -39,7 +39,7 @@ enum HTTPStatusCode
 	// SC_NOT_ACCEPTABLE      = 406,
 	// SC_PROXY_AUTH_REQUIRED = 407,
 	SC_REQUEST_TIMEOUT     = 408,
-	// SC_CONFLICT            = 409,
+	SC_CONFLICT            = 409,
 	// SC_GONE                = 410,
 	// SC_LENGTH_REQUIRED     = 411,
 	// SC_PRECOND_FAILED      = 412,

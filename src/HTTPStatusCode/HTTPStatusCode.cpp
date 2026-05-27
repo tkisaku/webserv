@@ -13,7 +13,7 @@ static const HTTPStatusCodeSet STATUS_TABLE[] = {
 
 	// 2xx Successful
 	{SC_OK, "OK"},
-	// {SC_CREATED,             "Created"},
+	{SC_CREATED,             "Created"},
 	// {SC_ACCEPTED,            "Accepted"},
 	// {SC_NON_AUTHORITATIVE,   "Non-Authoritative Information"},
 	// {SC_NO_CONTENT,          "No Content"},
@@ -40,7 +40,7 @@ static const HTTPStatusCodeSet STATUS_TABLE[] = {
 	// {SC_NOT_ACCEPTABLE,      "Not Acceptable"},
 	// {SC_PROXY_AUTH_REQUIRED, "Proxy Authentication Required"},
 	// {SC_REQUEST_TIMEOUT,     "Request Timeout"},
-	// {SC_CONFLICT,            "Conflict"},
+	{SC_CONFLICT,            "Conflict"},
 	// {SC_GONE,                "Gone"},
 	// {SC_LENGTH_REQUIRED,     "Length Required"},
 	// {SC_PRECOND_FAILED,      "Precondition Failed"},

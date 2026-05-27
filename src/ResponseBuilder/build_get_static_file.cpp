@@ -70,5 +70,5 @@ void	build_get_static_file(HTTPResponse& res, const std::string& file_path)
 	res.status_code = SC_OK;
 	res.headers.push_back("Content-Length: " + num_to_str<std::size_t>(get_file_size(file_path)));
 	res.headers.push_back("Content-Type: " + detect_content_type(file_path));
-	res.body = file_path; // HTTPResponse::bodyはstd::stringファイル名になるか
+	res.body = file_path; // HTTPResponse::bodyはstd::stringファイル名ならこれでOK
 }

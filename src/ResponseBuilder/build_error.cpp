@@ -33,7 +33,7 @@ namespace
             res.headers.push_back("Content-Length: " + num_to_str<std::size_t>(res.body.length()));
             return ;
         }
-        res.body = it->second; // 仮で。[TODO]open file and cat
+        res.body = it->second; // it->secondはファイル名なのでres.bodyがファイル名をもつならこっちもこれでOK
         res.headers.push_back("Content-Length: " + num_to_str<std::size_t>(res.body.length()));
         return ;
     }

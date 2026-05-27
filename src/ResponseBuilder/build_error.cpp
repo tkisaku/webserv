@@ -6,9 +6,8 @@ comnine this file to ResponseBuilder.cpp
 #include "ResponseBuilder.hpp"
 #include "HTTPError.hpp"
 #include "Logger.hpp"
+#include "utils.hpp"
 
-template<typename T>
-std::string num_to_str(T);
 
 namespace
 {

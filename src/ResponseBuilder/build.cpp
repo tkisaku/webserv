@@ -102,5 +102,6 @@ void ResponseBuilder::build_redirect(const LocationConf& location)
 {
 	res_.status_code = location.redirect().code();
 	res_.headers.push_back("Location: "+ location.redirect().url());
+	step_ = BI_COMPLETE;
 }
 

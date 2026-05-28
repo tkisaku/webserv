@@ -53,6 +53,8 @@ std::string detect_path(const LocationConf& location,
 		throw HTTPError(SC_INTERNAL_SERVER_ERROR);
 	}
 }
+  
+  bool	is_redirect(const LocationConf& location) { return (location.redirect().is_set()); }
 }  // namespace
 
 void ResponseBuilder::build(HTTPRequest const& req, Config const& conf,
@@ -61,7 +63,7 @@ void ResponseBuilder::build(HTTPRequest const& req, Config const& conf,
 	step_ = BI_COMPLETE;  // TODO: delete this. this is for temporary to test
 						  // right now
 	location_ = detect_loation(conf, port, req.path);
-	// if(is_redirect)return ResBuilder::build_redirect(location)
+	if(is_redirect(*location_)) return ResponseBuilder::build_redirect(*location_);
 	file_path_ = detect_path(*location_, req.path);	 // filePath正規化
 	Logger::debug() << "Request Path: " << req.path
 					<< ", Location Path: " << location_->path()
@@ -148,19 +150,23 @@ namespace
 			Logger::error() << e.what();
 			throw (HTTPError(SC_INTERNAL_SERVER_ERROR));
 		}
-		TempFile		tmp_file;
-		tmp_file.generate_file();
-		std::ofstream	ofs(tmp_file.file_path());
-		if (!ofs)
-			throw (HTTPError(SC_INTERNAL_SERVER_ERROR));
-		ofs << "<html>\n";
-		ofs << "<head><title>Index of " << dir_path << "</title></head>\n";
-		ofs << "<body><h1>Index of " << dir_path << "</h1><hr>\n";
-		ofs << "<pre><a href=\"../\">../</a>";
+		std::stringstream	ss;
+		ss << "<html>\n";
+		ss << "<head><title>Index of " << dir_path << "</title></head>\n";
+		ss << "<body><h1>Index of " << dir_path << "</h1><hr>\n";
+		ss << "<pre><a href=\"../\">../</a>";
 		for (std::vector<std::string>::const_iterator it = contents.begin(); it != contents.end(); ++it)
-			ofs << "<a href=\"" << *it << "\">" << *it << "</a>\n";
-		ofs << "</pre><hr></body></html>";
-		ofs.close();
+			ss << "<a href=\"" << *it << "\">" << *it << "</a>\n";
+		ss << "</pre><hr></body></html>";
+		try
+		{
+			res.body.write(ss.to_str());
+		}
+		catch (const std::runtime_error& e)
+		{
+			Logger::error() << e.what();
+			throw HTTPError(SC_INTERNAL_SERVER_ERROR);
+		}
 		return ;
 	}
 
@@ -230,7 +236,15 @@ namespace
 		res.status_code = SC_OK;
 		res.headers.push_back("Content-Length: " + num_to_str<std::size_t>(get_file_size(file_path)));
 		res.headers.push_back("Content-Type: " + detect_content_type(file_path));
-		res.body = file_path; // HTTPResponse::bodyはstd::stringファイル名ならこれでOK
+		try
+		{
+			res.body.copy_from(file_path); // HTTPResponse::bodyはstd::stringファイル名ならこれでOK
+		}
+		catch (const std::runtime_error& e)
+		{
+			Logger::error() << e.what();
+			throw HTTPError(SC_INTERNAL_SERVER_ERROR);
+		}
 	}
 
 }
@@ -258,3 +272,11 @@ void ResponseBuilder::delete_handler(HTTPRequest const& req)  //ファイル
 {
 	(void)req;
 }
+
+void ResponseBuilder::build_redirect(const LocationConf& location)
+{
+	res_.status_code = location.redirect().code();
+	res_.headers.push_back("Location: "+ location.redirect().url());
+	step_ = BI_COMPLETE;
+}
+

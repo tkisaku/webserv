@@ -21,7 +21,7 @@ enum HTTPStatusCode
 
 	// 3xx Redirection
 	// SC_MULTIPLE_CHOICES    = 300,
-	// SC_MOVED_PERMANENTLY   = 301,
+	 SC_MOVED_PERMANENTLY   = 301,
 	// SC_FOUND               = 302,
 	// SC_SEE_OTHER           = 303,
 	// SC_NOT_MODIFIED        = 304,

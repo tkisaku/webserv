@@ -63,7 +63,7 @@ void ResponseBuilder::build(HTTPRequest const& req, Config const& conf,
 	step_ = BI_COMPLETE;  // TODO: delete this. this is for temporary to test
 						  // right now
 	location_ = detect_loation(conf, port, req.path);
-	if(is_redirect)return ResBuilder::build_redirect(location)
+	if(is_redirect)return ResponseBuilder::build_redirect(*location_);
 	file_path_ = detect_path(*location_, req.path);	 // filePath正規化
 	Logger::debug() << "Request Path: " << req.path
 					<< ", Location Path: " << location_->path()

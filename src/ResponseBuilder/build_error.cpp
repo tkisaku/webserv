@@ -29,23 +29,23 @@ namespace
         std::map<int, std::string>::const_iterator it = error_pages.find(res.status_code);
         if (it == error_pages.end())
         {
-			try
-			{
-				res.body.write("HTTPprotcol something went wrong \r\n webserv by Protocoholl.com \r\n");
-			}
-            catch (const std::runtime_error& e)
-			{
-				Logger::error() << e.what();
-				throw HTTPError(SC_INTERNAL_SERVER_ERROR);
-			}
-            res.headers.push_back("Content-Length: " + num_to_str<std::size_t>(res.body.length()));
-            return ;
+			    try
+			    {
+			  	  res.body.write("HTTPprotcol something went wrong \r\n webserv by Protocoholl.com \r\n");
+			    }
+		  	  catch (const std::runtime_error& e)
+			    {
+				    Logger::error() << e.what();
+				    throw HTTPError(SC_INTERNAL_SERVER_ERROR);
+			    }
+      		res.headers.push_back("Content-Length: " + num_to_str<std::size_t>(res.body.length()));
+          return ;
         }
 		try
 		{
 			res.body.copy_from(it->second);
 		}
-		catch(const std::exception& e)
+		catch(const std::runtime_error& e)
 		{
 			Logger::error() << e.what();
 			throw HTTPError(SC_INTERNAL_SERVER_ERROR);

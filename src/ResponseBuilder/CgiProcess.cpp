@@ -143,8 +143,15 @@ void parseCgiOutput(std::string const& cgi_output, HTTPResponse* res,
 			}
 			if (name == "content-length")
 			{
-				set_content_length(cgi_headers, cgi_content_length, name,
+				try
+				{
+					set_content_length(cgi_headers, cgi_content_length, name,
 								   value);
+				}
+				catch(const std::exception& e)
+				{
+					throw HTTPError(SC_BAD_GATEWAY);
+				}
 				continue;
 			}
 			if (name == "set-cookie")
@@ -165,7 +172,7 @@ void set_cgi_headers(HTTPResponse* res, StrMap& cgi_headers,
 	if (!cgi_headers.count("content-type"))
 		cgi_headers["content-type"] = "text/html";
 	if (!cgi_headers.count("content-length"))
-		cgi_headers["content-length"] = cgi_content_length;
+		cgi_headers["content-length"] = num_to_str(cgi_content_length);
 	for (StrMap::iterator it = cgi_headers.begin(); it != cgi_headers.end();
 		 ++it)
 		res->headers.push_back(it->first + ": " + it->second);

@@ -14,7 +14,7 @@ struct Connection;
 class CgiProcess
 {
 	public:
-	CgiProcess(void) {}
+	CgiProcess(void): cgi_content_length_(0) {}
 	void launch(Connection* conn, std::string const& interp,
 				std::string const& file_path);
 	bool read(Connection* conn);

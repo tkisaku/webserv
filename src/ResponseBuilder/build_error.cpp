@@ -5,6 +5,7 @@ comnine this file to ResponseBuilder.cpp
 
 #include "ResponseBuilder.hpp"
 #include "HTTPError.hpp"
+#include "Logger.hpp"
 
 template<typename T>
 std::string num_to_str(T);
@@ -28,11 +29,27 @@ namespace
         std::map<int, std::string>::const_iterator it = error_pages.find(res.status_code);
         if (it == error_pages.end())
         {
-            res.body = "HTTPprotcol something went wrong \r\n webserv by Protocoholl.com \r\n";
-            res.headers.push_back("Content-Length: " + num_to_str<std::size_t>(res.body.length()));
+			try
+			{
+				res.body.write("HTTPprotcol something went wrong \r\n webserv by Protocoholl.com \r\n");
+			}
+			catch (const std::runtime_error& e)
+			{
+				Logger::error() << e.what();
+				throw HTTPError(SC_INTERNAL_SERVER_ERROR);
+			}
+			res.headers.push_back("Content-Length: " + num_to_str<std::size_t>(res.body.length()));
             return ;
         }
-        res.body = it->second; // 仮で。[TODO]open file and cat
+		try
+		{
+			res.body.copy_from(it->second);
+		}
+		catch(const std::runtime_error& e)
+		{
+			Logger::error() << e.what();
+			throw HTTPError(SC_INTERNAL_SERVER_ERROR);
+		}
         res.headers.push_back("Content-Length: " + num_to_str<std::size_t>(res.body.length()));
         return ;
     }

@@ -326,7 +326,7 @@ RedirectConf::RedirectConf(const JSONObject& obj)
 		throw std::invalid_argument("invalid value of \"code\"");
 	if (!is_integer(code_number->data()) || code_number->data() < 300 || 399 < code_number->data())
 		throw std::invalid_argument("invalid value of \"code\"");
-	code_ = code_number->data();
+	code_ = static_cast<HTTPStatusCode>(code_number->data());
 	JSONString* url_string = dynamic_cast<JSONString*>(expect_key(obj, "url"));
 	if (!url_string || url_string->data().empty())
 		throw std::invalid_argument("invalid value of \"url\"");

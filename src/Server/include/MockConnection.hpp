@@ -58,7 +58,6 @@ class MockResponseBuilder
 		void	build_error(const std::map<int, std::string>& error_pages, const ProtcolError& e);
 		void	build_cgi(void);
 		void	launch_cgi(Connection* conn);
-		bool	write_cgi(Connection* conn);
 		bool	read_cgi(Connection* conn);
 		void	kill_cgi(Connection* conn);
 		Step	step(void) const { return (step_); }
@@ -75,20 +74,20 @@ struct Connection
 		enum State
 		{
 			RECIEVING_REQUEST,
-			IO_CGI,
+			READING_CGI,
 			SENDING_RESPONSE
 		};
-		Connection(int fd, int port_num): state(RECIEVING_REQUEST), sock_fd(fd), port_number(port_num), cgi_write(-1), cgi_read(-1), req_parser(req), res_builder(res) {}
+		Connection(int fd, int port_num): state(RECIEVING_REQUEST), sock_fd(fd), port_number(port_num), cgi_read(-1), req_parser(req), res_builder(res) {}
 		State	state;
 		int		sock_fd;
 		int		port_number;
 		pid_t	cgi_pid;
-		int		cgi_write;
 		int		cgi_read;
 		HTTPRequest			req;
 		HTTPResponse		res;
 		HTTPRequestParser	req_parser;
 		MockResponseBuilder	res_builder;
+		std::string			sending_buf;
 		size_t				sending_offset;
 		std::time_t			last_fired_time;
 };

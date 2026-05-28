@@ -30,4 +30,4 @@ void TempFile::generate_file()
 	throw HTTPError(SC_INTERNAL_SERVER_ERROR);
 }
 
-const std::string &TempFile::file_path() { return file_path_; }
+const std::string &TempFile::file_path() const { return file_path_; }

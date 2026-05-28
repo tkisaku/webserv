@@ -31,6 +31,12 @@ std::string replace_prefix(const std::string& str,
 						   const std::string& old_prefix,
 						   const std::string& new_prefix);
 
+
+bool start_with(const std::string& str, const std::string& old_prefix);
+std::string replace_prefix(const std::string& str,
+						   const std::string& old_prefix,
+						   const std::string& new_prefix);
+
 template <typename T>
 std::string num_to_str(T Number);
 
@@ -38,6 +44,8 @@ std::string num_to_str(T Number);
 #include "trim.tpp"
 const int MKSTEMP_TRYAL_MAX = 20;
 int ft_mkstemp(char* template_str);
+
+std::string normalize_path(std::string path);
 
 std::string normalize_path(std::string path);
 

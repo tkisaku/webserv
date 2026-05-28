@@ -20,7 +20,7 @@ def	send_request_slow_recieving_response(content):
 	sock.sendall(content)
 	response = b""
 	while True:
-		data = sock.recv(1)
+		data = sock.recv(10000)
 		if not data:
 			break
 		response += data

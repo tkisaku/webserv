@@ -17,8 +17,8 @@ HTTPRequestParser::PhaseState HTTPRequestParser::feed(const std::string& data)
 		while (phase != HTTPRequestParser::PS_COMPLETE)
 		{
 			// && !tmpToken.empty() ??????????
-			Logger::debug() << "Parser:Phase before procsss:" << PhaseStateString[phase];
-			Logger::debug() << "Parser:tmpToken before procsss:" << tmpToken;
+			//Logger::debug() << "Parser:Phase before procsss:" << PhaseStateString[phase];
+			//Logger::debug() << "Parser:tmpToken before procsss:" << tmpToken;
 			prevPhase = phase;
 			switch (phase)
 			{
@@ -52,8 +52,8 @@ HTTPRequestParser::PhaseState HTTPRequestParser::feed(const std::string& data)
 					break;
 			}
 			if (phase == prevPhase) break;
-			Logger::debug() << "Parser:Phase after procsss:" << PhaseStateString[phase];
-			Logger::debug() << "Parser:tmpToken after procsss:" << tmpToken;
+			//Logger::debug() << "Parser:Phase after procsss:" << PhaseStateString[phase];
+			//Logger::debug() << "Parser:tmpToken after procsss:" << tmpToken;
 		}
 		return phase;
 	}

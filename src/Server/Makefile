@@ -8,7 +8,7 @@ SRCS	=	./src/server_main.cpp \
 			../Config/Config.cpp \
 			../Poller/Poller.cpp \
 			../Logger/Logger.cpp \
-			../HTTPRequest/ofc.cpp \
+			../HTTPRequest/TempFile.cpp \
 			../HTTPRequestParser/feed.cpp \
 			../HTTPRequestParser/parser_ocf.cpp \
 			../HTTPRequestParser/parse_body.cpp \
@@ -20,6 +20,7 @@ SRCS	=	./src/server_main.cpp \
 			../utils/to_lower.cpp \
 			../utils/is_ows.cpp \
 			../utils/escape_crlf.cpp \
+			../utils/ft_mkstemp.cpp \
 			../HTTPStatusCode/HTTPStatusCode.cpp \
 			../HTTPResponse/to_str.cpp \
 

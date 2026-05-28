@@ -15,7 +15,7 @@ class TempFile
 	~TempFile();
 
 	void generate_file();
-	const std::string& file_path();
+	const std::string& file_path() const;
 
 	private:
 	std::string file_path_;

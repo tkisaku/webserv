@@ -41,7 +41,6 @@ class ResponseBuilder
 	void build(HTTPRequest const& req , Config const& conf, int port);
 	void build_error(const std::map<int, std::string>& error_pages, const ProtcolError& e);
 	void launch_cgi(Connection* conn);
-	bool write_cgi(Connection* conn);
 	bool read_cgi(Connection* conn);
 	void kill_cgi(Connection* conn);
 	void build_cgi(HTTPResponse* res);
@@ -55,7 +54,7 @@ class ResponseBuilder
 	void get_handler(HTTPRequest const& req);
 	void post_handler(HTTPRequest const& req);
 	void delete_handler(HTTPRequest const& req);
-
+	void build_redirect(const LocationConf& location);
 	CgiProcess cgi_;
 	std::string interp_;
 	HTTPResponse& res_;

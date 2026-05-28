@@ -4,7 +4,7 @@ import sys
 import os
 
 print("[CGI] start CGI process", file=sys.stderr)
-text = text = sys.stdin.read()
+text = sys.stdin.read()
 time.sleep(3)
 # 頭に文字列をくっつけて出力
 print("[CGI] print response body to stdout", file=sys.stderr)

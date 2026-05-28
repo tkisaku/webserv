@@ -26,6 +26,7 @@ char** toEnvp(HTTPRequest req)	// CGIの環境変数を作る関数。実装は�
 }
 }  // namespace
 
+
 void CgiProcess::launch(Connection* conn, std::string const& interp,
 						std::string const& file_path)
 {

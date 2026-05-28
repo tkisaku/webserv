@@ -109,6 +109,7 @@ namespace
 		conn->state = Connection::SENDING_RESPONSE;
 		Logger::debug() << "state processed to SENDING_RESPONCE";
 		poller.modify(conn->sock_fd, Poller::WRITE);
+		conn->sending_buf = "";
 		conn->sending_offset = 0;
 	}
 }  // namespace
@@ -155,9 +156,9 @@ namespace
 	void	build_cgi_response(ResponseBuilder& builder)
 	{
 		Logger::debug() << "build CGI response";
-		throw HTTPError(SC_INTERNAL_SERVER_ERROR);
-		(void) builder;
-		// builder.build_cgi();
+		(void)builder;
+		throw HTTPError(SC_INTERNAL_SERVER_ERROR); // for temporarry
+		//builder.build_cgi(req); // acctual
 	}
 }
 
@@ -195,23 +196,24 @@ namespace
 		return (sent_bytes);
 	}
 
-	bool is_all_sended(Connection* conn)
-	{
-		return (conn->sending_offset == conn->res.to_str().length());
-	}
 }  // namespace
 
 void Server::process_sending_response_(Connection* conn)
 {
-	std::string messaage = conn->res.to_str().substr(conn->sending_offset);
-	ssize_t sent_bytes = send(conn->sock_fd, messaage);
+	if (conn->sending_buf.size() == conn->sending_offset)
+	{
+		conn->sending_buf = conn->res.get_next_buffer();
+		conn->sending_offset = 0;
+		if (conn->sending_buf.empty())
+		{
+			Logger::debug() << "send all_response to client:" << conn->sock_fd;
+			connections_table_.remove(conn->sock_fd);
+			return ;
+		}
+	}
+	Logger::debug() << "sending_buf:" << conn->sending_buf << " sending_offset:" << conn->sending_offset;
+	ssize_t sent_bytes = send(conn->sock_fd, conn->sending_buf.c_str() + conn->sending_offset);
 	conn->sending_offset += sent_bytes;
-	//Logger::debug() << "message: " << messaage;
-	//Logger::debug() << "send " << sent_bytes << " bytes.";
-	if (!is_all_sended(conn)) return;
-	Logger::debug() << "send message \"" << escape_crlf(messaage)
-					<< "\" to client:" << conn->sock_fd;
-	connections_table_.remove(conn->sock_fd);
 }
 
 namespace

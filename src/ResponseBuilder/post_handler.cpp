@@ -63,7 +63,7 @@ void upload(HTTPRequest const& req, const std::string& upload_path)
 void ResponseBuilder::post_handler(HTTPRequest const& req)
 {
 	// if (bool is_cgi_req = true) return post_cgi_handler(req);
-	if (bool is_upload = true)
+	if (!location_->upload_store().empty())
 	{
 		upload(req, upload_path_);
 		res_.status_code = SC_CREATED;

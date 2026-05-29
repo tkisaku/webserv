@@ -7,20 +7,10 @@
 #include <vector>
 
 #include "HTTPStatusCode.hpp"
+#include "TempFile.hpp"
 
 typedef std::map<std::string, std::string> StrMap;
 
-class TempFile
-{
-	public:
-	~TempFile();
-
-	void generate_file();
-	const std::string& file_path() const;
-
-	private:
-	std::string file_path_;
-};
 
 struct HTTPRequest
 {

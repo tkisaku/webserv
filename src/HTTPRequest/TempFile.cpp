@@ -11,13 +11,9 @@
 
 TempFile::TempFile()
 {
-	char template_str[] = "/tmp/webserv_XXXXXX";
-	int fd = ft_mkstemp(template_str);
-	if (fd < 0)
+	file_path_ = webserv_mkstemp("/tmp/webserv_XXXXXX");
+	if (file_path_.empty())
 		throw std::runtime_error("temp file couldn't be created, somehow");
-	file_path_ = std::string(template_str);
-	close(fd);
-	return;
 }
 
 TempFile::~TempFile()

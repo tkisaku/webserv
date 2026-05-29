@@ -125,7 +125,7 @@ void parseCgiOutput(std::string const& cgi_output, HTTPResponse* res,
 			cgi_cookie_headers = tmp_cookie_headers;
 			std::ostringstream oss;
 			oss << ss.rdbuf();
-			res->body = oss.str();
+			// res->body = oss.str(); // TODO: comment out temporary
 			return;
 		}
 		size_t colon = line.find(':');

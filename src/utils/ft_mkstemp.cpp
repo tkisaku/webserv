@@ -1,4 +1,4 @@
-// INFO: webserv_mkstemp implementation is refered to
+// INFO: ft_mkstemp implementation is refered to
 // https://github.com/ikawamuk/ft_mkstemp.git
 #include <fcntl.h>
 #include <stddef.h>

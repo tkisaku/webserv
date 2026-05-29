@@ -8,18 +8,8 @@
 
 #include "HTTPStatusCode.hpp"
 #include "strMap.hpp"
+#include "TempFile.hpp"
 
-class TempFile
-{
-	public:
-	~TempFile();
-
-	void generate_file();
-	const std::string& file_path() const;
-
-	private:
-	std::string file_path_;
-};
 
 struct HTTPRequest
 {

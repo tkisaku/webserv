@@ -1,6 +1,7 @@
 SRCS = \
 src/HTTPRequestParser/parser_ocf.cpp \
 src/HTTPStatusCode/HTTPStatusCode.cpp \
+src/MIMEType/MIMEType.cpp \
 src/Logger/Logger.cpp \
 src/main.cpp \
 src/Poller/Poller.cpp \

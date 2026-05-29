@@ -1,4 +1,5 @@
 #include "Config.hpp"
+#include "HTTPError.hpp"
 #include <cmath>
 #include <set>
 #include <sys/socket.h>
@@ -115,6 +116,10 @@ namespace
 		addr.sin_family = AF_INET;
 		addr.sin_port = htons(static_cast<uint16_t>(port));
 		addr.sin_addr.s_addr = htonl(INADDR_ANY);
+		// TODO: DRY for open_listen_sock_fd
+		int opt = 1;
+		if (setsockopt(fd, SOL_SOCKET, SO_REUSEADDR | SO_REUSEPORT, &opt, sizeof(opt)) < 0)
+			throw SystemError("setsockopt() failed");
 		int result = bind(fd, (struct sockaddr*)&addr, sizeof(addr));
 		close(fd);
 		return (result == 0);

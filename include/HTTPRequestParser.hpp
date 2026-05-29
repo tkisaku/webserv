@@ -81,7 +81,6 @@ class HTTPRequestParser
 	size_t written_header_size;
 	 
 	// body
-	std::ofstream ofstream;
 	size_t written_body_size;
 	size_t contentLength;
 };

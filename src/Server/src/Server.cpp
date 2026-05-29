@@ -44,6 +44,7 @@ namespace
 		if (fd < 0)
 			throw SystemError("socket() failed");
 		set_nonblocking(fd);
+		// TODO: DRY for is_port_available
 		int opt = 1;
 		if (setsockopt(fd, SOL_SOCKET, SO_REUSEADDR | SO_REUSEPORT, &opt, sizeof(opt)) < 0)
 			throw SystemError("setsockopt() failed");

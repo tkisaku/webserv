@@ -222,12 +222,15 @@ void ResponseBuilder::get_handler(
 	(void) req; // TODO: delete this if it's useless when this project is finished
 	if (is_directory(file_path_))
 	{
+		Logger::debug() << "file path is derectory";
 		if (is_auto_index(*location_))
+		{
+			Logger::debug() << "enter autoindex";
 			return build_auto_index(res_, file_path_);
+		}
 		file_path_ = detect_index_file_path(file_path_, *location_);
 	}
 	// if (is_cgi()) return build_get_cgi();
-	Logger::debug() << "before build_get_static file";
 	build_get_static_file(res_, file_path_);
 }
 

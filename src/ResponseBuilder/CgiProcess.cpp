@@ -119,6 +119,8 @@ void parseCgiOutput(std::string const& cgi_output, HTTPResponse* res,
 			line.erase(line.size() - 1);
 		if (line.empty())
 		{
+			if (!tmp_headers.count("content-type"))
+				throw HTTPError(SC_BAD_GATEWAY);
 			cgi_headers = tmp_headers;
 			cgi_cookie_headers = tmp_cookie_headers;
 			std::ostringstream oss;
@@ -162,15 +164,13 @@ void parseCgiOutput(std::string const& cgi_output, HTTPResponse* res,
 			set_normal(cgi_headers, name, value);
 		}
 	}
-	res->body = cgi_output;
+	throw HTTPError(SC_BAD_GATEWAY);
 }
 
 void set_cgi_headers(HTTPResponse* res, StrMap& cgi_headers,
 					 std::vector<std::string>& cgi_cookie_headers,
 					 size_t& cgi_content_length)
 {
-	if (!cgi_headers.count("content-type"))
-		cgi_headers["content-type"] = "text/html";
 	if (!cgi_headers.count("content-length"))
 		cgi_headers["content-length"] = num_to_str(cgi_content_length);
 	for (StrMap::iterator it = cgi_headers.begin(); it != cgi_headers.end();

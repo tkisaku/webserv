@@ -22,9 +22,9 @@ TempFile::TempFile()
 
 TempFile::~TempFile()
 {
-	// if (file_path_.empty()) return;
-	// if (std::remove(file_path_.c_str()) != 0)
-	// 	Logger::error() << file_path_ << " couldn't be removed on destructor";
+	if (file_path_.empty()) return;
+	if (std::remove(file_path_.c_str()) != 0)
+		Logger::error() << file_path_ << " couldn't be removed on destructor";
 }
 
 void TempFile::copy_from(const std::string &src_filename)

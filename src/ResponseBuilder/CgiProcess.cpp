@@ -147,7 +147,7 @@ void parseCgiOutput(std::string const& cgi_output, HTTPResponse* res,
 			{
 				try
 				{
-					set_content_length(cgi_headers, cgi_content_length, name,
+					set_content_length(tmp_headers, cgi_content_length, name,
 								   value);
 				}
 				catch(const std::exception& e)
@@ -158,10 +158,10 @@ void parseCgiOutput(std::string const& cgi_output, HTTPResponse* res,
 			}
 			if (name == "set-cookie")
 			{
-				set_cookie_header(cgi_cookie_headers, name, value);
+				set_cookie_header(tmp_cookie_headers, name, value);
 				continue;
 			}
-			set_normal(cgi_headers, name, value);
+			set_normal(tmp_headers, name, value);
 		}
 	}
 	throw HTTPError(SC_BAD_GATEWAY);

@@ -119,7 +119,7 @@ void parseCgiOutput(std::string const& cgi_output, HTTPResponse* res,
 			*cgi_headers = tmp_headers;
 			std::ostringstream oss;
 			oss << ss.rdbuf();
-			res->body = oss.str();
+			// res->body = oss.str(); // TODO: comment out temporary
 			return;
 		}
 		if (line.substr(0, 7) == "Status:")
@@ -141,16 +141,16 @@ void parseCgiOutput(std::string const& cgi_output, HTTPResponse* res,
 			tmp_headers[name] = value;
 		}
 	}
-	res->body = cgi_output;
-}
+	// res->body = cgi_output; // TODO: comment out temporary
+	}
 
 void set_cgi_headers(HTTPResponse* res, StrMap* cgi_headers)
 {
 	if ((*cgi_headers).find("Content-Type") == (*cgi_headers).end())
 		(*cgi_headers)["Content-Type"] = "text/html";
-	(*cgi_headers)["Content-Length"] =
-		num_to_str(static_cast<long>(res->body.size()));
-	for (StrMap::iterator it = (*cgi_headers).begin();
+	// (*cgi_headers)["Content-Length"] =
+	// 	num_to_str(static_cast<long>(res->body.size())); //  TODO: comment out temporary
+  for (StrMap::iterator it = (*cgi_headers).begin();
 		 it != (*cgi_headers).end(); ++it)
 	{
 		res->headers.push_back(it->first + ": " + it->second);

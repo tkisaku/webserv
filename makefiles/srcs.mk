@@ -12,6 +12,7 @@ src/HTTPRequestParser/utils.cpp \
 src/HTTPRequest/TempFile.cpp \
 src/HTTPResponse/to_str.cpp \
 src/HTTPStatusCode/HTTPStatusCode.cpp \
+src/MIMEType/MIMEType.cpp \
 src/Logger/Logger.cpp \
 src/main.cpp \
 src/Poller/Poller.cpp \

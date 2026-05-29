@@ -31,14 +31,14 @@ namespace
         {
 			    try
 			    {
-			  	  res.body.write("HTTPprotcol something went wrong \r\n webserv by Protocoholl.com \r\n");
+			  	  res.body.append("HTTPprotcol something went wrong \r\n webserv by Protocoholl.com \r\n");
 			    }
 		  	  catch (const std::runtime_error& e)
 			    {
 				    Logger::error() << e.what();
 				    throw HTTPError(SC_INTERNAL_SERVER_ERROR);
 			    }
-      		res.headers.push_back("Content-Length: " + num_to_str<std::size_t>(res.body.length()));
+      		// res.headers.push_back("Content-Length: " + num_to_str<std::size_t>(res.body.length())); //TODO: define when content-length is generated
           return ;
         }
 		try
@@ -50,7 +50,7 @@ namespace
 			Logger::error() << e.what();
 			throw HTTPError(SC_INTERNAL_SERVER_ERROR);
 		}
-        res.headers.push_back("Content-Length: " + num_to_str<std::size_t>(res.body.length()));
+        // res.headers.push_back("Content-Length: " + num_to_str<std::size_t>(res.body.length())); // TODO: define when content-length is generated
         return ;
     }
 }

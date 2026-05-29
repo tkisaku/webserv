@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "strMap.hpp"
+#include "HTTPStatusCode.hpp"
 
 std::string toLower(const std::string& input);
 std::string escape_crlf(const std::string& str);

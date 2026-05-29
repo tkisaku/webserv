@@ -1,4 +1,5 @@
-#include <string.h>
+#include <cstring>
+#include <cerrno>
 
 #include "HTTPError.hpp"
 #include "Logger.hpp"

@@ -1,5 +1,5 @@
-#ifndef MIME_TYPES_HPP
-#define MIME_TYPES_HPP
+#ifndef MIME_TYPE_HPP
+#define MIME_TYPE_HPP
 
 #include <string>
 

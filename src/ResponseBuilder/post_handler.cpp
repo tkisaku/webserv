@@ -1,5 +1,5 @@
 #include <sys/stat.h>
-#include <unistd.h>	 // for webserv_mkstemp
+#include <unistd.h>
 
 #include <cstdio>
 #include <fstream>
@@ -11,13 +11,6 @@
 #include "Logger.hpp"
 #include "ResponseBuilder.hpp"
 #include "utils.hpp"
-
-int ft_mkstemp(char* template_str);
-
-// /upload/already.php にPOST
-// → .php → CGIハンドラが処理
-// → CGIがstdinでボディを受け取る
-// → CGIが何をするかはCGIの責務
 
 namespace
 {

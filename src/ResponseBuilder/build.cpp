@@ -72,7 +72,7 @@ void ResponseBuilder::build(HTTPRequest const& req, Config const& conf,
 	location_ = detect_loation(conf, port, req.path);
 	if (is_redirect(*location_))
 		return ResponseBuilder::build_redirect(*location_);
-	file_path_ = detect_path(*location_, req.path);	 // filePath正規化
+	file_path_ = detect_path(*location_, req.path);	 // filePath正規化、root結合はしなくても良いかも
 	Logger::debug() << "Request Path: " << req.path
 					<< ", Location Path: " << location_->path()
 					<< ", Location Root: " << location_->root()

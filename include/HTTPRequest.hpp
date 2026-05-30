@@ -7,9 +7,8 @@
 #include <vector>
 
 #include "HTTPStatusCode.hpp"
+#include "strMap.hpp"
 #include "TempFile.hpp"
-
-typedef std::map<std::string, std::string> StrMap;
 
 
 struct HTTPRequest

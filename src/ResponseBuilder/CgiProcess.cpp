@@ -21,8 +21,8 @@ char** toEnvp(HTTPRequest req)	// CGIの環境変数を作る関数。実装は�
 {
 	static_cast<void>(req);
 	char** test = new char*[1];
-test[0] = NULL;   // NULL 終端の envp → 環境変数なしで動作
-return test;
+	test[0] = NULL;	 // NULL 終端の envp → 環境変数なしで動作
+	return test;
 }
 }  // namespace
 
@@ -105,29 +105,28 @@ void CgiProcess::kill(Connection* conn)
 namespace
 {
 void parseCgiOutput(std::string const& cgi_output, HTTPResponse* res,
-					StrMap* cgi_headers)
+					StrMap& cgi_headers,
+					std::vector<std::string>& cgi_cookie_headers,
+					size_t& cgi_content_length)
 {
 	std::istringstream ss(cgi_output);
 	std::string line;
 	StrMap tmp_headers;
+	std::vector<std::string> tmp_cookie_headers;
 	while (std::getline(ss, line))
 	{
 		if (!line.empty() && line[line.size() - 1] == '\r')
 			line.erase(line.size() - 1);
 		if (line.empty())
 		{
-			*cgi_headers = tmp_headers;
+			if (!tmp_headers.count("content-type"))
+				throw HTTPError(SC_BAD_GATEWAY);
+			cgi_headers = tmp_headers;
+			cgi_cookie_headers = tmp_cookie_headers;
 			std::ostringstream oss;
 			oss << ss.rdbuf();
 			// res->body = oss.str(); // TODO: comment out temporary
 			return;
-		}
-		if (line.substr(0, 7) == "Status:")
-		{
-			int code = std::atoi(line.substr(7).c_str());
-			if (code < 100 || code > 599) throw HTTPError(SC_BAD_GATEWAY);
-			res->status_code = static_cast<HTTPStatusCode>(code);
-			continue;
 		}
 		size_t colon = line.find(':');
 		if (colon != std::string::npos)
@@ -135,31 +134,58 @@ void parseCgiOutput(std::string const& cgi_output, HTTPResponse* res,
 			std::string name = line.substr(0, colon);
 			remove_prefix(name, is_ows);
 			remove_suffix(name, is_ows);
+			name = toLower(name);
 			std::string value = line.substr(colon + 1);
 			remove_prefix(value, is_ows);
 			remove_suffix(value, is_ows);
-			tmp_headers[name] = value;
+			if (name == "status")
+			{
+				set_status(res->status_code, value);
+				continue;
+			}
+			if (name == "content-length")
+			{
+				try
+				{
+					set_content_length(tmp_headers, cgi_content_length, name,
+								   value);
+				}
+				catch(const std::exception& e)
+				{
+					throw HTTPError(SC_BAD_GATEWAY);
+				}
+				continue;
+			}
+			if (name == "set-cookie")
+			{
+				set_cookie_header(tmp_cookie_headers, name, value);
+				continue;
+			}
+			set_normal(tmp_headers, name, value);
 		}
 	}
-	// res->body = cgi_output; // TODO: comment out temporary
-	}
+	throw HTTPError(SC_BAD_GATEWAY);
+}
 
-void set_cgi_headers(HTTPResponse* res, StrMap* cgi_headers)
+void set_cgi_headers(HTTPResponse* res, StrMap& cgi_headers,
+					 std::vector<std::string>& cgi_cookie_headers,
+					 size_t& cgi_content_length)
 {
-	if ((*cgi_headers).find("Content-Type") == (*cgi_headers).end())
-		(*cgi_headers)["Content-Type"] = "text/html";
-	// (*cgi_headers)["Content-Length"] =
-	// 	num_to_str(static_cast<long>(res->body.size())); //  TODO: comment out temporary
-  for (StrMap::iterator it = (*cgi_headers).begin();
-		 it != (*cgi_headers).end(); ++it)
-	{
+	if (!cgi_headers.count("content-length"))
+		cgi_headers["content-length"] = num_to_str(cgi_content_length);
+	for (StrMap::iterator it = cgi_headers.begin(); it != cgi_headers.end();
+		 ++it)
 		res->headers.push_back(it->first + ": " + it->second);
-	}
+	for (std::vector<std::string>::iterator it = cgi_cookie_headers.begin();
+		 it != cgi_cookie_headers.end(); ++it)
+		res->headers.push_back(*it);
 }
 }  // namespace
 
 void CgiProcess::build(HTTPResponse* res)
 {
-	parseCgiOutput(cgi_rd_buf_, res, &cgi_headers_);
-	set_cgi_headers(res, &cgi_headers_);
+	parseCgiOutput(cgi_rd_buf_, res, cgi_headers_, cgi_cookie_headers_,
+				   cgi_content_length_);
+	set_cgi_headers(res, cgi_headers_, cgi_cookie_headers_,
+					cgi_content_length_);
 }

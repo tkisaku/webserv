@@ -7,14 +7,14 @@
 #include "HTTPRequest.hpp"
 #include "HTTPResponse.hpp"
 #include "ServerExcept.hpp"
+#include "strMap.hpp"
 
 struct Connection;
-typedef std::map<std::string, std::string> StrMap;
 
 class CgiProcess
 {
 	public:
-	CgiProcess(void) {}
+	CgiProcess(void): cgi_content_length_(0) {}
 	void launch(Connection* conn, std::string const& interp,
 				std::string const& file_path);
 	bool read(Connection* conn);
@@ -24,6 +24,8 @@ class CgiProcess
 	private:
 	std::string cgi_rd_buf_;
 	StrMap cgi_headers_;
+	std::vector<std::string> cgi_cookie_headers_;
+	size_t cgi_content_length_;
 };
 
 class ResponseBuilder
@@ -57,6 +59,5 @@ class ResponseBuilder
 	std::string interp_;
 	HTTPResponse& res_;
 };
-
 
 #endif

@@ -76,7 +76,7 @@ void ResponseBuilder::build(HTTPRequest const& req, Config const& conf,
 	//メゾットが存在するかチェック
 	if (req.method == "GET") return get_handler(req);
 	if (req.method == "POST") return post_handler(req);
-	if (req.method == "DELETE") return delete_handler(req);
+	if (req.method == "DELETE") return delete_handler();
 	throw HTTPError(
 		SC_INTERNAL_SERVER_ERROR);	//これはコンフィグで弾いて置くべきなので基本ありえない
 }
@@ -242,11 +242,6 @@ void ResponseBuilder::get_handler(
 
 void ResponseBuilder::post_handler(
 	HTTPRequest const& req)	 //ディレクトリ、ファイル(CGI)
-{
-	(void)req;
-}
-
-void ResponseBuilder::delete_handler(HTTPRequest const& req)  //ファイル
 {
 	(void)req;
 }

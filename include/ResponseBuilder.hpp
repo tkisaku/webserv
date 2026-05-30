@@ -53,7 +53,7 @@ class ResponseBuilder
 
 	void get_handler(HTTPRequest const& req);
 	void post_handler(HTTPRequest const& req);
-	void delete_handler(HTTPRequest const& req);
+	void delete_handler();
 	void build_redirect(const LocationConf& location);
 	CgiProcess cgi_;
 	std::string interp_;

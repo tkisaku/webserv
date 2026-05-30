@@ -15,7 +15,7 @@ enum HTTPStatusCode
 	// SC_CREATED             = 201,
 	// SC_ACCEPTED            = 202,
 	// SC_NON_AUTHORITATIVE   = 203,
-	// SC_NO_CONTENT          = 204,
+	SC_NO_CONTENT          = 204,
 	// SC_RESET_CONTENT       = 205,
 	// SC_PARTIAL_CONTENT     = 206,
 

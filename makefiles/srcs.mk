@@ -1,6 +1,7 @@
 SRCS = \
 src/Config/Config.cpp \
 src/Connection/Connection.cpp \
+src/HTTPRequest/TempFile.cpp \
 src/HTTPRequestParser/feed.cpp \
 src/HTTPRequestParser/parse_body.cpp \
 src/HTTPRequestParser/parse_field_line.cpp \
@@ -12,25 +13,28 @@ src/HTTPRequestParser/utils.cpp \
 src/HTTPRequest/TempFile.cpp \
 src/HTTPResponse/get_next_buffer.cpp \
 src/HTTPStatusCode/HTTPStatusCode.cpp \
-src/MIMEType/MIMEType.cpp \
 src/Logger/Logger.cpp \
-src/main.cpp \
+src/MIMEType/MIMEType.cpp \
 src/Poller/Poller.cpp \
-src/ResponseBuilder/build.cpp \
-src/ResponseBuilder/build_error.cpp \
 src/ResponseBuilder/CgiProcess.cpp \
 src/ResponseBuilder/ResponseBuilder.cpp \
+src/ResponseBuilder/build.cpp \
+src/ResponseBuilder/build_error.cpp \
 src/Server/src/ConnectionTable.cpp \
 src/Server/src/Server.cpp \
 src/Server/src/Server_process_state.cpp \
+src/main.cpp \
 src/utils/escape_crlf.cpp \
 src/utils/ft_mkstemp.cpp \
 src/utils/is_ows.cpp \
-src/utils/to_lower.cpp \
 src/utils/replace_prefix.cpp \
+src/utils/set_header.cpp \
 src/utils/start_with.cpp \
+src/utils/to_lower.cpp \
 
 TEST_SRCS = \
+tests/CgiProcess/test_cgi_process_integration.cpp \
+tests/CgiProcess/test_cgi_process_unit.cpp \
 tests/HTTPRequestParser/integration/test_invalid_requests.cpp \
 tests/HTTPRequestParser/integration/test_valid_requests.cpp \
 tests/HTTPRequestParser/test_http_request_utils.cpp \

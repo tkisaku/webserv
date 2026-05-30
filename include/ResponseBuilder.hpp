@@ -22,7 +22,7 @@ class CgiProcess
 	void build(HTTPResponse* res);
 
 	private:
-	std::string cgi_rd_buf_;
+	TempFile cgi_rd_buf_;
 	StrMap cgi_headers_;
 	std::vector<std::string> cgi_cookie_headers_;
 	size_t cgi_content_length_;
@@ -38,6 +38,7 @@ class ResponseBuilder
 		BI_COMPLETE
 	};
 	ResponseBuilder(HTTPResponse& res) : res_(res) {}
+	~ResponseBuilder();
 	void build(HTTPRequest const& req , Config const& conf, int port);
 	void build_error(const std::map<int, std::string>& error_pages, const ProtcolError& e);
 	void launch_cgi(Connection* conn);
@@ -55,7 +56,7 @@ class ResponseBuilder
 	void post_handler(HTTPRequest const& req);
 	void delete_handler(HTTPRequest const& req);
 	void build_redirect(const LocationConf& location);
-	CgiProcess cgi_;
+	CgiProcess *cgi_;
 	std::string interp_;
 	HTTPResponse& res_;
 };

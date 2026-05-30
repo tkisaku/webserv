@@ -2,7 +2,7 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
-#include <sstream>
+#include <fstream>
 
 #include "Connection.hpp"
 #include "HTTPError.hpp"
@@ -104,16 +104,17 @@ void CgiProcess::kill(Connection* conn)
 
 namespace
 {
-void parseCgiOutput(std::string const& cgi_output, HTTPResponse* res,
+void parseCgiOutput(TempFile const& cgi_output, HTTPResponse* res,
 					StrMap& cgi_headers,
 					std::vector<std::string>& cgi_cookie_headers,
 					size_t& cgi_content_length)
 {
-	std::istringstream ss(cgi_output);
+	std::ifstream fs(cgi_output.file_path().c_str());
+	if (!fs) throw HTTPError(SC_BAD_GATEWAY);
 	std::string line;
 	StrMap tmp_headers;
 	std::vector<std::string> tmp_cookie_headers;
-	while (std::getline(ss, line))
+	while (std::getline(fs, line))
 	{
 		if (!line.empty() && line[line.size() - 1] == '\r')
 			line.erase(line.size() - 1);
@@ -123,9 +124,7 @@ void parseCgiOutput(std::string const& cgi_output, HTTPResponse* res,
 				throw HTTPError(SC_BAD_GATEWAY);
 			cgi_headers = tmp_headers;
 			cgi_cookie_headers = tmp_cookie_headers;
-			std::ostringstream oss;
-			oss << ss.rdbuf();
-			// res->body = oss.str(); // TODO: comment out temporary
+			res->body.append(fs);
 			return;
 		}
 		size_t colon = line.find(':');

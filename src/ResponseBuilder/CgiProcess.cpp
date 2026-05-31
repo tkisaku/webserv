@@ -27,6 +27,8 @@ char** to_envp(std::vector<std::string>& env_str)
 	envp[i] = NULL;
 	return envp;
 }
+
+void create_env(HTTPRequest const& req, std::vector<std::string>& env_str) {}
 }  // namespace
 
 void CgiProcess::launch(Connection* conn, std::string const& interp,
@@ -65,6 +67,7 @@ void CgiProcess::launch(Connection* conn, std::string const& interp,
 		argv[0] = const_cast<char*>(interp.c_str());
 		argv[1] = const_cast<char*>(base.c_str());
 		argv[2] = NULL;
+		create_env(conn->req, env_str_);
 		char** envp = to_envp(env_str_);
 
 		execve(interp.c_str(), argv, envp);

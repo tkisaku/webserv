@@ -25,6 +25,7 @@ src/Server/src/ConnectionTable.cpp \
 src/Server/src/Server.cpp \
 src/Server/src/Server_process_state.cpp \
 src/utils/escape_crlf.cpp \
+src/utils/is_directory.cpp \
 src/utils/ft_mkstemp.cpp \
 src/utils/is_ows.cpp \
 src/utils/normalize_path.cpp \

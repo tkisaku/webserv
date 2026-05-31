@@ -83,7 +83,7 @@ void ResponseBuilder::build(HTTPRequest const& req, Config const& conf,
 
 std::string detect_root_path(std::string const& path, LocationConf const& location)
 {
-	return location.root() + path;
+	return join_path(location.root(), path);
 }
 
 void ResponseBuilder::post_handler(

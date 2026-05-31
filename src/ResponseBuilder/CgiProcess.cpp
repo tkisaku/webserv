@@ -17,16 +17,17 @@ enum
 
 namespace
 {
-char** to_envp(HTTPRequest req)
+char** to_envp(std::vector<std::string>& env_str)
 {
-	static_cast<void>(req);
-	std::vector<std::string> env_str;
-	char** test = new char*[1];
-	test[0] = NULL;	 // NULL 終端の envp → 環境変数なしで動作
-	return test;
+	char** envp = new char*[env_str.size() + 1];
+	size_t i = 0;
+	for (std::vector<std::string>::iterator it = env_str.begin();
+		 it != env_str.end(); ++it)
+		envp[i++] = const_cast<char*>(it->c_str());
+	envp[i] = NULL;
+	return envp;
 }
 }  // namespace
-
 
 void CgiProcess::launch(Connection* conn, std::string const& interp,
 						std::string const& file_path)
@@ -64,7 +65,7 @@ void CgiProcess::launch(Connection* conn, std::string const& interp,
 		argv[0] = const_cast<char*>(interp.c_str());
 		argv[1] = const_cast<char*>(base.c_str());
 		argv[2] = NULL;
-		char** envp = to_envp(conn->req);
+		char** envp = to_envp(env_str_);
 
 		execve(interp.c_str(), argv, envp);
 		std::exit(1);
@@ -149,9 +150,9 @@ void parseCgiOutput(std::string const& cgi_output, HTTPResponse* res,
 				try
 				{
 					set_content_length(tmp_headers, cgi_content_length, name,
-								   value);
+									   value);
 				}
-				catch(const std::exception& e)
+				catch (const std::exception& e)
 				{
 					throw HTTPError(SC_BAD_GATEWAY);
 				}

@@ -22,6 +22,7 @@ class CgiProcess
 	void build(HTTPResponse* res);
 
 	private:
+	std::vector<std::string> env_str_;
 	std::string cgi_rd_buf_;
 	StrMap cgi_headers_;
 	std::vector<std::string> cgi_cookie_headers_;

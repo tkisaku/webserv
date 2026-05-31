@@ -40,20 +40,14 @@ const LocationConf* detect_loation(Config const& conf, int port,
 std::string detect_path(const LocationConf& location,
 						std::string const& req_path)
 {
-	try
-	{
-		const std::string& root = location.root();
-		if (!root.empty() && (root.at(root.size() - 1) != '/'))
-			return replace_prefix(req_path, location.path(),
-								  location.root() + "/");
-		return replace_prefix(req_path, location.path(), location.root());
-	}
-	catch (const std::exception& e)
-	{
-		Logger::error() << e.what();
-		throw HTTPError(SC_INTERNAL_SERVER_ERROR);
-	}
+	const std::string& root = location.root();
+	if (root.empty()) return "";
+	std::string normalized_root = root;
+	if (normalized_root.at(normalized_root.size() - 1) == '/')
+		normalized_root.erase(normalized_root.size() - 1);
+	return normalized_root + req_path;
 }
+
   
   bool	is_redirect(const LocationConf& location) { return (location.redirect().is_set()); }
 }  // namespace
@@ -238,12 +232,6 @@ void ResponseBuilder::get_handler(
 	}
 	// if (is_cgi()) return build_get_cgi();
 	build_get_static_file(res_, file_path_);
-}
-
-void ResponseBuilder::post_handler(
-	HTTPRequest const& req)	 //ディレクトリ、ファイル(CGI)
-{
-	(void)req;
 }
 
 void ResponseBuilder::delete_handler(HTTPRequest const& req)  //ファイル

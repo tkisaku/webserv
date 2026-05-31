@@ -72,7 +72,7 @@ void TempFile::append(const std::string &str)
 
 const std::string &TempFile::file_path() const { return file_path_; }
 
-off_t TempFile::size() const
+size_t TempFile::size() const
 {
 	struct stat st;
 	if (stat(file_path_.c_str(), &st) == -1)

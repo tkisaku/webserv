@@ -9,12 +9,14 @@
 #include "ServerExcept.hpp"
 #include "strMap.hpp"
 
+const size_t CGI_RD_MAX_SIZE = 100 * 1024 * 1024;	// 100MB
+
 struct Connection;
 
 class CgiProcess
 {
 	public:
-	CgiProcess(void) {}
+	CgiProcess(void): cgi_rd_size_(0) {}
 	void launch(Connection* conn, std::string const& interp,
 				std::string const& file_path);
 	bool read(Connection* conn);
@@ -23,6 +25,7 @@ class CgiProcess
 
 	private:
 	TempFile cgi_rd_buf_;
+	size_t cgi_rd_size_;
 	StrMap cgi_headers_;
 	std::vector<std::string> cgi_cookie_headers_;
 };

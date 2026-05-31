@@ -82,6 +82,9 @@ bool CgiProcess::read(Connection* conn)
 		if (n > 0)
 		{
 			cgi_rd_buf_.append(buf, static_cast<size_t>(n));
+			cgi_rd_size_ += n;
+			if (cgi_rd_size_ > CGI_RD_MAX_SIZE)
+				throw HTTPError(SC_BAD_GATEWAY);
 			continue;
 		}
 		if (n == 0) return true;

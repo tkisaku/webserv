@@ -16,7 +16,7 @@ class TempFile
 	void append(std::ifstream& ifs);
 	void copy_from(const std::string& src_filename);
 	const std::string& file_path() const;
-	off_t size() const;
+	size_t size() const;
 
 	private:
 	std::string file_path_;

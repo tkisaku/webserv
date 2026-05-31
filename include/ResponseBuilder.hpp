@@ -56,7 +56,7 @@ class ResponseBuilder
 							 // dir path as well
 	Step step_;
 
-	void get_handler(HTTPRequest const& req);
+	void get_handler();
 	void post_handler(HTTPRequest const& req);
 	void delete_handler();
 	void build_redirect(const LocationConf& location);

@@ -2,9 +2,9 @@
 #include "HTTPError.hpp"
 #include "HTTPStatusCode.hpp"
 #include "Logger.hpp"
+#include "MIMEType.hpp"
 #include "ResponseBuilder.hpp"
 #include "utils.hpp"
-#include "MIMEType.hpp"
 
 namespace
 {
@@ -54,178 +54,185 @@ std::string detect_path(const LocationConf& location,
 		throw HTTPError(SC_INTERNAL_SERVER_ERROR);
 	}
 }
-  
-  bool	is_redirect(const LocationConf& location) { return (location.redirect().is_set()); }
+
+bool is_redirect(const LocationConf& location)
+{
+	return (location.redirect().is_set());
+}
+
+bool is_method_allowed(std::set<std::string> const& methods, std::string const& method) {
+    return methods.count(method);
+}
+
 }  // namespace
 
 void ResponseBuilder::build(HTTPRequest const& req, Config const& conf,
 							int port)
 {
-	step_ = BI_COMPLETE;  // TODO: delete this. this is for temporary to test
-						  // right now
 	location_ = detect_loation(conf, port, req.path);
-	if(is_redirect(*location_)) return ResponseBuilder::build_redirect(*location_);
-	file_path_ = detect_path(*location_, req.path);	 // filePath正規化
+	if (is_redirect(*location_))
+		return ResponseBuilder::build_redirect(*location_);
+	file_path_ = detect_path(*location_, req.path);	 // filePath正規化、root結合はしなくても良いかも
 	Logger::debug() << "Request Path: " << req.path
 					<< ", Location Path: " << location_->path()
 					<< ", Location Root: " << location_->root()
 					<< ", Server path: " << file_path_;
-	// filepathがlocationの範囲外に出ていないかチェック
-	// if(isoutof_range(file_path, location))
-	// throw HTTPError();
-	//メゾットが存在するかチェック
+	if (!is_method_allowed)
+		throw HTTPError(SC_METHOD_NOT_ALLOWED);
 	if (req.method == "GET") return get_handler(req);
 	if (req.method == "POST") return post_handler(req);
 	if (req.method == "DELETE") return delete_handler();
 	throw HTTPError(
-		SC_INTERNAL_SERVER_ERROR);	//これはコンフィグで弾いて置くべきなので基本ありえない
+		SC_INTERNAL_SERVER_ERROR);	// これはコンフィグで弾いて置くべきなので基本ありえない
 }
 
-#include "HTTPRequest.hpp"
-#include "Logger.hpp"
-#include "HTTPError.hpp"
-#include <sys/stat.h>
 #include <dirent.h>
+#include <sys/stat.h>
+
 #include <cstring>
 #include <fstream>
 
+#include "HTTPError.hpp"
+#include "HTTPRequest.hpp"
+#include "Logger.hpp"
+
 namespace
 {
-	std::vector<std::string>	list_directory_content(const std::string& dir_path)
+std::vector<std::string> list_directory_content(const std::string& dir_path)
+{
+	DIR* dirp = opendir(dir_path.c_str());
+	if (!dirp) throw std::runtime_error("opendir() failed");
+	std::vector<std::string> contents;
+	while (1)
 	{
-		DIR*	dirp = opendir(dir_path.c_str());
-		if (!dirp)
-			throw std::runtime_error("opendir() failed");
-		std::vector<std::string>	contents;
-		while (1)
+		errno = 0;
+		struct dirent* dirent = readdir(dirp);
+		if (!dirent)
 		{
-			errno = 0;
-			struct dirent*	dirent = readdir(dirp);
-			if (!dirent)
-			{
-				if (!errno)
-					return (contents);
-				throw std::runtime_error("readdir() failed " + std::string(strerror(errno)));
-			}
-			contents.push_back(dirent->d_name);
+			if (!errno) return (contents);
+			throw std::runtime_error("readdir() failed " +
+									 std::string(strerror(errno)));cgi_content_length
 		}
-		if (closedir(dirp) < 0)
-			throw std::runtime_error("closedir() failed");
+		contents.push_back(dirent->d_name);
 	}
-
-	bool	is_directory(const std::string& path)
-	{
-		struct stat	st;
-
-		if (stat(path.c_str(), &st) == 0)
-		{
-			if (S_ISDIR(st.st_mode))
-				return (true);
-			return (false);
-		}
-		if (errno == ENOENT || errno == ENOTDIR)
-			throw (HTTPError(SC_NOT_FOUND));
-		if (errno == EACCES)
-			throw (HTTPError(SC_FORBIDDEN));
-		if (errno == ENAMETOOLONG)
-			throw (HTTPError(SC_URI_TOO_LONG));
-		Logger::error() << "stat() failed";
-		if (errno == ENOENT)
-			throw (HTTPError(SC_NOT_FOUND));
-		throw (HTTPError(SC_INTERNAL_SERVER_ERROR));
-	}
-
-	bool	is_auto_index(const LocationConf& location)
-	{
-		return (location.index().empty());
-	}
-
-	std::string	detect_index_file_path(const std::string& dir_path, const LocationConf& location)
-	{
-		return (dir_path + location.index());
-	}
-
-	void	build_auto_index(HTTPResponse& res, const std::string& dir_path)
-	{
-		std::vector<std::string>	contents;
-		try
-		{
-			contents = list_directory_content(dir_path);
-		}
-		catch (const std::exception& e)
-		{
-			Logger::error() << e.what();
-			throw (HTTPError(SC_INTERNAL_SERVER_ERROR));
-		}
-		std::stringstream	ss;
-		ss << "<html>\n";
-		ss << "<head><title>Index of " << dir_path << "</title></head>\n";
-		ss << "<body><h1>Index of " << dir_path << "</h1><hr>\n";
-		ss << "<pre><a href=\"../\">../</a>";
-		for (std::vector<std::string>::const_iterator it = contents.begin(); it != contents.end(); ++it)
-			ss << "<a href=\"" << *it << "\">" << *it << "</a>\n";
-		ss << "</pre><hr></body></html>";
-		try
-		{
-			res.body.append(ss.str());
-		}
-		catch (const std::runtime_error& e)
-		{
-			Logger::error() << e.what();
-			throw HTTPError(SC_INTERNAL_SERVER_ERROR);
-		}
-		return ;
-	}
-
-	namespace
-	{
-		std::size_t	get_file_size(const std::string& file_path)
-		{
-			struct stat st;
-			if (stat(file_path.c_str(), &st) == 0)
-				return (st.st_size);
-			else
-			{
-				Logger::error() << "stat() failed";
-				throw HTTPError(SC_INTERNAL_SERVER_ERROR);
-			}
-		}
-
-			struct MIMEType
-			{
-				std::string extention; std::string type_name;
-			};
-			
-			}
-
-	void	build_get_static_file(HTTPResponse& res, const std::string& file_path)
-	{
-		/* header
-			Connection: close
-			Content-Length
-			Content-Type
-		*/
-		res.headers.push_back("Connection: close");
-		res.status_code = SC_OK;
-		res.headers.push_back("Content-Length: " + num_to_str<std::size_t>(get_file_size(file_path)));
-		res.headers.push_back("Content-Type: " + mime_detect_content_type(file_path));
-		try
-		{
-			res.body.copy_from(file_path); // HTTPResponse::bodyはstd::stringファイル名ならこれでOK
-		}
-		catch (const std::runtime_error& e)
-		{
-			Logger::error() << e.what();
-			throw HTTPError(SC_INTERNAL_SERVER_ERROR);
-		}
-	}
-
+	if (closedir(dirp) < 0) throw std::runtime_error("closedir() failed");
 }
 
-void ResponseBuilder::get_handler(
-	HTTPRequest const& req)	 //ディレクトリ、ファイル（静的、CGI）
+bool is_directory(const std::string& path)
 {
-	(void) req; // TODO: delete this if it's useless when this project is finished
+	struct stat st;
+
+	if (stat(path.c_str(), &st) == 0)
+	{
+		if (S_ISDIR(st.st_mode)) return (true);
+		return (false);
+	}
+	if (errno == ENOENT || errno == ENOTDIR) throw(HTTPError(SC_NOT_FOUND));
+	if (errno == EACCES) throw(HTTPError(SC_FORBIDDEN));
+	if (errno == ENAMETOOLONG) throw(HTTPError(SC_URI_TOO_LONG));
+	Logger::error() << "stat() failed";
+	if (errno == ENOENT) throw(HTTPError(SC_NOT_FOUND));
+	throw(HTTPError(SC_INTERNAL_SERVER_ERROR));
+}
+
+bool is_auto_index(const LocationConf& location)
+{
+	return (location.index().empty());
+}
+
+std::string detect_index_file_path(const std::string& dir_path,
+								   const LocationConf& location)
+{
+	return (dir_path + location.index());
+}
+
+void build_auto_index(HTTPResponse& res, const std::string& dir_path)
+{
+	std::vector<std::string> contents;
+	try
+	{
+		contents = list_directory_content(dir_path);
+	}
+	catch (const std::exception& e)
+	{
+		Logger::error() << e.what();
+		throw(HTTPError(SC_INTERNAL_SERVER_ERROR));
+	}
+	std::stringstream ss;
+	ss << "<html>\n";
+	ss << "<head><title>Index of " << dir_path << "</title></head>\n";
+	ss << "<body><h1>Index of " << dir_path << "</h1><hr>\n";
+	ss << "<pre><a href=\"../\">../</a>";
+	for (std::vector<std::string>::const_iterator it = contents.begin();
+		 it != contents.end(); ++it)
+		ss << "<a href=\"" << *it << "\">" << *it << "</a>\n";
+	ss << "</pre><hr></body></html>";
+	try
+	{
+		res.body.append(ss.str());
+	}
+	catch (const std::runtime_error& e)
+	{
+		Logger::error() << e.what();
+		throw HTTPError(SC_INTERNAL_SERVER_ERROR);
+	}
+	return;
+}
+
+namespace
+{
+std::size_t get_file_size(const std::string& file_path)cgi_content_length
+{
+	struct stat st;
+	if (stat(file_path.c_str(), &st) == 0)
+		return (st.st_size);
+	else
+	{
+		Logger::error() << "stat() failed";
+		throw HTTPError(SC_INTERNAL_SERVER_ERROR);
+	}
+}
+
+struct MIMEType
+{
+	std::string extention;
+	std::string type_name;
+};
+
+}  // namespace
+
+void build_get_static_file(HTTPResponse& res, const std::string& file_path)
+{
+	/* header
+		Connection: close
+		Content-Length
+		Content-Type
+	*/
+	res.headers.push_back("Connection: close");
+	res.status_code = SC_OK;
+	res.headers.push_back("Content-Length: " +
+						  num_to_str<std::size_t>(get_file_size(file_path)));
+	res.headers.push_back("Content-Type: " +
+						  mime_detect_content_type(file_path));
+	try
+	{cgi_content_length
+		res.body.copy_from(
+			file_path);	 // HTTPResponse::bodyはstd::stringファイル名ならこれでOK
+	}
+	catch (const std::runtime_error& e)
+	{
+		Logger::error() << e.what();
+		throw HTTPError(SC_INTERNAL_SERVER_ERROR);
+	}
+}
+
+}  // namespace
+
+void ResponseBuilder::get_handler(
+	HTTPRequest const& req)	 // ディレクトリ、ファイル（静的、CGI）
+{
+	(void)
+		req;  // TODO: delete this if it's useless when this project is finished
 	if (is_directory(file_path_))
 	{
 		Logger::debug() << "file path is derectory";
@@ -236,12 +243,12 @@ void ResponseBuilder::get_handler(
 		}
 		file_path_ = detect_index_file_path(file_path_, *location_);
 	}
-	// if (is_cgi()) return build_get_cgi();
+	// if (is_cgi()) return build_get_cgi();cgi_content_length
 	build_get_static_file(res_, file_path_);
 }
 
 void ResponseBuilder::post_handler(
-	HTTPRequest const& req)	 //ディレクトリ、ファイル(CGI)
+	HTTPRequest const& req)	 // ディレクトリ、ファイル(CGI)
 {
 	(void)req;
 }
@@ -249,7 +256,6 @@ void ResponseBuilder::post_handler(
 void ResponseBuilder::build_redirect(const LocationConf& location)
 {
 	res_.status_code = location.redirect().code();
-	res_.headers.push_back("Location: "+ location.redirect().url());
+	res_.headers.push_back("Location: " + location.redirect().url());
 	step_ = BI_COMPLETE;
 }
-

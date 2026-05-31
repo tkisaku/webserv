@@ -34,7 +34,7 @@ static const HTTPStatusCodeSet STATUS_TABLE[] = {
 	{SC_BAD_REQUEST, "Bad Request"},
 	// {SC_UNAUTHORIZED,        "Unauthorized"},
 	// {SC_PAYMENT_REQUIRED,    "Payment Required"},
-	// {SC_FORBIDDEN,           "Forbidden"},
+	{SC_FORBIDDEN,           "Forbidden"},
 	{SC_NOT_FOUND, "Not Found"},
 	// {SC_METHOD_NOT_ALLOWED,  "Method Not Allowed"},
 	// {SC_NOT_ACCEPTABLE,      "Not Acceptable"},

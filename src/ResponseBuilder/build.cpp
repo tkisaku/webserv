@@ -208,16 +208,13 @@ void build_get_static_file(HTTPResponse& res, const std::string& file_path)
 		Content-Length
 		Content-Type
 	*/
-	res.headers.push_back("Connection: close");
-	res.status_code = SC_OK;
-	res.headers.push_back("Content-Length: " +
-						  num_to_str<std::size_t>(get_file_size(file_path)));
-	res.headers.push_back("Content-Type: " +
-						  mime_detect_content_type(file_path));
 	try
 	{
-		res.body.copy_from(
-			file_path);	 // HTTPResponse::bodyはstd::stringファイル名ならこれでOK
+		res.body.copy_from(file_path);	 // HTTPResponse::bodyはstd::stringファイル名ならこれでOK
+		res.headers.push_back("Content-Length: " + res.body.size());
+		res.headers.push_back("Connection: close");
+		res.status_code = SC_OK;
+		res.headers.push_back("Content-Type: " + mime_detect_content_type(file_path));
 	}
 	catch (const std::runtime_error& e)
 	{

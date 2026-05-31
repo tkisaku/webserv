@@ -60,8 +60,8 @@ bool is_redirect(const LocationConf& location)
 	return (location.redirect().is_set());
 }
 
-bool is_method_allowed(std::set<std::string> const& methods, std::string const& method) {
-    return methods.count(method);
+bool is_method_allowed(std::set<std::string> const& allowed_methods, std::string const& method) {
+    return allowed_methods.count(method);
 }
 
 }  // namespace
@@ -77,7 +77,7 @@ void ResponseBuilder::build(HTTPRequest const& req, Config const& conf,
 					<< ", Location Path: " << location_->path()
 					<< ", Location Root: " << location_->root()
 					<< ", Server path: " << file_path_;
-	if (!is_method_allowed)
+	if (!is_method_allowed(location_->methods(), req.method))
 		throw HTTPError(SC_METHOD_NOT_ALLOWED);
 	if (req.method == "GET") return get_handler(req);
 	if (req.method == "POST") return post_handler(req);

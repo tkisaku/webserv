@@ -63,15 +63,32 @@ void upload(HTTPRequest const& req, const LocationConf& location)
 							 req.body.file_path());	 // TODO: Error handling
 }
 
+void build_upload_file(HTTPRequest const& req, HTTPResponse& res, LocationConf const& location)
+{
+	upload(req, location);
+	res.status_code = SC_CREATED;
+}
+
+std::string	detect_upload_file_path(LocationConf const& location)
+{
+	if (!location.upload_store().empty())
+		
+}
+
+bool is_upload()
+{
+	return 
+}
 }  // namespace
 
 void ResponseBuilder::post_handler(HTTPRequest const& req)
 {
-	// if (bool is_cgi_req = true) return post_cgi_handler(req);
-	if (!location_->upload_store().empty())
+	detect_root_file_path();
+	// cgiチェック
+	detect_upload_file_path();
+	if (is_upload())
 	{
-		upload(req, *location_);
-		res_.status_code = SC_CREATED;
+		build_upload_file(req, res_, *location_);
 		step_ = BI_COMPLETE;
 		return;
 	}

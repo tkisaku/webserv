@@ -65,7 +65,7 @@ std::string prepare_copy_dst_file_path(const std::string& dir_path,
 		std::string msg =
 			"HTTPResponseBuilder::post_handler couldn't make tmp file";
 		Logger::error() << msg;
-		throw std::logic_error(msg);
+		throw std::runtime_error(msg);
 	}
 	return copy_dst_file;
 }

@@ -1,8 +1,8 @@
 #include <fstream>
 #include <stdexcept>
 #include <string>
-void copy_file_with_overwrite(const std::string& src_file_path,
-							  const std::string& dst_file_path)
+void copy_file_with_overwrite(const std::string& dst_file_path,
+							  const std::string& src_file_path)
 {
 	std::ifstream src(src_file_path.c_str(), std::ios::in | std::ios::binary);
 	if (!src)
@@ -16,6 +16,6 @@ void copy_file_with_overwrite(const std::string& src_file_path,
 			"copy_file_with_overwrite: Failed to open destination file");
 
 	dst << src.rdbuf();
-	if (!dst)
+	if (src.fail() || !dst)
 		throw std::runtime_error("copy_file_with_overwrite: Failed to copy");
 }

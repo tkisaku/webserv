@@ -25,7 +25,7 @@ TempFile::~TempFile()
 
 void TempFile::copy_from(const std::string &src_filename) // TODO: rename this to copy_with_overwrite_from
 {
-	copy_file_with_overwrite(src_filename, file_path_);
+	copy_file_with_overwrite(file_path_, src_filename);
 }
 
 void TempFile::append(const char *s, std::streamsize n)

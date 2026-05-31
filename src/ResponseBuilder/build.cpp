@@ -107,22 +107,6 @@ namespace
 			throw std::runtime_error("closedir() failed");
 	}
 
-	bool	is_directory(const std::string& path)
-	{
-		struct stat	st;
-
-		if (stat(path.c_str(), &st) == 0)
-		{
-			if (S_ISDIR(st.st_mode))
-				return (true);
-			return (false);
-		}
-		Logger::error() << "stat() failed";
-		if (errno == ENOENT)
-			throw (HTTPError(SC_NOT_FOUND));
-		throw (HTTPError(SC_INTERNAL_SERVER_ERROR));
-	}
-
 	bool	is_auto_index(const LocationConf& location)
 	{
 		return (location.index().empty());

@@ -6,6 +6,7 @@
 #include "Config.hpp"
 #include "HTTPError.hpp"
 #include "HTTPRequest.hpp"
+#include "HTTPStatusCode.hpp"
 #include "ResponseBuilder.hpp"
 #include "sys/stat.h"
 #include "utils.hpp"
@@ -46,36 +47,43 @@ std::string extract_file_name(const std::string& str)
 
 std::string get_file_name(const StrMap& headers)
 {
-	StrMap::const_iterator it = headers.find("Content-Disposition");
+	StrMap::const_iterator it = headers.find(toLower("Content-Disposition"));
 	if (it == headers.end()) return "";
 	return extract_file_name(it->second);
 }
 
-std::string prepare_copy_dst_file_path(const std::string& actual_path,
+std::string prepare_copy_dst_file_path(const std::string& dir_path,
 									   const StrMap& headers)
 {
 	std::string file_name = get_file_name(headers);
-	if (!file_name.empty()) return join_path(actual_path, file_name);
-	return webserv_mkstemp(
-		join_path(actual_path, "XXXXX"));  // TODO: error handling
+	if (!file_name.empty()) return join_path(dir_path, file_name);
+
+	std::string copy_dst_file;
+	copy_dst_file = webserv_mkstemp(join_path(dir_path, "XXXXX"));
+	if (copy_dst_file.empty())
+	{
+		std::string msg =
+			"HTTPResponseBuilder::post_handler couldn't make tmp file";
+		Logger::error() << msg;
+		throw std::logic_error(msg);
+	}
+	return copy_dst_file;
 }
 
-void upload(HTTPRequest const& req, const LocationConf& location)
+void upload(std::string const& dir_path, std::string const& req_body_path,
+			StrMap const& req_headers)
 {
-	std::string actual_path = detect_upload_path(location, req);
-	// if (!is_directory(actual_path)) throw something;
 	std::string copy_dst_file_path =
-		prepare_copy_dst_file_path(actual_path, req.headers);
+		prepare_copy_dst_file_path(dir_path, req_headers);
 
-	copy_file_with_overwrite(copy_dst_file_path,
-							 req.body.file_path());	 // TODO: Error handling
+	copy_file_with_overwrite(copy_dst_file_path, req_body_path);
 }
 
-void build_upload_file(HTTPResponse& res, std::string const& file_path,
+void build_upload_file(HTTPResponse& res, std::string const& dir_path,
 					   std::string const& req_body_path,
 					   StrMap const& req_headers)
 {
-	upload(req, location);
+	upload(dir_path, req_body_path, req_headers);
 	res.status_code = SC_CREATED;
 }
 
@@ -89,13 +97,18 @@ std::string detect_upload_path(std::string const& path,
 }  // namespace
 
 std::string detect_root_path(std::string const& path,
-							 LocationConf const& location);
+							 LocationConf const& location)
+{
+	(void)path;
+	(void)location;
+	return "";
+}
 
 void ResponseBuilder::post_handler(HTTPRequest const& req)
 {
-	detect_root_path(file_path_, *location_);
+	// detect_root_path(file_path_, *location_);
 	// cgiチェック
-	file_path_ = detect_upload_path(file_path_, *location_);
+	file_path_ = detect_upload_path(req.path, *location_);
 	if (file_path_.empty()) throw HTTPError(SC_BAD_REQUEST);
 	if (is_directory(file_path_))
 	{

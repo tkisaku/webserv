@@ -11,16 +11,6 @@
 
 namespace
 {
-std::string detect_upload_path(const LocationConf& location,
-							   HTTPRequest const& req)
-{
-	if (location.upload_store().empty())
-		throw std::logic_error("upload_store must be set");
-	if (req.path.empty())
-		throw std::logic_error("HTTPRequest.path_ must be set");
-	return join_path(location.upload_store(), req.path);
-}
-
 std::string extract_file_name(const std::string& str)
 {
 	const std::string key = "filename=\"";
@@ -63,29 +53,32 @@ void upload(HTTPRequest const& req, const LocationConf& location)
 							 req.body.file_path());	 // TODO: Error handling
 }
 
-void build_upload_file(HTTPRequest const& req, HTTPResponse& res, LocationConf const& location)
+void build_upload_file(HTTPRequest const& req, HTTPResponse& res,
+					   LocationConf const& location)
 {
 	upload(req, location);
 	res.status_code = SC_CREATED;
 }
 
-std::string	detect_upload_file_path(LocationConf const& location)
+std::string detect_upload_path(std::string const& path,
+							   LocationConf const& location)
 {
 	if (!location.upload_store().empty())
-		
+		return join_path(location.upload_store(), path);
+	return "";
 }
 
-bool is_upload()
-{
-	return 
-}
+bool is_upload() { return }
 }  // namespace
+
+std::string detect_root_path(std::string const& path,
+							 LocationConf const& location);
 
 void ResponseBuilder::post_handler(HTTPRequest const& req)
 {
-	detect_root_file_path();
+	detect_root_path(file_path_, *location_);
 	// cgiチェック
-	detect_upload_file_path();
+	detect_upload_path(file_path_, *location_);
 	if (is_upload())
 	{
 		build_upload_file(req, res_, *location_);

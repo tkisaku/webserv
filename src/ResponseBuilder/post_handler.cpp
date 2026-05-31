@@ -55,7 +55,7 @@ std::string prepare_copy_dst_file_path(const std::string& actual_path,
 void upload(HTTPRequest const& req, const LocationConf& location)
 {
 	std::string actual_path = detect_upload_path(location, req);
-	if (!is_directory(actual_path)) throw something;
+	// if (!is_directory(actual_path)) throw something;
 	std::string copy_dst_file_path =
 		prepare_copy_dst_file_path(actual_path, req.headers);
 
@@ -68,7 +68,7 @@ void upload(HTTPRequest const& req, const LocationConf& location)
 void ResponseBuilder::post_handler(HTTPRequest const& req)
 {
 	// if (bool is_cgi_req = true) return post_cgi_handler(req);
-	if (!location_->upload_store().empty() && is_directory())
+	if (!location_->upload_store().empty())
 	{
 		upload(req, *location_);
 		res_.status_code = SC_CREATED;

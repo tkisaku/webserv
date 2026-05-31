@@ -45,7 +45,7 @@ const std::string webserv_mkstemp(const std::string& template_str);
 std::string normalize_path(std::string path);
 std::string join_path(const std::string& base, const std::string& child);
 
-bool is_directory(const std::string& path);
+// bool is_directory(const std::string& path);
 
 void copy_file_with_overwrite(const std::string& src_file_path,
 							  const std::string& dst_file_path);

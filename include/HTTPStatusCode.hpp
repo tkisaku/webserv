@@ -33,7 +33,7 @@ enum HTTPStatusCode
 	SC_BAD_REQUEST         = 400,
 	// SC_UNAUTHORIZED        = 401,
 	// SC_PAYMENT_REQUIRED    = 402,
-	// SC_FORBIDDEN           = 403,
+	SC_FORBIDDEN           = 403,
 	SC_NOT_FOUND = 404,
 	// SC_METHOD_NOT_ALLOWED  = 405,
 	// SC_NOT_ACCEPTABLE      = 406,

@@ -10,7 +10,8 @@ src/HTTPRequestParser/parse_method.cpp \
 src/HTTPRequestParser/parse_request_target.cpp \
 src/HTTPRequestParser/parser_ocf.cpp \
 src/HTTPRequestParser/utils.cpp \
-src/HTTPResponse/to_str.cpp \
+src/HTTPRequest/TempFile.cpp \
+src/HTTPResponse/get_next_buffer.cpp \
 src/HTTPStatusCode/HTTPStatusCode.cpp \
 src/Logger/Logger.cpp \
 src/MIMEType/MIMEType.cpp \

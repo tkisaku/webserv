@@ -211,7 +211,7 @@ void Server::process_sending_response_(Connection* conn)
 			return ;
 		}
 	}
-	Logger::debug() << "sending_buf:" << conn->sending_buf << " sending_offset:" << conn->sending_offset;
+	Logger::debug() << "sending_buf:" << escape_crlf(conn->sending_buf) << " sending_offset:" << conn->sending_offset;
 	ssize_t sent_bytes = send(conn->sock_fd, conn->sending_buf.c_str() + conn->sending_offset);
 	conn->sending_offset += sent_bytes;
 }

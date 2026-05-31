@@ -17,9 +17,10 @@ enum
 
 namespace
 {
-char** toEnvp(HTTPRequest req)	// CGIの環境変数を作る関数。実装はモック。用実装
+char** to_envp(HTTPRequest req)
 {
 	static_cast<void>(req);
+	std::vector<std::string> env_str;
 	char** test = new char*[1];
 	test[0] = NULL;	 // NULL 終端の envp → 環境変数なしで動作
 	return test;
@@ -63,7 +64,7 @@ void CgiProcess::launch(Connection* conn, std::string const& interp,
 		argv[0] = const_cast<char*>(interp.c_str());
 		argv[1] = const_cast<char*>(base.c_str());
 		argv[2] = NULL;
-		char** envp = toEnvp(conn->req);
+		char** envp = to_envp(conn->req);
 
 		execve(interp.c_str(), argv, envp);
 		std::exit(1);

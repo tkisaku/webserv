@@ -111,7 +111,7 @@ std::vector<std::string> list_directory_content(const std::string& dir_path)
 		{
 			if (!errno) return (contents);
 			throw std::runtime_error("readdir() failed " +
-									 std::string(strerror(errno)));cgi_content_length
+									 std::string(strerror(errno)));
 		}
 		contents.push_back(dirent->d_name);
 	}
@@ -181,7 +181,7 @@ void build_auto_index(HTTPResponse& res, const std::string& dir_path)
 
 namespace
 {
-std::size_t get_file_size(const std::string& file_path)cgi_content_length
+std::size_t get_file_size(const std::string& file_path)
 {
 	struct stat st;
 	if (stat(file_path.c_str(), &st) == 0)
@@ -215,7 +215,7 @@ void build_get_static_file(HTTPResponse& res, const std::string& file_path)
 	res.headers.push_back("Content-Type: " +
 						  mime_detect_content_type(file_path));
 	try
-	{cgi_content_length
+	{
 		res.body.copy_from(
 			file_path);	 // HTTPResponse::bodyはstd::stringファイル名ならこれでOK
 	}
@@ -243,7 +243,7 @@ void ResponseBuilder::get_handler(
 		}
 		file_path_ = detect_index_file_path(file_path_, *location_);
 	}
-	// if (is_cgi()) return build_get_cgi();cgi_content_length
+	// if (is_cgi()) return build_get_cgi();
 	build_get_static_file(res_, file_path_);
 }
 

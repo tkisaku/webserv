@@ -46,8 +46,7 @@ std::string num_to_str(T Number);
 const int MKSTEMP_TRYAL_MAX = 20;
 int ft_mkstemp(char* template_str);
 
-std::string normalize_path(std::string path);
+std::string normalize_path(std::string path); // TODO: should be const and &
 
-std::string normalize_path(std::string path);
 
 #endif

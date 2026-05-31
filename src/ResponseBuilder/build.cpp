@@ -77,9 +77,6 @@ void ResponseBuilder::build(HTTPRequest const& req, Config const& conf,
 					<< ", Location Path: " << location_->path()
 					<< ", Location Root: " << location_->root()
 					<< ", Server path: " << file_path_;
-	// filepathがlocationの範囲外に出ていないかチェック
-	// if(isoutof_range(file_path, location))
-	// throw HTTPError();
 	if (!is_method_allowed)
 		throw HTTPError(SC_METHOD_NOT_ALLOWED);
 	if (req.method == "GET") return get_handler(req);

@@ -23,20 +23,9 @@ TempFile::~TempFile()
 		Logger::error() << file_path_ << " couldn't be removed on destructor";
 }
 
-void TempFile::copy_from(const std::string &src_filename)
+void TempFile::copy_from(const std::string &src_filename) // TODO: rename this to copy_with_overwrite_from
 {
-	std::ifstream src(src_filename.c_str(), std::ios::in | std::ios::binary);
-	if (!src)
-		throw std::runtime_error(
-			"TempFile::copy_from: Failed to open source file");
-
-	std::ofstream dst(file_path_.c_str(), std::ios::app | std::ios::binary);
-	if (!dst)
-		throw std::runtime_error(
-			"TempFile::copy_from: Failed to open destination file");
-
-	dst << src.rdbuf();
-	if (!dst) throw std::runtime_error("TempFile::copy_from: Failed to copy");
+	copy_file_with_overwrite(src_filename, file_path_);
 }
 
 void TempFile::append(const char *s, std::streamsize n)

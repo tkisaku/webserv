@@ -46,7 +46,8 @@ void build_get_static_file(HTTPResponse& res, const std::string& file_path)
 		res.headers.push_back("Connection: close");
 		res.status_code = SC_OK;
 		res.headers.push_back("Content-Length: " + res.body.size());
-		res.headers.push_back("Content-Type: " + mime_detect_content_type(file_path));
+		res.headers.push_back("Content-Type: " +
+							  mime_detect_content_type(file_path));
 	}
 	catch (const std::runtime_error& e)
 	{
@@ -93,12 +94,11 @@ std::string detect_index_file_path(const std::string& dir_path,
 {
 	return (dir_path + location.index());
 }
-
-bool is_cgi_file(std::string const& file_path, LocationConf const& location) {}
 }  // namespace
 
 std::string detect_root_path(std::string const& path,
 							 LocationConf const& location);
+bool is_cgi_file(std::string const& file_path, LocationConf const& location);
 
 void ResponseBuilder::get_handler()
 {
@@ -111,7 +111,7 @@ void ResponseBuilder::get_handler()
 			Logger::debug() << "enter autoindex";
 			build_auto_index(res_, root_path);
 			step_ = BI_COMPLETE;
-			return ;
+			return;
 		}
 		root_path = detect_index_file_path(root_path, *location_);
 	}

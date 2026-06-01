@@ -41,7 +41,7 @@ std::string parts_to_path(const std::vector<std::string> &parts,
 }
 }  // namespace
 
-std::string normalize_path(const std::string &path)
+std::string normalize_path(std::string const& path)
 {
 	std::vector<std::string> parts;
 	bool is_trailing_slash = !path.empty() && path.at(path.size() - 1) == '/';

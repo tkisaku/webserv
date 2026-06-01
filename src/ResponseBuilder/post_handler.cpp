@@ -75,12 +75,11 @@ std::string detect_root_path(std::string const& path,
 							 LocationConf const& location);
 std::string detect_upload_path(std::string const& path,
 							   LocationConf const& location);
-bool is_cgi_file(std::string const& file_path, LocationConf const& location);
 
 void ResponseBuilder::post_handler(HTTPRequest const& req)
 {
 	std::string root_path = detect_root_path(path_, *location_);
-	if (is_file(root_path) && is_cgi_file(root_path, *location_))
+	if (is_file(root_path) && detect_cgi(root_path))
 	{
 		Logger::debug() << "path is cgi";
 		step_ = BI_REQUEST_CGI;

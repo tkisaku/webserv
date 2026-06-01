@@ -58,6 +58,8 @@ class ResponseBuilder
 	void get_handler();
 	void post_handler(HTTPRequest const& req);
 	void delete_handler();
+
+	bool detect_cgi(std::string const& file_path);
 	CgiProcess* cgi_;
 	std::string interp_;
 	HTTPResponse& res_;

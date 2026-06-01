@@ -24,7 +24,7 @@ src/ResponseBuilder/post_handler.cpp \
 src/ResponseBuilder/delete_handler.cpp \
 src/ResponseBuilder/ResponseBuilder.cpp \
 src/ResponseBuilder/detect_path.cpp \
-src/ResponseBuilder/is_cgi_file.cpp \
+src/ResponseBuilder/detect_cgi.cpp \
 src/Server/src/ConnectionTable.cpp \
 src/Server/src/Server.cpp \
 src/Server/src/Server_process_state.cpp \

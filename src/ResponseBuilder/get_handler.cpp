@@ -98,7 +98,6 @@ std::string detect_index_file_path(const std::string& dir_path,
 
 std::string detect_root_path(std::string const& path,
 							 LocationConf const& location);
-bool is_cgi_file(std::string const& file_path, LocationConf const& location);
 
 void ResponseBuilder::get_handler()
 {
@@ -117,7 +116,7 @@ void ResponseBuilder::get_handler()
 	}
 	if (is_file(root_path))
 	{
-		if (is_cgi_file(root_path, *location_))
+		if (detect_cgi(root_path))
 		{
 			Logger::debug() << "path is cgi";
 			step_ = BI_REQUEST_CGI;

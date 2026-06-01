@@ -19,8 +19,12 @@ src/Poller/Poller.cpp \
 src/ResponseBuilder/build.cpp \
 src/ResponseBuilder/build_error.cpp \
 src/ResponseBuilder/CgiProcess.cpp \
+src/ResponseBuilder/get_handler.cpp \
 src/ResponseBuilder/post_handler.cpp \
+src/ResponseBuilder/delete_handler.cpp \
 src/ResponseBuilder/ResponseBuilder.cpp \
+src/ResponseBuilder/detect_path.cpp \
+src/ResponseBuilder/is_cgi_file.cpp \
 src/Server/src/ConnectionTable.cpp \
 src/Server/src/Server.cpp \
 src/Server/src/Server_process_state.cpp \
@@ -28,6 +32,7 @@ src/utils/copy_file_with_overwrite.cpp \
 src/utils/escape_crlf.cpp \
 src/utils/ft_mkstemp.cpp \
 src/utils/is_directory.cpp \
+src/utils/is_file.cpp \
 src/utils/is_ows.cpp \
 src/utils/join_path.cpp \
 src/utils/last.cpp \

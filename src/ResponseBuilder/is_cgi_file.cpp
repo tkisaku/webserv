@@ -5,5 +5,7 @@
 //Mock
 bool is_cgi_file(std::string const& file_path, LocationConf const& location)
 {
-	return true;
+	static_cast<void>(location);
+	static_cast<void>(file_path);
+	return false;
 }

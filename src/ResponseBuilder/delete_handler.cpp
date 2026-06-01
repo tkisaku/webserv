@@ -53,7 +53,7 @@ std::string detect_root_path(std::string const& path,
 void ResponseBuilder::delete_handler()
 {
 	std::string root_path = detect_root_path(path_, *location_);
-	if (is_directory)
+	if (is_directory(root_path))
 		throw HTTPError(SC_FORBIDDEN);
 	if (is_file(root_path))
 	{

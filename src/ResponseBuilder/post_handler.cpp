@@ -53,7 +53,7 @@ std::string prepare_copy_dst_file_path(const std::string& dir_path,
 	return copy_dst_file;
 }
 
-void upload(std::string const& dir_path, std::string const& req_body_path,
+void upload_file(std::string const& dir_path, std::string const& req_body_path,
 			StrMap const& req_headers)
 {
 	std::string copy_dst_file_path =
@@ -66,7 +66,7 @@ void build_upload_file(HTTPResponse& res, std::string const& dir_path,
 					   std::string const& req_body_path,
 					   StrMap const& req_headers)
 {
-	upload(dir_path, req_body_path, req_headers);
+	upload_file(dir_path, req_body_path, req_headers);
 	res.status_code = SC_CREATED;
 }
 }  // namespace

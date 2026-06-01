@@ -7,6 +7,7 @@
 #include "HTTPError.hpp"
 #include "HTTPStatusCode.hpp"
 #include "ResponseBuilder.hpp"
+#include "utils.hpp"
 
 namespace
 {
@@ -29,29 +30,35 @@ HTTPError errno_to_http_err(int error_number)
 			return HTTPError(SC_INTERNAL_SERVER_ERROR);
 	}
 }
+
+void delete_file(std::string const& file_path)
+{
+	if (std::remove(file_path.c_str()) == 0) return;
+	int errno_tmp = errno;
+	Logger::error() << "ResponseBuilder::delete_handler: " << file_path
+					<< " couldn't be removed";
+	throw errno_to_http_err(errno_tmp); // ここほんとか？errno_to_http_errいる？
+}
+
+void build_delete_file(HTTPResponse& res, std::string const& file_path)
+{
+	delete_file(file_path);
+	res.status_code = SC_NO_CONTENT;
+}
 }  // namespace
+
+std::string detect_root_path(std::string const& path,
+							 LocationConf const& location);
 
 void ResponseBuilder::delete_handler()
 {
-	struct stat st;
-	if (stat(path_.c_str(), &st) != 0)
+	std::string root_path = detect_root_path(path_, *location_);
+	if (is_directory)
+		throw HTTPError(SC_FORBIDDEN);
+	if (is_file(root_path))
 	{
-		int errno_tmp = errno;
-		Logger::error() << "stat(): " << strerror(errno_tmp);
-		throw errno_to_http_err(errno_tmp);
+		step_ = BI_COMPLETE;
+		build_delete_file(res_, root_path);
 	}
-	if (S_ISREG(st.st_mode))  // file
-	{
-		if (std::remove(path_.c_str()) == 0)
-		{
-			res_.status_code = SC_NO_CONTENT;
-			step_ = BI_COMPLETE;
-			return;
-		}
-		int errno_tmp = errno;
-		Logger::error() << "ResponseBuilder::delete_handler: " << path_
-						<< " couldn't be removed";
-		throw errno_to_http_err(errno_tmp);
-	}
-	throw HTTPError(SC_FORBIDDEN);
+	throw HTTPError(SC_NOT_FOUND);
 }

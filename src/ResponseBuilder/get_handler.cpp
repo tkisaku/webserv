@@ -128,7 +128,9 @@ void ResponseBuilder::get_handler()	 // ディレクトリ、ファイル（静�
 		if (is_auto_index(*location_))
 		{
 			Logger::debug() << "enter autoindex";
-			return build_auto_index(res_, root_path);
+			build_auto_index(res_, root_path);
+			step_ = BI_COMPLETE;
+			return ;
 		}
 		root_path = detect_index_file_path(root_path, *location_);
 	}
@@ -141,7 +143,9 @@ void ResponseBuilder::get_handler()	 // ディレクトリ、ファイル（静�
 			return;
 		}
 		Logger::debug() << "file path is static";
-		return build_get_static_file(res_, root_path);
+		build_get_static_file(res_, root_path);
+		step_ = BI_COMPLETE;
+		return;
 	}
 	throw HTTPError(SC_NOT_FOUND);
 }

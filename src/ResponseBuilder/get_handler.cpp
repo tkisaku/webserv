@@ -38,24 +38,6 @@ std::vector<std::string> list_directory_content(const std::string& dir_path)
 	if (closedir(dirp) < 0) throw std::runtime_error("closedir() failed");
 }
 
-std::size_t get_file_size(const std::string& file_path)
-{
-	struct stat st;
-	if (stat(file_path.c_str(), &st) == 0)
-		return (st.st_size);
-	else
-	{
-		Logger::error() << "stat() failed";
-		throw HTTPError(SC_INTERNAL_SERVER_ERROR);
-	}
-}
-
-struct MIMEType
-{
-	std::string extention;
-	std::string type_name;
-};
-
 void build_get_static_file(HTTPResponse& res, const std::string& file_path)
 {
 	try
@@ -119,12 +101,12 @@ bool is_cgi_file(std::string const& file_path, LocationConf const& location) {}
 std::string detect_root_path(std::string const& path,
 							 LocationConf const& location);
 
-void ResponseBuilder::get_handler()	 // ディレクトリ、ファイル（静的、CGI）
+void ResponseBuilder::get_handler()
 {
 	std::string root_path = detect_root_path(path_, *location_);
 	if (is_directory(root_path))
 	{
-		Logger::debug() << "file path is derectory";
+		Logger::debug() << "path is derectory";
 		if (is_auto_index(*location_))
 		{
 			Logger::debug() << "enter autoindex";
@@ -138,11 +120,11 @@ void ResponseBuilder::get_handler()	 // ディレクトリ、ファイル（静�
 	{
 		if (is_cgi_file(root_path, *location_))
 		{
-			Logger::debug() << "file path is cgi";
+			Logger::debug() << "path is cgi";
 			step_ = BI_REQUEST_CGI;
 			return;
 		}
-		Logger::debug() << "file path is static";
+		Logger::debug() << "path is static";
 		build_get_static_file(res_, root_path);
 		step_ = BI_COMPLETE;
 		return;

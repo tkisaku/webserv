@@ -2,7 +2,6 @@
 #include "HTTPError.hpp"
 #include "HTTPStatusCode.hpp"
 #include "Logger.hpp"
-#include "MIMEType.hpp"
 #include "ResponseBuilder.hpp"
 #include "utils.hpp"
 

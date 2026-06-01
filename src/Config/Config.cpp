@@ -104,29 +104,6 @@ std::ostream&	operator<<(std::ostream& os, const ServerConf& server_conf)
 	return (os);
 }
 
-namespace
-{
-	bool	is_port_available(int port)
-	{
-		int	fd = socket(PF_INET, SOCK_STREAM, IPPROTO_TCP);
-		if (fd < 0)
-			return (false);
-		sockaddr_in addr;
-		std::memset(&addr, 0, sizeof(addr));
-		addr.sin_family = AF_INET;
-		addr.sin_port = htons(static_cast<uint16_t>(port));
-		addr.sin_addr.s_addr = htonl(INADDR_ANY);
-		// TODO: DRY for open_listen_sock_fd
-		int opt = 1;
-		if (setsockopt(fd, SOL_SOCKET, SO_REUSEADDR | SO_REUSEPORT, &opt, sizeof(opt)) < 0)
-			throw SystemError("setsockopt() failed");
-		int result = bind(fd, (struct sockaddr*)&addr, sizeof(addr));
-		close(fd);
-		return (result == 0);
-	}
-	
-}
-
 void ServerConf::set_listens_(const JSONObject& obj)
 {
 	JSONArray* listen_array = dynamic_cast<JSONArray*>(expect_key(obj, "listens"));
@@ -137,12 +114,6 @@ void ServerConf::set_listens_(const JSONObject& obj)
 		JSONNumber* listen_number = dynamic_cast<JSONNumber*>(*it);
 		if (!listen_number)
 			throw std::invalid_argument("invalid value in array of \"listens\"");
-		if (!is_port_available(listen_number->data()))
-		{
-			std::stringstream ss;
-			ss << "the port " << listen_number->data() << " is not available";
-			throw std::invalid_argument(ss.str());
-		}
 		if (!is_integer(listen_number->data()) || listen_number->data() < 1024 || 65535 < listen_number->data())
 			throw std::runtime_error("invalid value in \"listen\"");
 		if (listens_.count(listen_number->data()))

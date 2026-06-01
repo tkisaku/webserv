@@ -7,6 +7,8 @@
 #include <sys/types.h>
 #include <unistd.h>
 #include <fcntl.h>
+#include <sstream>
+
 
 #include <iostream>
 #include <stdexcept>
@@ -44,10 +46,13 @@ namespace
 		if (fd < 0)
 			throw SystemError("socket() failed");
 		set_nonblocking(fd);
-		// TODO: DRY for is_port_available
 		int opt = 1;
-		if (setsockopt(fd, SOL_SOCKET, SO_REUSEADDR | SO_REUSEPORT, &opt, sizeof(opt)) < 0)
-			throw SystemError("setsockopt() failed");
+		if (setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt)) < 0)
+		{
+			std::stringstream ss;
+			ss << "the port " << port_number << " is not available";
+			throw SystemError(ss.str());
+		}
 		struct sockaddr_in	addr;
 		init_socket_address(addr, port_number);
 		if (bind(fd, reinterpret_cast<struct sockaddr *>(&addr), sizeof(addr)) < 0)

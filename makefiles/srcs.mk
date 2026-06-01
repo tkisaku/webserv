@@ -19,6 +19,8 @@ src/Poller/Poller.cpp \
 src/ResponseBuilder/build.cpp \
 src/ResponseBuilder/build_error.cpp \
 src/ResponseBuilder/CgiProcess.cpp \
+src/ResponseBuilder/delete_handler.cpp \
+src/ResponseBuilder/get_handler.cpp \
 src/ResponseBuilder/post_handler.cpp \
 src/ResponseBuilder/ResponseBuilder.cpp \
 src/Server/src/ConnectionTable.cpp \

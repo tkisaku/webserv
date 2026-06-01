@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Generate CompileFlags section from clang include paths and project dirs
+# Print .clangd CompileFlags content to stdout
 
-OUTPUT_FILE=".clangd"
 EXTRA_DIRS="include libs/googletest/googletest/include"
 
-{
+content=$(
+  set -eo pipefail
   echo "CompileFlags:"
   echo "  Add:"
   clang -v -E -x c++ - < /dev/null 2>&1 | \
@@ -14,8 +14,7 @@ EXTRA_DIRS="include libs/googletest/googletest/include"
   for dir in $EXTRA_DIRS; do
     echo "    - \"-I$(pwd)/$dir\""
   done
-} > "$OUTPUT_FILE"
+)
+status=$?
 
-echo "Dude!! Generated $OUTPUT_FILE"
-
-
+[ $status -eq 0 ] && echo "$content" || exit $status

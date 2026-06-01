@@ -89,8 +89,9 @@ scanb: fclean
 	@$(SCAN_BUILD) $(MAKE) all
 
 # --- PHONY TARGETS ---
-.PHONY: all clean fclean re debug asan valgrind scanb set-srcs setup-lsp \
+.PHONY: all clean fclean re debug asan valgrind scanb set-srcs \
         test test_all test_clean test_fclean test_re
 
 include makefiles/print.mk
 include makefiles/dev.mk
+include makefiles/lsp.mk

@@ -1,15 +1,28 @@
 BasedOnStyle: Google
 
-# インデント
-IndentWidth: 4
-TabWidth: 4
-UseTab: Always
+# --- Overrides from Google style ---
 
-# カッコ
+# Use tabs for indentation (Google uses spaces)
+UseTab: ForIndentation
+TabWidth: 4
+IndentWidth: 4
+
+# Wider column limit (Google default is 80)
+ColumnLimit: 150
+
+# Allman brace style: opening brace on its own line (Google uses Attach)
 BreakBeforeBraces: Allman
 
-# ポインタ寄せる方向
+# Pointer alignment is already Left in Google style — kept explicitly for clarity
 PointerAlignment: Left
 
-# クラスアクセス指定子のインデント
-AccessModifierOffset: 0
+# Access modifier indentation: specifier at level 1, members at level 2
+# Google sets AccessModifierOffset: -1; override to match IndentWidth
+AccessModifierOffset: -4
+
+# Align consecutive variable declarations (type and name column-aligned)
+# Not in Google style by default
+AlignConsecutiveDeclarations: true
+
+# Align consecutive assignments
+AlignConsecutiveAssignments: true

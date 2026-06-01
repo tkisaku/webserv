@@ -1,20 +1,107 @@
+# Enabled checks
 Checks: >
-  bugprone-*,
-  performance-*,
-  readability-*,
-  cppcoreguidelines-*,
-  -modernize-*,
+  readability-identifier-naming,
+  modernize-use-nullptr,
+  modernize-use-override,
+  performance-unnecessary-copy-initialization,
+  bugprone-use-after-move,
+  bugprone-misplaced-operator-in-strlen-in-alloc,
+  cppcoreguidelines-no-malloc,
+  misc-unused-parameters
 
+# Treat warnings as errors (uncomment entries as needed)
+WarningsAsErrors: ""
+
+# Identifier naming rules
 CheckOptions:
-# クラス名の設定
-- key:readability-identifier-naming.ClassCase
-  value:CamelCase
-# 関数名の設定
-- key:readability-identifier-naming.FunctionCase
-  value:lower_case
-# 変数名の設定
-- key:readability-identifier-naming.VariableCase
-  value:lower_case
-## 横幅
-- key:readability-function-size.LineThreshold
-  value:120
+  # ========== Classes & structs ==========
+  # Class names: UpperCamelCase
+  - key: readability-identifier-naming.ClassCase
+    value: CamelCase
+  # Struct names: UpperCamelCase
+  - key: readability-identifier-naming.StructCase
+    value: CamelCase
+  # Enum type names: UpperCamelCase
+  - key: readability-identifier-naming.EnumCase
+    value: CamelCase
+  # Union names: UpperCamelCase
+  - key: readability-identifier-naming.UnionCase
+    value: CamelCase
+  # Type aliases: UpperCamelCase
+  - key: readability-identifier-naming.TypeAliasCase
+    value: CamelCase
+  - key: readability-identifier-naming.TypedefCase
+    value: CamelCase
+
+  # ========== Functions & methods ==========
+  # Free functions: lower_snake_case
+  - key: readability-identifier-naming.FunctionCase
+    value: lower_case
+  # Public methods: lower_snake_case
+  - key: readability-identifier-naming.MethodCase
+    value: lower_case
+
+  # ========== Variables ==========
+  # Local variables: lower_snake_case
+  - key: readability-identifier-naming.LocalVariableCase
+    value: lower_case
+  # Global variables: lower_snake_case
+  - key: readability-identifier-naming.GlobalVariableCase
+    value: lower_case
+  # Function parameters: lower_snake_case
+  - key: readability-identifier-naming.ParameterCase
+    value: lower_case
+
+  # ========== Private members ==========
+  # Private member variables: lower_snake_case with trailing underscore
+  - key: readability-identifier-naming.PrivateMemberCase
+    value: lower_case
+  - key: readability-identifier-naming.PrivateMemberSuffix
+    value: "_"
+  # Private methods: lower_snake_case with trailing underscore
+  - key: readability-identifier-naming.PrivateMethodCase
+    value: lower_case
+  - key: readability-identifier-naming.PrivateMethodSuffix
+    value: "_"
+
+  # ========== Protected members ==========
+  # Protected member variables: lower_snake_case with trailing underscore
+  - key: readability-identifier-naming.ProtectedMemberCase
+    value: lower_case
+  - key: readability-identifier-naming.ProtectedMemberSuffix
+    value: "_"
+  # Protected methods: lower_snake_case with trailing underscore
+  - key: readability-identifier-naming.ProtectedMethodCase
+    value: lower_case
+  - key: readability-identifier-naming.ProtectedMethodSuffix
+    value: "_"
+
+  # ========== Public members ==========
+  # Public member variables: lower_snake_case, no trailing underscore
+  - key: readability-identifier-naming.PublicMemberCase
+    value: lower_case
+  - key: readability-identifier-naming.PublicMemberSuffix
+    value: ""
+  # Public methods: lower_snake_case, no trailing underscore
+  - key: readability-identifier-naming.PublicMethodCase
+    value: lower_case
+  - key: readability-identifier-naming.PublicMethodSuffix
+    value: ""
+
+  # ========== Constants & enumerators ==========
+  # Constants: UPPER_SNAKE_CASE
+  - key: readability-identifier-naming.ConstantCase
+    value: UPPER_CASE
+  - key: readability-identifier-naming.EnumConstantCase
+    value: UPPER_CASE
+  # Constexpr variables: UPPER_SNAKE_CASE
+  - key: readability-identifier-naming.ConstexprVariableCase
+    value: UPPER_CASE
+  # Macros: UPPER_SNAKE_CASE
+  - key: readability-identifier-naming.MacroDefinitionCase
+    value: UPPER_CASE
+
+  # ========== Template parameters ==========
+  - key: readability-identifier-naming.TemplateParameterCase
+    value: CamelCase
+ 

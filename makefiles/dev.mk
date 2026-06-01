@@ -1,8 +1,5 @@
 MK_DIR = makefiles
 
-setup-lsp:
-	./scripts/setup-lsp.sh
-
 set-srcs:
 	@echo "SRCS = \\" > $(MK_DIR)/srcs.mk
 	@$(MAKE) --no-print-directory get-src-files >> $(MK_DIR)/srcs.mk

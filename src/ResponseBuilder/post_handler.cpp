@@ -79,13 +79,20 @@ bool is_cgi_file(std::string const& file_path, LocationConf const& location);
 
 void ResponseBuilder::post_handler(HTTPRequest const& req)
 {
-	path_ = detect_upload_path(req.path, *location_);
-	if (path_.empty()) throw HTTPError(SC_BAD_REQUEST);
-	if (is_directory(path_))
+	std::string root_path = detect_root_path(path_, *location_);
+	if (is_file(root_path) && is_cgi_file(root_path, *location_))
 	{
-		build_upload_file(res_, path_, req.body.file_path(), req.headers);
+		Logger::debug() << "path is cgi";
+		step_ = BI_REQUEST_CGI;
+		return;
+	}
+	std::string upload_path = detect_upload_path(path_, *location_);
+	if (upload_path.empty()) throw HTTPError(SC_BAD_REQUEST);
+	if (is_directory(upload_path))
+	{
+		build_upload_file(res_, upload_path, req.body.file_path(), req.headers);
 		step_ = BI_COMPLETE;
 		return;
 	}
-	throw HTTPError(SC_INTERNAL_SERVER_ERROR);
+	throw HTTPError(SC_NOT_FOUND);
 }

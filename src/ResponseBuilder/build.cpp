@@ -37,17 +37,6 @@ const LocationConf* detect_loation(Config const& conf, int port,
 	return matched_loc;
 }
 
-std::string detect_path(const LocationConf& location,
-						std::string const& req_path)
-{
-	const std::string& root = location.root();
-	if (root.empty()) return "";
-	std::string normalized_root = root;
-	if (normalized_root.at(normalized_root.size() - 1) == '/')
-		normalized_root.erase(normalized_root.size() - 1);
-	return normalized_root + req_path;
-}
-
 bool is_redirect(const LocationConf& location)
 {
 	return (location.redirect().is_set());
@@ -69,14 +58,13 @@ void build_redirect(HTTPResponse& res, const LocationConf& location)
 void ResponseBuilder::build(HTTPRequest const& req, Config const& conf,
 							int port)
 {
-	location_ = detect_loation(conf, port, req.path);
+	path_ = normalize_path(req.path);
+	location_ = detect_loation(conf, port, path_);
 	if (is_redirect(*location_))
 	{
 		build_redirect(res_, *location_);
 		step_ = BI_COMPLETE;
 	}
-	path_ = detect_path(
-		*location_, req.path);	// filePath正規化、root結合はしなくても良いかも
 	Logger::debug() << "Request Path: " << req.path
 					<< ", Location Path: " << location_->path()
 					<< ", Location Root: " << location_->root()

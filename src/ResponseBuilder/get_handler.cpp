@@ -121,7 +121,7 @@ std::string detect_root_path(std::string const& path,
 
 void ResponseBuilder::get_handler()	 // ディレクトリ、ファイル（静的、CGI）
 {
-	std::string root_path = detect_root_path(file_path_, *location_);
+	std::string root_path = detect_root_path(path_, *location_);
 	if (is_directory(root_path))
 	{
 		Logger::debug() << "file path is derectory";

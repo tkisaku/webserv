@@ -34,7 +34,7 @@ HTTPError errno_to_http_err(int error_number)
 void ResponseBuilder::delete_handler()
 {
 	struct stat st;
-	if (stat(file_path_.c_str(), &st) != 0)
+	if (stat(path_.c_str(), &st) != 0)
 	{
 		int errno_tmp = errno;
 		Logger::error() << "stat(): " << strerror(errno_tmp);
@@ -42,14 +42,14 @@ void ResponseBuilder::delete_handler()
 	}
 	if (S_ISREG(st.st_mode))  // file
 	{
-		if (std::remove(file_path_.c_str()) == 0)
+		if (std::remove(path_.c_str()) == 0)
 		{
 			res_.status_code = SC_NO_CONTENT;
 			step_ = BI_COMPLETE;
 			return;
 		}
 		int errno_tmp = errno;
-		Logger::error() << "ResponseBuilder::delete_handler: " << file_path_
+		Logger::error() << "ResponseBuilder::delete_handler: " << path_
 						<< " couldn't be removed";
 		throw errno_to_http_err(errno_tmp);
 	}

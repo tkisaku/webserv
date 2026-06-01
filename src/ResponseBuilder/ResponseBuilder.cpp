@@ -9,7 +9,7 @@ void ResponseBuilder::launch_cgi(Connection* conn)
 {
 	cgi_ = new CgiProcess();
 	step_ = BI_PROCESSING_CGI;
-	cgi_->launch(conn, interp_, file_path_);
+	cgi_->launch(conn, interp_, path_);
 }
 
 bool ResponseBuilder::read_cgi(Connection* conn)

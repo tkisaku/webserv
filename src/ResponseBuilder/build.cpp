@@ -75,12 +75,12 @@ void ResponseBuilder::build(HTTPRequest const& req, Config const& conf,
 		build_redirect(res_, *location_);
 		step_ = BI_COMPLETE;
 	}
-	file_path_ = detect_path(
+	path_ = detect_path(
 		*location_, req.path);	// filePath正規化、root結合はしなくても良いかも
 	Logger::debug() << "Request Path: " << req.path
 					<< ", Location Path: " << location_->path()
 					<< ", Location Root: " << location_->root()
-					<< ", Server path: " << file_path_;
+					<< ", Server path: " << path_;
 	if (!is_method_allowed(location_->methods(), req.method))
 		throw HTTPError(SC_METHOD_NOT_ALLOWED);
 	if (req.method == "GET") return get_handler();

@@ -53,10 +53,17 @@ bool is_redirect(const LocationConf& location)
 	return (location.redirect().is_set());
 }
 
-bool is_method_allowed(std::set<std::string> const& allowed_methods, std::string const& method) {
-    return allowed_methods.count(method);
+bool is_method_allowed(std::set<std::string> const& allowed_methods,
+					   std::string const& method)
+{
+	return allowed_methods.count(method);
 }
 
+void build_redirect(HTTPResponse& res, const LocationConf& location)
+{
+	res.status_code = location.redirect().code();
+	res.headers.push_back("Location: " + location.redirect().url());
+}
 }  // namespace
 
 void ResponseBuilder::build(HTTPRequest const& req, Config const& conf,
@@ -64,8 +71,12 @@ void ResponseBuilder::build(HTTPRequest const& req, Config const& conf,
 {
 	location_ = detect_loation(conf, port, req.path);
 	if (is_redirect(*location_))
-		return ResponseBuilder::build_redirect(*location_);
-	file_path_ = detect_path(*location_, req.path);	 // filePath正規化、root結合はしなくても良いかも
+	{
+		build_redirect(res_, *location_);
+		step_ = BI_COMPLETE;
+	}
+	file_path_ = detect_path(
+		*location_, req.path);	// filePath正規化、root結合はしなくても良いかも
 	Logger::debug() << "Request Path: " << req.path
 					<< ", Location Path: " << location_->path()
 					<< ", Location Root: " << location_->root()
@@ -75,13 +86,5 @@ void ResponseBuilder::build(HTTPRequest const& req, Config const& conf,
 	if (req.method == "GET") return get_handler();
 	if (req.method == "POST") return post_handler(req);
 	if (req.method == "DELETE") return delete_handler();
-	throw HTTPError(
-		SC_INTERNAL_SERVER_ERROR);	// これはコンフィグで弾いて置くべきなので基本ありえない
-}
-
-void ResponseBuilder::build_redirect(const LocationConf& location)
-{
-	res_.status_code = location.redirect().code();
-	res_.headers.push_back("Location: " + location.redirect().url());
-	step_ = BI_COMPLETE;
+	throw HTTPError(SC_INTERNAL_SERVER_ERROR);
 }

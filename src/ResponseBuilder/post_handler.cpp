@@ -69,18 +69,12 @@ void build_upload_file(HTTPResponse& res, std::string const& dir_path,
 	upload(dir_path, req_body_path, req_headers);
 	res.status_code = SC_CREATED;
 }
-
-std::string detect_upload_path(std::string const& path,
-							   LocationConf const& location)
-{
-	if (!location.upload_store().empty())
-		return join_path(location.upload_store(), path);
-	return "";
-}
 }  // namespace
 
 std::string detect_root_path(std::string const& path,
 							 LocationConf const& location);
+std::string detect_upload_path(std::string const& path,
+							   LocationConf const& location);
 
 void ResponseBuilder::post_handler(HTTPRequest const& req)
 {

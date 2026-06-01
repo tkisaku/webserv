@@ -79,11 +79,6 @@ void ResponseBuilder::build(HTTPRequest const& req, Config const& conf,
 		SC_INTERNAL_SERVER_ERROR);	// これはコンフィグで弾いて置くべきなので基本ありえない
 }
 
-std::string detect_root_path(std::string const& path, LocationConf const& location)
-{
-	return join_path(location.root(), path);
-}
-
 void ResponseBuilder::build_redirect(const LocationConf& location)
 {
 	res_.status_code = location.redirect().code();

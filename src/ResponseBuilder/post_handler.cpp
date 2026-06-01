@@ -80,12 +80,7 @@ std::string detect_upload_path(std::string const& path,
 }  // namespace
 
 std::string detect_root_path(std::string const& path,
-							 LocationConf const& location)
-{
-	(void)path;
-	(void)location;
-	return "";
-}
+							 LocationConf const& location);
 
 void ResponseBuilder::post_handler(HTTPRequest const& req)
 {

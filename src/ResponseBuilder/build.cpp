@@ -79,8 +79,6 @@ void ResponseBuilder::build(HTTPRequest const& req, Config const& conf,
 		SC_INTERNAL_SERVER_ERROR);	// これはコンフィグで弾いて置くべきなので基本ありえない
 }
 
-
-std::string	join_path(std::string, std::string const&); // delete this one later
 std::string detect_root_path(std::string const& path, LocationConf const& location)
 {
 	return join_path(location.root(), path);

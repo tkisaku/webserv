@@ -22,6 +22,8 @@ void set_status(HTTPStatusCode& status_code, const std::string& value);
 
 bool is_ows(char c);
 
+bool is_directory(const std::string& path);
+
 template <typename Pred>
 void remove_prefix(std::string& s, Pred target);
 template <typename Pred>

@@ -58,12 +58,6 @@ struct MIMEType
 
 void build_get_static_file(HTTPResponse& res, const std::string& file_path)
 {
-	/* header
-		Connection: close
-		Content-Length
-		Content-Type
-	*/
-	
 	try
 	{
 		res.body.copy_from(file_path);

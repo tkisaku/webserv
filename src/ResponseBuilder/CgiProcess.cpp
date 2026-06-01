@@ -2,7 +2,7 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
-#include <sstream>
+#include <fstream>
 
 #include "Connection.hpp"
 #include "HTTPError.hpp"
@@ -25,7 +25,6 @@ char** toEnvp(HTTPRequest req)	// CGIの環境変数を作る関数。実装は�
 	return test;
 }
 }  // namespace
-
 
 void CgiProcess::launch(Connection* conn, std::string const& interp,
 						std::string const& file_path)
@@ -83,6 +82,9 @@ bool CgiProcess::read(Connection* conn)
 		if (n > 0)
 		{
 			cgi_rd_buf_.append(buf, static_cast<size_t>(n));
+			cgi_rd_size_ += n;
+			if (cgi_rd_size_ > CGI_RD_MAX_SIZE)
+				throw HTTPError(SC_BAD_GATEWAY);
 			continue;
 		}
 		if (n == 0) return true;
@@ -104,16 +106,17 @@ void CgiProcess::kill(Connection* conn)
 
 namespace
 {
-void parseCgiOutput(std::string const& cgi_output, HTTPResponse* res,
+void parseCgiOutput(TempFile const& cgi_output, HTTPResponse* res,
 					StrMap& cgi_headers,
-					std::vector<std::string>& cgi_cookie_headers,
-					size_t& cgi_content_length)
+					std::vector<std::string>& cgi_cookie_headers)
 {
-	std::istringstream ss(cgi_output);
+	std::ifstream fs(cgi_output.file_path().c_str());
+	if (!fs) throw HTTPError(SC_BAD_GATEWAY);
 	std::string line;
 	StrMap tmp_headers;
 	std::vector<std::string> tmp_cookie_headers;
-	while (std::getline(ss, line))
+	size_t cgi_content_length = 0;
+	while (std::getline(fs, line))
 	{
 		if (!line.empty() && line[line.size() - 1] == '\r')
 			line.erase(line.size() - 1);
@@ -123,9 +126,10 @@ void parseCgiOutput(std::string const& cgi_output, HTTPResponse* res,
 				throw HTTPError(SC_BAD_GATEWAY);
 			cgi_headers = tmp_headers;
 			cgi_cookie_headers = tmp_cookie_headers;
-			std::ostringstream oss;
-			oss << ss.rdbuf();
-			// res->body = oss.str(); // TODO: comment out temporary
+			res->body.append(fs);
+			if (tmp_headers.count("content-length") &&
+				res->body.size() != cgi_content_length)
+				throw HTTPError(SC_BAD_GATEWAY);
 			return;
 		}
 		size_t colon = line.find(':');
@@ -148,9 +152,9 @@ void parseCgiOutput(std::string const& cgi_output, HTTPResponse* res,
 				try
 				{
 					set_content_length(tmp_headers, cgi_content_length, name,
-								   value);
+									   value);
 				}
-				catch(const std::exception& e)
+				catch (const std::exception& e)
 				{
 					throw HTTPError(SC_BAD_GATEWAY);
 				}
@@ -168,11 +172,10 @@ void parseCgiOutput(std::string const& cgi_output, HTTPResponse* res,
 }
 
 void set_cgi_headers(HTTPResponse* res, StrMap& cgi_headers,
-					 std::vector<std::string>& cgi_cookie_headers,
-					 size_t& cgi_content_length)
+					 std::vector<std::string>& cgi_cookie_headers)
 {
 	if (!cgi_headers.count("content-length"))
-		cgi_headers["content-length"] = num_to_str(cgi_content_length);
+		cgi_headers["content-length"] = num_to_str(res->body.size());
 	for (StrMap::iterator it = cgi_headers.begin(); it != cgi_headers.end();
 		 ++it)
 		res->headers.push_back(it->first + ": " + it->second);
@@ -184,8 +187,6 @@ void set_cgi_headers(HTTPResponse* res, StrMap& cgi_headers,
 
 void CgiProcess::build(HTTPResponse* res)
 {
-	parseCgiOutput(cgi_rd_buf_, res, cgi_headers_, cgi_cookie_headers_,
-				   cgi_content_length_);
-	set_cgi_headers(res, cgi_headers_, cgi_cookie_headers_,
-					cgi_content_length_);
+	parseCgiOutput(cgi_rd_buf_, res, cgi_headers_, cgi_cookie_headers_);
+	set_cgi_headers(res, cgi_headers_, cgi_cookie_headers_);
 }

@@ -16,7 +16,7 @@ static const HTTPStatusCodeSet STATUS_TABLE[] = {
 	{SC_CREATED,             "Created"},
 	// {SC_ACCEPTED,            "Accepted"},
 	// {SC_NON_AUTHORITATIVE,   "Non-Authoritative Information"},
-	// {SC_NO_CONTENT,          "No Content"},
+	{SC_NO_CONTENT,          "No Content"},
 	// {SC_RESET_CONTENT,       "Reset Content"},
 	// {SC_PARTIAL_CONTENT,     "Partial Content"},
 

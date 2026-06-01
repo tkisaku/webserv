@@ -19,6 +19,5 @@ bool is_directory(const std::string& path)
 	if (errno == EACCES) throw(HTTPError(SC_FORBIDDEN));
 	if (errno == ENAMETOOLONG) throw(HTTPError(SC_URI_TOO_LONG));
 	Logger::error() << "stat() failed";
-	if (errno == ENOENT) throw(HTTPError(SC_NOT_FOUND));
 	throw(HTTPError(SC_INTERNAL_SERVER_ERROR));
 }

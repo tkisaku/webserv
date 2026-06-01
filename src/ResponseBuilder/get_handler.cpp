@@ -94,7 +94,6 @@ std::string detect_index_file_path(const std::string& dir_path,
 	return (dir_path + location.index());
 }
 
-bool is_static_file(std::string const& file_path) {}
 bool is_cgi_file(std::string const& file_path, LocationConf const& location) {}
 }  // namespace
 
@@ -116,7 +115,7 @@ void ResponseBuilder::get_handler()
 		}
 		root_path = detect_index_file_path(root_path, *location_);
 	}
-	if (is_static_file(root_path))
+	if (is_file(root_path))
 	{
 		if (is_cgi_file(root_path, *location_))
 		{

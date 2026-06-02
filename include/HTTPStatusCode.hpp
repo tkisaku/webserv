@@ -12,10 +12,10 @@ enum HTTPStatusCode
 
 	// 2xx Successful
 	SC_OK = 200,
-	// SC_CREATED             = 201,
+	SC_CREATED             = 201,
 	// SC_ACCEPTED            = 202,
 	// SC_NON_AUTHORITATIVE   = 203,
-	// SC_NO_CONTENT          = 204,
+	SC_NO_CONTENT          = 204,
 	// SC_RESET_CONTENT       = 205,
 	// SC_PARTIAL_CONTENT     = 206,
 
@@ -35,11 +35,11 @@ enum HTTPStatusCode
 	// SC_PAYMENT_REQUIRED    = 402,
 	SC_FORBIDDEN           = 403,
 	SC_NOT_FOUND = 404,
-	// SC_METHOD_NOT_ALLOWED  = 405,
+	SC_METHOD_NOT_ALLOWED  = 405,
 	// SC_NOT_ACCEPTABLE      = 406,
 	// SC_PROXY_AUTH_REQUIRED = 407,
 	SC_REQUEST_TIMEOUT     = 408,
-	// SC_CONFLICT            = 409,
+	SC_CONFLICT            = 409,
 	// SC_GONE                = 410,
 	// SC_LENGTH_REQUIRED     = 411,
 	// SC_PRECOND_FAILED      = 412,

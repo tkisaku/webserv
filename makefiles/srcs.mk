@@ -1,7 +1,6 @@
 SRCS = \
 src/Config/Config.cpp \
 src/Connection/Connection.cpp \
-src/HTTPRequest/TempFile.cpp \
 src/HTTPRequestParser/feed.cpp \
 src/HTTPRequestParser/parse_body.cpp \
 src/HTTPRequestParser/parse_field_line.cpp \
@@ -14,23 +13,34 @@ src/HTTPRequest/TempFile.cpp \
 src/HTTPResponse/get_next_buffer.cpp \
 src/HTTPStatusCode/HTTPStatusCode.cpp \
 src/Logger/Logger.cpp \
+src/main.cpp \
 src/MIMEType/MIMEType.cpp \
 src/Poller/Poller.cpp \
-src/ResponseBuilder/CgiProcess.cpp \
-src/ResponseBuilder/ResponseBuilder.cpp \
 src/ResponseBuilder/build.cpp \
 src/ResponseBuilder/build_error.cpp \
+src/ResponseBuilder/CgiProcess.cpp \
+src/ResponseBuilder/get_handler.cpp \
+src/ResponseBuilder/post_handler.cpp \
+src/ResponseBuilder/delete_handler.cpp \
+src/ResponseBuilder/ResponseBuilder.cpp \
+src/ResponseBuilder/detect_path.cpp \
+src/ResponseBuilder/detect_cgi.cpp \
 src/Server/src/ConnectionTable.cpp \
 src/Server/src/Server.cpp \
 src/Server/src/Server_process_state.cpp \
-src/main.cpp \
+src/utils/copy_file_with_overwrite.cpp \
 src/utils/escape_crlf.cpp \
 src/utils/ft_mkstemp.cpp \
+src/utils/is_directory.cpp \
+src/utils/is_file.cpp \
 src/utils/is_ows.cpp \
-src/utils/replace_prefix.cpp \
+src/utils/join_path.cpp \
+src/utils/last.cpp \
+src/utils/normalize_path.cpp \
 src/utils/set_header.cpp \
 src/utils/start_with.cpp \
 src/utils/to_lower.cpp \
+src/utils/webserv_mkstemp.cpp \
 
 TEST_SRCS = \
 tests/CgiProcess/test_cgi_process_integration.cpp \

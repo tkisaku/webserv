@@ -29,9 +29,9 @@ src/Logger/Logger.cpp \
 src/main.cpp \
 src/MIMEType/MIMEType.cpp \
 src/Poller/Poller.cpp \
-src/Server/src/ConnectionTable.cpp \
-src/Server/src/Server.cpp \
-src/Server/src/Server_process_state.cpp \
+src/Server/ConnectionTable.cpp \
+src/Server/process_state.cpp \
+src/Server/Server.cpp \
 src/utils/copy_file_with_overwrite.cpp \
 src/utils/escape_crlf.cpp \
 src/utils/ft_mkstemp.cpp \

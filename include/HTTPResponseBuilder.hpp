@@ -39,7 +39,7 @@ class HTTPResponseBuilder
 		BI_PROCESSING_CGI,
 		BI_COMPLETE
 	};
-	HTTPResponseBuilder(HTTPResponse& res) : res_(res), cgi_(NULL) {}
+	HTTPResponseBuilder(HTTPResponse& res) : cgi_(NULL),  res_(res){}
 	~HTTPResponseBuilder();
 	void build(HTTPRequest const& req, Config const& conf, int port);
 	void build_error(const std::map<int, std::string>& error_pages,

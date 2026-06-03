@@ -1,5 +1,6 @@
 #include <cstring>
 #include <vector>
+#include "utils.hpp"
 
 #include "HTTPRequestParser.hpp"
 
@@ -68,7 +69,7 @@ void HTTPRequestParser::parse_REQUEST_TARGET_AND_SP()
 		throw HTTPError(SC_BAD_REQUEST);
 
 	tmpToken.erase(0, sp_pos + 1);
-	req.path = path;
+	req.path = normalize_path(path);
 	req.queryStr = queryStr;
 	phase = PS_HTTP_VERSION_AND_CRLF;
 }

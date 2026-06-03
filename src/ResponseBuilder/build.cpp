@@ -11,7 +11,7 @@ namespace
 typedef std::vector<LocationConf> LocVec;
 typedef LocVec::const_iterator LocationIt;
 
-const LocationConf* detect_loation(Config const& conf, int port,
+const LocationConf* detect_location(Config const& conf, int port,
 								   std::string const& req_path)
 {
 	const LocationConf* matched_loc = NULL;
@@ -58,7 +58,7 @@ void ResponseBuilder::build(HTTPRequest const& req, Config const& conf,
 							int port)
 {
 	path_ = normalize_path(req.path);
-	location_ = detect_loation(conf, port, path_);
+	location_ = detect_location(conf, port, path_);
 	if (is_redirect(*location_))
 	{
 		build_redirect(res_, *location_);

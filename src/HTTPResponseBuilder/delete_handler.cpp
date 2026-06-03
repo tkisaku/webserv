@@ -57,8 +57,9 @@ void HTTPResponseBuilder::delete_handler()
 		throw HTTPError(SC_FORBIDDEN);
 	if (is_file(root_path))
 	{
-		step_ = BI_COMPLETE;
 		build_delete_file(res_, root_path);
+		step_ = BI_COMPLETE;
+		return;
 	}
 	throw HTTPError(SC_NOT_FOUND);
 }

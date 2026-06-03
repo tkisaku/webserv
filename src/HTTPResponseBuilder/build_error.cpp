@@ -1,8 +1,3 @@
-
-/*
-comnine this file to HTTPResponseBuilder.cpp
-*/
-
 #include "HTTPError.hpp"
 #include "HTTPResponseBuilder.hpp"
 #include "Logger.hpp"
@@ -24,6 +19,9 @@ void handle_timeout_error(HTTPResponse& res, const TimeoutError& e)
 void build_http_error(HTTPResponse& res,
 					  const std::map<int, std::string>& error_pages)
 {
+	static const std::string default_webserv_err_msg =
+		"HTTPprotcol something went wrong \r\n webserv by "
+		"Protocoholl.com \r\n";
 	res.headers.push_back("Connection: close");
 	std::map<int, std::string>::const_iterator it =
 		error_pages.find(res.status_code);
@@ -31,18 +29,14 @@ void build_http_error(HTTPResponse& res,
 	try
 	{
 		if (it == error_pages.end())
-			res.body.append(
-				"HTTPprotcol something went wrong \r\n webserv by "
-				"Protocoholl.com \r\n");
+			res.body.append(default_webserv_err_msg);
 		else
 			res.body.copy_from(it->second);
 	}
 	catch (const std::runtime_error& e)
 	{
 		Logger::error() << e.what();
-		Logger::debug() << "I'm hereeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee";
-		Logger::debug() << res.body.file_path();
-		throw HTTPError(SC_INTERNAL_SERVER_ERROR);
+		res.body.append(default_webserv_err_msg);
 	}
 	res.headers.push_back("Content-Length: " +
 						  num_to_str<std::size_t>(res.body.size()));

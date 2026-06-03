@@ -68,6 +68,7 @@ void build_upload_file(HTTPResponse& res, std::string const& dir_path,
 {
 	upload_file(dir_path, req_body_path, req_headers);
 	res.status_code = SC_CREATED;
+	res.headers.push_back("Connection: close");
 }
 }  // namespace
 

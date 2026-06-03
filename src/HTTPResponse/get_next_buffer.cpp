@@ -26,20 +26,22 @@ std::string generate_field_line(const std::vector<std::string>& headers)
 
 std::string HTTPResponse::get_next_buffer()
 {
-	static bool is_sent_before_body = false;
-	if (!is_sent_before_body)
+	if (!is_sent_before_body_)
 	{
-		is_sent_before_body = true;
+		is_sent_before_body_ = true;
 		return generate_status_line(status_code) +
 			   generate_field_line(headers) + crlf;
 	}
 
 	// body
-	static std::ifstream ifs(body.file_path().c_str());
 	static const std::size_t BUF_SIZE = 100;
 	char buf[BUF_SIZE];
-	if (!ifs.is_open()) throw HTTPError(SC_INTERNAL_SERVER_ERROR);
-	ifs.read(buf, BUF_SIZE);
-	if (ifs.bad()) throw HTTPError(SC_INTERNAL_SERVER_ERROR);
-	return (std::string(buf, ifs.gcount()));
+	if (!body_ifs_.is_open())
+	{
+		body_ifs_.open(body.file_path().c_str());
+		if (body_ifs_.fail()) throw HTTPError(SC_INTERNAL_SERVER_ERROR);
+	}
+	body_ifs_.read(buf, BUF_SIZE);
+	if (body_ifs_.bad()) throw HTTPError(SC_INTERNAL_SERVER_ERROR);
+	return (std::string(buf, body_ifs_.gcount()));
 }

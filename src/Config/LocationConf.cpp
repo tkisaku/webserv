@@ -1,0 +1,130 @@
+#include "Config.hpp"
+
+std::ostream& operator<<(std::ostream& os, const LocationConf& location_conf)
+{
+	os << "{";
+	os << "path:" << location_conf.path() << ", ";
+	os << "methods:";
+	for (std::set<std::string>::const_iterator it =
+			 location_conf.methods().begin();
+		 it != location_conf.methods().end(); ++it)
+		os << *it << ", ";
+	os << "root:"
+	   << (location_conf.root().empty() ? "null" : location_conf.root())
+	   << ", ";
+	os << "index:"
+	   << (location_conf.index().empty() ? "null" : location_conf.index())
+	   << ", ";
+	os << "upload store:"
+	   << (location_conf.upload_store().empty() ? "null"
+												: location_conf.upload_store())
+	   << ", ";
+	for (std::map<std::string, std::string>::const_iterator it =
+			 location_conf.cgi_table().begin();
+		 it != location_conf.cgi_table().end(); ++it)
+		os << it->first << ":" << it->second << ", ";
+	os << "redirect:";
+	if (location_conf.redirect().is_set())
+		os << location_conf.redirect();
+	else
+		os << "null";
+	os << " }";
+	return (os);
+}
+
+void LocationConf::set_path_(const JSONObject& obj)
+{
+	JSONString* path_string =
+		dynamic_cast<JSONString*>(expect_key(obj, "path"));
+	if (!path_string)
+		throw std::invalid_argument("invalid value in array of \"path\"");
+	path_ = path_string->data();
+}
+
+void LocationConf::set_methods_(const JSONObject& obj)
+{
+	JSONArray* methods_array =
+		dynamic_cast<JSONArray*>(expect_key(obj, "methods"));
+	if (!methods_array)
+		throw std::invalid_argument("invalid value in array of \"methods\"");
+	for (std::vector<IJSONValue*>::const_iterator it =
+			 methods_array->data().begin();
+		 it != methods_array->data().end(); ++it)
+	{
+		JSONString* method = dynamic_cast<JSONString*>(*it);
+		if (!method)
+			throw std::invalid_argument(
+				"invalid value in array of \"methods\"");
+		if (method->data() != "GET" && method->data() != "POST" &&
+			method->data() != "DELETE")
+			throw std::invalid_argument("invalid HTTP method" + method->data());
+		methods_.insert(method->data());
+	}
+}
+
+void LocationConf::set_root_(const JSONObject& obj)
+{
+	IJSONValue* value = find_key(obj, "root");
+	JSONNull* null_root = dynamic_cast<JSONNull*>(value);
+	if (null_root) return;
+	JSONString* root_string = dynamic_cast<JSONString*>(value);
+	if (!root_string)
+		throw std::invalid_argument("invalid value in array of \"root\"");
+	root_ = root_string->data();
+}
+
+void LocationConf::set_index_(const JSONObject& obj)
+{
+	IJSONValue* value = find_key(obj, "index");
+	JSONNull* null_index = dynamic_cast<JSONNull*>(value);
+	if (null_index) return;
+	JSONString* index_string = dynamic_cast<JSONString*>(value);
+	if (!index_string)
+		throw std::invalid_argument("invalid value in array of \"index\"");
+	index_ = index_string->data();
+}
+
+void LocationConf::set_upload_store_(const JSONObject& obj)
+{
+	IJSONValue* value = find_key(obj, "upload_store");
+	JSONNull* null_upload_store = dynamic_cast<JSONNull*>(value);
+	if (null_upload_store) return;
+	JSONString* upload_store_string = dynamic_cast<JSONString*>(value);
+	if (!upload_store_string)
+		throw std::invalid_argument(
+			"invalid value in array of \"upload_store\"");
+	upload_store_ = upload_store_string->data();
+}
+
+void LocationConf::set_cgi_(const JSONObject& obj)
+{
+	IJSONValue* value = find_key(obj, "cgi");
+	JSONNull* null_cgi = dynamic_cast<JSONNull*>(value);
+	if (null_cgi) return;
+	JSONObject* cgi_obj = dynamic_cast<JSONObject*>(value);
+	if (!cgi_obj)
+		throw std::invalid_argument("invalid value in array of \"cgi\"");
+	for (std::map<std::string, IJSONValue*>::const_iterator it =
+			 cgi_obj->data().begin();
+		 it != cgi_obj->data().end(); ++it)
+	{
+		std::string extention = it->first;
+		if (extention.empty() || extention[0] != '.')
+			throw std::invalid_argument("invalid value for cgi");
+		JSONString* exe_path = dynamic_cast<JSONString*>(it->second);
+		if (!exe_path || exe_path->data().empty())
+			throw std::invalid_argument("invalid value for cgi");
+		cgi_table_.insert(std::make_pair(extention, exe_path->data()));
+	}
+}
+
+void LocationConf::set_redirect_(const JSONObject& obj)
+{
+	IJSONValue* value = find_key(obj, "redirect");
+	JSONNull* null_rediretc = dynamic_cast<JSONNull*>(value);
+	if (null_rediretc) return;
+	JSONObject* redirect_obj = dynamic_cast<JSONObject*>(value);
+	if (!redirect_obj)
+		throw std::invalid_argument("invalid value in array of \"redirect\"");
+	redirect_ = RedirectConf(*redirect_obj);
+}

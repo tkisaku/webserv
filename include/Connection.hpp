@@ -16,7 +16,7 @@ struct Connection
 			READING_CGI,
 			SENDING_RESPONSE
 		};
-		Connection(int fd, int port_num): state(RECIEVING_REQUEST), sock_fd(fd), port_number(port_num), req_parser(req), res_builder(res) {}
+		Connection(int fd, int port_num): state(RECIEVING_REQUEST), sock_fd(fd), port_number(port_num), cgi_pid(-1), cgi_read(-1), req_parser(req), res_builder(res) {}
 		~Connection();
 		State	state;
 		int		sock_fd;

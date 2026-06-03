@@ -39,7 +39,7 @@ class HTTPResponseBuilder
 		BI_PROCESSING_CGI,
 		BI_COMPLETE
 	};
-	HTTPResponseBuilder(HTTPResponse& res) : res_(res) {}
+	HTTPResponseBuilder(HTTPResponse& res) : res_(res), cgi_(NULL) {}
 	~HTTPResponseBuilder();
 	void build(HTTPRequest const& req, Config const& conf, int port);
 	void build_error(const std::map<int, std::string>& error_pages,
@@ -60,6 +60,7 @@ class HTTPResponseBuilder
 
 	bool detect_cgi(std::string const& file_path);
 	CgiProcess* cgi_;
+	std::string cgi_path_;
 	std::string interp_;
 	HTTPResponse& res_;
 };

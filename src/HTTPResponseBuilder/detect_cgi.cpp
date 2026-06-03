@@ -15,7 +15,7 @@ bool HTTPResponseBuilder::detect_cgi(std::string const& file_path)
 		extention = file_path.substr(dot_pos);
 	StrMap::iterator it = cgi_table.find(extention);
 	if (it == cgi_table.end()) return false;
-	path_ = file_path;
+	cgi_path_ = file_path;
 	interp_ = it->second;
 	return true;
 }

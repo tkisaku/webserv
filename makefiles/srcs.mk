@@ -1,5 +1,9 @@
 SRCS = \
 src/Config/Config.cpp \
+src/Config/conf_utils.cpp \
+src/Config/LocationConf.cpp \
+src/Config/RedirectConf.cpp \
+src/Config/ServerConf.cpp \
 src/Connection/Connection.cpp \
 src/HTTPRequestParser/feed.cpp \
 src/HTTPRequestParser/parse_body.cpp \

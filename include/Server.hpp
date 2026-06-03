@@ -23,7 +23,6 @@ class Server
 		void	process_state_(Connection* fd, int fired_fd);
 		void	process_recieving_request_(Connection* fd);
 		void	process_sending_response_(Connection* fd);
-		void	process_writing_cgi_(Connection* fd);
 		void	process_reading_cgi_(Connection* fd);
 		Poller				poller_;
 		ConnectionsTable	connections_table_;

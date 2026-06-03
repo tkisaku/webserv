@@ -2,7 +2,7 @@
 #include "HTTPError.hpp"
 #include "HTTPStatusCode.hpp"
 #include "Logger.hpp"
-#include "ResponseBuilder.hpp"
+#include "HTTPResponseBuilder.hpp"
 #include "utils.hpp"
 
 namespace
@@ -54,7 +54,7 @@ void build_redirect(HTTPResponse& res, const LocationConf& location)
 }
 }  // namespace
 
-void ResponseBuilder::build(HTTPRequest const& req, Config const& conf,
+void HTTPResponseBuilder::build(HTTPRequest const& req, Config const& conf,
 							int port)
 {
 	path_ = normalize_path(req.path);

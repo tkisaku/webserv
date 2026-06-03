@@ -1,9 +1,9 @@
 
 /*
-comnine this file to ResponseBuilder.cpp
+comnine this file to HTTPResponseBuilder.cpp
 */
 
-#include "ResponseBuilder.hpp"
+#include "HTTPResponseBuilder.hpp"
 #include "HTTPError.hpp"
 #include "Logger.hpp"
 #include "utils.hpp"
@@ -54,7 +54,7 @@ namespace
     }
 }
 
-void    ResponseBuilder::build_error(const std::map<int, std::string>& error_pages, const ProtcolError& e)
+void    HTTPResponseBuilder::build_error(const std::map<int, std::string>& error_pages, const ProtcolError& e)
 {
     if (dynamic_cast<const TimeoutError*>(&e)) 
         handle_timeout_error(res_, dynamic_cast<const TimeoutError&>(e));

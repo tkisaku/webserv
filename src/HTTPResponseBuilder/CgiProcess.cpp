@@ -6,7 +6,7 @@
 
 #include "Connection.hpp"
 #include "HTTPError.hpp"
-#include "ResponseBuilder.hpp"
+#include "HTTPResponseBuilder.hpp"
 #include "utils.hpp"
 
 enum

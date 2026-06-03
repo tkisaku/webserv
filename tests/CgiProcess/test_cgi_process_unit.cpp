@@ -12,7 +12,7 @@
 
 #include "Connection.hpp"
 #include "HTTPError.hpp"
-#include "ResponseBuilder.hpp"
+#include "HTTPResponseBuilder.hpp"
 
 // -----------------------------------------------------------------------------
 // テスト用ヘルパー: Connection を安全に初期化する

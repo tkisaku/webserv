@@ -1,10 +1,10 @@
 #include <string>
 
 #include "Config.hpp"
-#include "ResponseBuilder.hpp"
+#include "HTTPResponseBuilder.hpp"
 
 // Mock
-bool ResponseBuilder::detect_cgi(std::string const& file_path)
+bool HTTPResponseBuilder::detect_cgi(std::string const& file_path)
 {
 	std::map<std::string, std::string> cgi_table = location_->cgi_table();
 	if (cgi_table.empty()) return false;

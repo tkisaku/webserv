@@ -8,7 +8,7 @@
 #include "HTTPRequest.hpp"
 #include "Logger.hpp"
 #include "MIMEType.hpp"
-#include "ResponseBuilder.hpp"
+#include "HTTPResponseBuilder.hpp"
 #include "utils.hpp"
 
 namespace
@@ -99,7 +99,7 @@ std::string detect_index_file_path(const std::string& dir_path,
 std::string detect_root_path(std::string const& path,
 							 LocationConf const& location);
 
-void ResponseBuilder::get_handler()
+void HTTPResponseBuilder::get_handler()
 {
 	std::string root_path = detect_root_path(path_, *location_);
 	if (is_directory(root_path))

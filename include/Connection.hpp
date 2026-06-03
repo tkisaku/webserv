@@ -4,7 +4,7 @@
 # include "HTTPRequest.hpp"
 # include "HTTPResponse.hpp"
 # include "HTTPRequestParser.hpp"
-# include "ResponseBuilder.hpp"
+# include "HTTPResponseBuilder.hpp"
 # include <ctime>
 
 struct Connection
@@ -26,7 +26,7 @@ struct Connection
 		HTTPRequest			req;
 		HTTPResponse		res;
 		HTTPRequestParser	req_parser;
-		ResponseBuilder		res_builder;
+		HTTPResponseBuilder		res_builder;
 		std::string			sending_buf;
 		size_t				sending_offset;
 		std::time_t			last_fired_time;

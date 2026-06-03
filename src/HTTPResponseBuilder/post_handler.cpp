@@ -7,7 +7,7 @@
 #include "HTTPError.hpp"
 #include "HTTPRequest.hpp"
 #include "HTTPStatusCode.hpp"
-#include "ResponseBuilder.hpp"
+#include "HTTPResponseBuilder.hpp"
 #include "sys/stat.h"
 #include "utils.hpp"
 
@@ -76,7 +76,7 @@ std::string detect_root_path(std::string const& path,
 std::string detect_upload_path(std::string const& path,
 							   LocationConf const& location);
 
-void ResponseBuilder::post_handler(HTTPRequest const& req)
+void HTTPResponseBuilder::post_handler(HTTPRequest const& req)
 {
 	std::string root_path = detect_root_path(path_, *location_);
 	if (is_file(root_path) && detect_cgi(root_path))

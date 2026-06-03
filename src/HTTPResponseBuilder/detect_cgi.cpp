@@ -3,7 +3,6 @@
 #include "Config.hpp"
 #include "HTTPResponseBuilder.hpp"
 
-// Mock
 bool HTTPResponseBuilder::detect_cgi(std::string const& file_path)
 {
 	std::map<std::string, std::string> cgi_table = location_->cgi_table();

@@ -52,12 +52,11 @@ class HTTPResponseBuilder
 
 	private:
 	const LocationConf* location_;
-	std::string path_;
 	Step step_;
 
-	void get_handler();
+	void get_handler(HTTPRequest const& req);
 	void post_handler(HTTPRequest const& req);
-	void delete_handler();
+	void delete_handler(HTTPRequest const& req);
 
 	bool detect_cgi(std::string const& file_path);
 	CgiProcess* cgi_;

@@ -79,14 +79,14 @@ std::string detect_upload_path(std::string const& path,
 
 void HTTPResponseBuilder::post_handler(HTTPRequest const& req)
 {
-	std::string root_path = detect_root_path(path_, *location_);
+	std::string root_path = detect_root_path(req.path, *location_);
 	if (is_file(root_path) && detect_cgi(root_path))
 	{
 		Logger::debug() << "path is cgi";
 		step_ = BI_REQUEST_CGI;
 		return;
 	}
-	std::string upload_path = detect_upload_path(path_, *location_);
+	std::string upload_path = detect_upload_path(req.path, *location_);
 	if (upload_path.empty()) throw HTTPError(SC_BAD_REQUEST);
 	if (is_directory(upload_path))
 	{

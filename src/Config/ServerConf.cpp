@@ -1,3 +1,5 @@
+#include <sstream>
+
 #include "Config.hpp"
 
 ServerConf::ServerConf(const JSONObject& obj)

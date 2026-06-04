@@ -1,4 +1,5 @@
 #include "Config.hpp"
+#include "utils.hpp"
 
 std::ostream& operator<<(std::ostream& os, const LocationConf& location_conf)
 {
@@ -38,7 +39,14 @@ void LocationConf::set_path_(const JSONObject& obj)
 		dynamic_cast<JSONString*>(expect_key(obj, "path"));
 	if (!path_string)
 		throw std::invalid_argument("invalid value in array of \"path\"");
-	path_ = path_string->data();
+	try
+	{
+		path_ = normalize_path(path_string->data());
+	}
+	catch (const std::invalid_argument& e)
+	{
+		throw std::invalid_argument("invalid value in array of \"path\"");
+	}
 }
 
 void LocationConf::set_methods_(const JSONObject& obj)
@@ -70,7 +78,14 @@ void LocationConf::set_root_(const JSONObject& obj)
 	JSONString* root_string = dynamic_cast<JSONString*>(value);
 	if (!root_string)
 		throw std::invalid_argument("invalid value in array of \"root\"");
-	root_ = root_string->data();
+	try
+	{
+		root_ = normalize_path(root_string->data());
+	}
+	catch (const std::invalid_argument& e)
+	{
+		throw std::invalid_argument("invalid value in array of \"root\"");
+	}
 }
 
 void LocationConf::set_index_(const JSONObject& obj)
@@ -81,7 +96,14 @@ void LocationConf::set_index_(const JSONObject& obj)
 	JSONString* index_string = dynamic_cast<JSONString*>(value);
 	if (!index_string)
 		throw std::invalid_argument("invalid value in array of \"index\"");
-	index_ = index_string->data();
+	try
+	{
+		index_ = normalize_path(index_string->data());
+	}
+	catch (const std::invalid_argument& e)
+	{
+		throw std::invalid_argument("invalid value in array of \"index\"");
+	}
 }
 
 void LocationConf::set_upload_store_(const JSONObject& obj)
@@ -93,7 +115,14 @@ void LocationConf::set_upload_store_(const JSONObject& obj)
 	if (!upload_store_string)
 		throw std::invalid_argument(
 			"invalid value in array of \"upload_store\"");
-	upload_store_ = upload_store_string->data();
+	try
+	{
+		upload_store_ = normalize_path(upload_store_string->data());
+	}
+	catch (const std::invalid_argument& e)
+	{
+		throw std::invalid_argument("invalid value in array of \"upload_store\"");
+	}
 }
 
 void LocationConf::set_cgi_(const JSONObject& obj)
@@ -114,7 +143,14 @@ void LocationConf::set_cgi_(const JSONObject& obj)
 		JSONString* exe_path = dynamic_cast<JSONString*>(it->second);
 		if (!exe_path || exe_path->data().empty())
 			throw std::invalid_argument("invalid value for cgi");
-		cgi_table_.insert(std::make_pair(extention, exe_path->data()));
+		try
+		{
+			cgi_table_.insert(std::make_pair(extention, normalize_path(exe_path->data())));
+		}
+		catch (const std::invalid_argument& e)
+		{
+			throw std::invalid_argument("invalid value in array of \"cgi\"");
+		}
 	}
 }
 

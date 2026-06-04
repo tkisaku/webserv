@@ -1,6 +1,5 @@
 #include "Config.hpp"
 
-
 Config::Config(const IJSONValue* conf_json_value)
 :conf_json_value_(conf_json_value)
 {

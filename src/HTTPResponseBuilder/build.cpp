@@ -64,9 +64,6 @@ void HTTPResponseBuilder::build(HTTPRequest const& req, Config const& conf,
 		build_redirect(res_, *location_);
 		step_ = BI_COMPLETE;
 	}
-	Logger::debug() << "Request Path: " << req.path
-					<< ", Location Path: " << location_->path()
-					<< ", Location Root: " << location_->root();
 	if (!is_method_allowed(location_->methods(), req.method))
 		throw HTTPError(SC_METHOD_NOT_ALLOWED);
 	if (req.method == "GET") return get_handler(req);

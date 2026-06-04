@@ -20,7 +20,7 @@ void build_http_error(HTTPResponse& res,
 					  const std::map<int, std::string>& error_pages)
 {
 	static const std::string default_webserv_err_msg =
-		"HTTPprotcol something went wrong \r\n webserv by "
+		": HTTPprotcol something went wrong \r\n webserv by "
 		"Protocoholl.com \r\n";
 	res.headers.push_back("Connection: close");
 	std::map<int, std::string>::const_iterator it =
@@ -29,14 +29,14 @@ void build_http_error(HTTPResponse& res,
 	try
 	{
 		if (it == error_pages.end())
-			res.body.append(default_webserv_err_msg);
+			res.body.append(num_to_str(res.status_code) + default_webserv_err_msg);
 		else
 			res.body.copy_from(it->second);
 	}
 	catch (const std::runtime_error& e)
 	{
 		Logger::error() << e.what();
-		res.body.append(default_webserv_err_msg);
+		res.body.append(num_to_str(res.status_code) + default_webserv_err_msg);
 	}
 	res.headers.push_back("Content-Length: " +
 						  num_to_str<std::size_t>(res.body.size()));

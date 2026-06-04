@@ -51,6 +51,7 @@ void build_redirect(HTTPResponse& res, const LocationConf& location)
 {
 	res.status_code = location.redirect().code();
 	res.headers.push_back("Location: " + location.redirect().url());
+	res.headers.push_back("Connection:close");
 }
 }  // namespace
 

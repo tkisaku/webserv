@@ -2,14 +2,15 @@
 #include "Logger.hpp"
 #include "ServerExcept.hpp"
 
+#include <arpa/inet.h>
+
 #include <netinet/in.h>
 #include <sys/socket.h>
 #include <sys/types.h>
 #include <unistd.h>
 #include <fcntl.h>
+
 #include <sstream>
-
-
 #include <iostream>
 #include <stdexcept>
 #include <string>
@@ -97,11 +98,10 @@ Server::~Server()
 
 namespace
 {
-	int	accept_connection_fd(int listen_fd)
+	int	accept_connection_fd(struct sockaddr_in &new_addr, int listen_fd)
 	{
 		try
 		{
-			struct sockaddr_in new_addr;
 			unsigned int addr_size = sizeof(new_addr);
 			int new_fd = accept(listen_fd, reinterpret_cast<struct sockaddr*>(&new_addr), &addr_size);
 			if (new_fd < 0) throw std::runtime_error("accept() failed");
@@ -117,12 +117,25 @@ namespace
 		}
 	}
 
+	std::string	ft_inet_ntoa(const unsigned char *bytes)
+	{
+		std::stringstream	ss;
+
+		ss << static_cast<int>(bytes[0]) << "."
+			<< static_cast<int>(bytes[1]) << "."
+			<< static_cast<int>(bytes[2]) << "."
+			<< static_cast<int>(bytes[3]);
+		return (ss.str());
+	}
+
 	Connection*	accept_new_connection(int listen_fd, int port_num)
 	{
-		int	new_fd = accept_connection_fd(listen_fd);
+		struct sockaddr_in new_addr;
+		int	new_fd = accept_connection_fd(new_addr, listen_fd);
 		if (new_fd < 0)
 			return (0);
-		return (new Connection(new_fd, port_num));
+		const unsigned char* bytes = reinterpret_cast<const unsigned char*>(&new_addr.sin_addr);
+		return (new Connection(new_fd, port_num, ft_inet_ntoa(bytes)));
 	}
 }
 

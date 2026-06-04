@@ -125,7 +125,14 @@ bool CgiProcess::read(Connection* conn)
 		ssize_t n = ::read(conn->cgi_read, buf, sizeof(buf));
 		if (n > 0)
 		{
-			cgi_rd_buf_.append(buf, static_cast<size_t>(n));
+			try
+			{
+				cgi_rd_buf_.append(buf, static_cast<size_t>(n));
+			}
+			catch(const std::runtime_error& e)
+			{
+				throw HTTPError(SC_BAD_GATEWAY);
+			}
 			cgi_rd_size_ += n;
 			if (cgi_rd_size_ > CGI_RD_MAX_SIZE) throw HTTPError(SC_BAD_GATEWAY);
 			continue;
@@ -169,7 +176,14 @@ void parseCgiOutput(TempFile const& cgi_output, HTTPResponse* res,
 				throw HTTPError(SC_BAD_GATEWAY);
 			cgi_headers = tmp_headers;
 			cgi_cookie_headers = tmp_cookie_headers;
-			res->body.append(fs);
+			try
+			{
+				res->body.append(fs);
+			}
+			catch(const std::runtime_error& e)
+			{
+				throw HTTPError(SC_BAD_GATEWAY);
+			}
 			if (tmp_headers.count("content-length") &&
 				res->body.size() != cgi_content_length)
 				throw HTTPError(SC_BAD_GATEWAY);

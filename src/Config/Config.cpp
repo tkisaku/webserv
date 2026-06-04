@@ -6,7 +6,7 @@ Config::Config(const IJSONValue* conf_json_value)
 {
 	try
 	{
-		const JSONObject*	obj = dynamic_cast<const JSONObject*>(conf_json_value);
+		const JSONObject*	obj = dynamic_cast<const JSONObject*>(conf_json_value_);
 		if (!obj)
 			throw std::invalid_argument("invalid config");
 		JSONArray* server_obj_array = dynamic_cast<JSONArray*>(expect_key(*obj, "servers"));

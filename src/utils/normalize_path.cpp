@@ -3,6 +3,8 @@
 #include <string>
 #include <vector>
 
+#include "HTTPError.hpp"
+
 namespace
 {
 void path_to_parts(std::vector<std::string> &parts, const std::string &path)
@@ -16,7 +18,12 @@ void path_to_parts(std::vector<std::string> &parts, const std::string &path)
 
 		if (token == "..")
 		{
-			if (!parts.empty()) parts.pop_back();
+			if (parts.empty())
+			{
+				throw std::invalid_argument(
+					"normalize_path: given path is invalid");
+			}
+			parts.pop_back();
 			continue;
 		}
 
@@ -41,7 +48,7 @@ std::string parts_to_path(const std::vector<std::string> &parts,
 }
 }  // namespace
 
-std::string normalize_path(std::string const& path)
+std::string normalize_path(std::string const &path)
 {
 	std::vector<std::string> parts;
 	bool is_trailing_slash = !path.empty() && path.at(path.size() - 1) == '/';

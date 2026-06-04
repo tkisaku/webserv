@@ -1,8 +1,11 @@
 #include <cstring>
+#include <stdexcept>
 #include <vector>
-#include "utils.hpp"
 
+#include "HTTPError.hpp"
 #include "HTTPRequestParser.hpp"
+#include "HTTPStatusCode.hpp"
+#include "utils.hpp"
 
 namespace
 {
@@ -69,7 +72,14 @@ void HTTPRequestParser::parse_REQUEST_TARGET_AND_SP()
 		throw HTTPError(SC_BAD_REQUEST);
 
 	tmpToken.erase(0, sp_pos + 1);
-	req.path = normalize_path(path);
+	try
+	{
+		req.path = normalize_path(path);
+	}
+	catch (std::invalid_argument& e)
+	{
+		throw HTTPError(SC_BAD_REQUEST);
+	}
 	req.queryStr = queryStr;
 	phase = PS_HTTP_VERSION_AND_CRLF;
 }

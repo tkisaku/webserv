@@ -14,22 +14,9 @@ namespace
 void delete_file(std::string const& file_path)
 {
 	if (std::remove(file_path.c_str()) == 0) return;
-	int errno_tmp = errno;
 	Logger::error() << "HTTPResponseBuilder::delete_handler: " << file_path
 					<< " couldn't be removed";
-	switch (errno_tmp)
-	{
-		case ENOENT:
-		case ENOTDIR:
-			throw HTTPError(SC_NOT_FOUND);
-		case EACCES:
-		case EPERM:
-			throw HTTPError(SC_FORBIDDEN);
-		case ENAMETOOLONG:
-			throw HTTPError(SC_URI_TOO_LONG);
-		default:
-			throw HTTPError(SC_INTERNAL_SERVER_ERROR);
-	}
+	throw HTTPError(SC_INTERNAL_SERVER_ERROR);
 }
 
 void build_delete_file(HTTPResponse& res, std::string const& file_path)

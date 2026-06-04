@@ -56,7 +56,11 @@ namespace
 		struct sockaddr_in	addr;
 		init_socket_address(addr, port_number);
 		if (bind(fd, reinterpret_cast<struct sockaddr *>(&addr), sizeof(addr)) < 0)
-			throw SystemError("bind() failed");
+		{
+			std::stringstream ss;
+			ss << "bind() failed at port " << port_number << " is not available";
+			throw SystemError(ss.str());
+		}
 		static const std::size_t MAX_PENDING = 5;
 		if (listen(fd, MAX_PENDING) < 0)
 			throw SystemError("listen() failed");

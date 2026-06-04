@@ -32,10 +32,17 @@ void HTTPRequestParser::parse_BODY()
 	size_t write_size = std::min(tmpToken.size(), remaining_body_size);
 	if (remaining_body_size + write_size > CLIENT_MAX_BODY_SIZE)
 		throw HTTPError(SC_CONTENT_TOO_LARGE);
-	req.body.append(tmpToken.c_str(), write_size);
+	try
+	{
+		req.body.append(tmpToken.c_str(), write_size);
+	}
+	catch (...)
+	{
+		Logger::error() << "HTTPRequestParser::feed: couldn't append into tmp file for body";
+		throw HTTPError(SC_INTERNAL_SERVER_ERROR);
+	}
 	written_body_size += write_size;
 	tmpToken.erase(0, write_size);
-
 	if (written_body_size < contentLength) return;
 	phase = PS_COMPLETE;
 }

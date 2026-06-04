@@ -17,12 +17,55 @@ enum
 
 namespace
 {
-char** toEnvp(HTTPRequest req)	// CGIの環境変数を作る関数。実装はモック。用実装
+char** to_envp(std::vector<std::string>& env_str)
 {
-	static_cast<void>(req);
-	char** test = new char*[1];
-	test[0] = NULL;	 // NULL 終端の envp → 環境変数なしで動作
-	return test;
+	char** envp = new char*[env_str.size() + 1];
+	size_t i = 0;
+	for (std::vector<std::string>::iterator it = env_str.begin();
+		 it != env_str.end(); ++it)
+		envp[i++] = const_cast<char*>(it->c_str());
+	envp[i] = NULL;
+	return envp;
+}
+
+void create_env(Connection const& conn, std::vector<std::string>& env_str,
+				std::string const& file_path)
+{
+	HTTPRequest const& req = conn.req;
+	env_str.clear();
+	env_str.push_back("REQUEST_METHOD=" + req.method);
+	env_str.push_back("QUERY_STRING=" + req.queryStr);
+	if (req.method == "POST" && req.headers.count("content-length"))
+	{
+		StrMap::const_iterator len_it = req.headers.find("content-length");
+		if (len_it != req.headers.end())
+			env_str.push_back("CONTENT_LENGTH=" + len_it->second);
+		StrMap::const_iterator type_it = req.headers.find("content-type");
+		if (type_it != req.headers.end())
+			env_str.push_back("CONTENT_TYPE=" + type_it->second);
+		else
+			env_str.push_back("CONTENT_TYPE=application/octet-stream");
+	}
+	env_str.push_back("SCRIPT_NAME=" + req.path);
+	env_str.push_back("PATH_INFO=");
+	env_str.push_back("SERVER_NAME=webserve");
+	env_str.push_back("SERVER_PORT=" + num_to_str(conn.port_number));
+	env_str.push_back("GATEWAY_INTERFACE=CGI/1.1");
+	env_str.push_back("SERVER_PROTOCOL=HTTP/1.1");
+	env_str.push_back("REMOTE_ADDR=" + conn.client_ip);
+	env_str.push_back("SERVER_SOFTWARE=webserv/1.0");
+	env_str.push_back("REDIRECT_STATUS=200");
+	env_str.push_back("SCRIPT_FILENAME=" + file_path);
+	for (StrMap::const_iterator it = req.headers.begin();
+		 it != req.headers.end(); ++it)
+	{
+		if (it->first == "content-type" || it->first == "content-length")
+			continue;
+		std::string key = "HTTP_";
+		for (size_t i = 0; i < it->second.size(); i++)
+			key += (it->second[i] == '-') ? '_' : toupper(it->second[i]);
+		env_str.push_back(key + "=" + it->second);
+	}
 }
 }  // namespace
 
@@ -62,7 +105,8 @@ void CgiProcess::launch(Connection* conn, std::string const& interp,
 		argv[0] = const_cast<char*>(interp.c_str());
 		argv[1] = const_cast<char*>(base.c_str());
 		argv[2] = NULL;
-		char** envp = toEnvp(conn->req);
+		create_env(*conn, env_str_, file_path);
+		char** envp = to_envp(env_str_);
 
 		execve(interp.c_str(), argv, envp);
 		std::exit(1);
@@ -83,8 +127,7 @@ bool CgiProcess::read(Connection* conn)
 		{
 			cgi_rd_buf_.append(buf, static_cast<size_t>(n));
 			cgi_rd_size_ += n;
-			if (cgi_rd_size_ > CGI_RD_MAX_SIZE)
-				throw HTTPError(SC_BAD_GATEWAY);
+			if (cgi_rd_size_ > CGI_RD_MAX_SIZE) throw HTTPError(SC_BAD_GATEWAY);
 			continue;
 		}
 		if (n == 0) return true;

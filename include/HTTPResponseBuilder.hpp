@@ -24,6 +24,7 @@ class CgiProcess
 	void build(HTTPResponse* res);
 
 	private:
+	std::vector<std::string> env_str_;
 	TempFile cgi_rd_buf_;
 	size_t cgi_rd_size_;
 	StrMap cgi_headers_;

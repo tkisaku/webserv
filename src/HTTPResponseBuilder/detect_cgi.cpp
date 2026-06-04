@@ -1,10 +1,9 @@
 #include <string>
 
 #include "Config.hpp"
-#include "ResponseBuilder.hpp"
+#include "HTTPResponseBuilder.hpp"
 
-// Mock
-bool ResponseBuilder::detect_cgi(std::string const& file_path)
+bool HTTPResponseBuilder::detect_cgi(std::string const& file_path)
 {
 	std::map<std::string, std::string> cgi_table = location_->cgi_table();
 	if (cgi_table.empty()) return false;
@@ -16,7 +15,7 @@ bool ResponseBuilder::detect_cgi(std::string const& file_path)
 		extention = file_path.substr(dot_pos);
 	StrMap::iterator it = cgi_table.find(extention);
 	if (it == cgi_table.end()) return false;
-	path_ = file_path;
+	cgi_path_ = file_path;
 	interp_ = it->second;
 	return true;
 }

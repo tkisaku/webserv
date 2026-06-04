@@ -29,7 +29,7 @@
 
 #include "Connection.hpp"
 #include "HTTPError.hpp"
-#include "ResponseBuilder.hpp"
+#include "HTTPResponseBuilder.hpp"
 
 // =============================================================================
 // ■ テスト設定 ― ここを変更してテスト対象を調整できます
@@ -285,7 +285,7 @@ TEST(CgiIntegration, KillLongRunningCgi)
 }
 
 // --- 同一 CgiProcess オブジェクトで複数回 launch → build できる ---
-// (ResponseBuilder は毎回新しい CgiProcess を使う想定だが、単体での再利用を確認)
+// (HTTPResponseBuilder は毎回新しい CgiProcess を使う想定だが、単体での再利用を確認)
 TEST(CgiIntegration, SequentialLaunches)
 {
     // ---- テストパラメータ ----

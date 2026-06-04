@@ -31,7 +31,7 @@ class CgiProcess
 	std::vector<std::string> cgi_cookie_headers_;
 };
 
-class ResponseBuilder
+class HTTPResponseBuilder
 {
 	public:
 	enum Step
@@ -40,8 +40,8 @@ class ResponseBuilder
 		BI_PROCESSING_CGI,
 		BI_COMPLETE
 	};
-	ResponseBuilder(HTTPResponse& res) : res_(res) {}
-	~ResponseBuilder();
+	HTTPResponseBuilder(HTTPResponse& res) : cgi_(NULL),  res_(res){}
+	~HTTPResponseBuilder();
 	void build(HTTPRequest const& req, Config const& conf, int port);
 	void build_error(const std::map<int, std::string>& error_pages,
 					 const ProtcolError& e);
@@ -53,15 +53,15 @@ class ResponseBuilder
 
 	private:
 	const LocationConf* location_;
-	std::string path_;
 	Step step_;
 
-	void get_handler();
+	void get_handler(HTTPRequest const& req);
 	void post_handler(HTTPRequest const& req);
-	void delete_handler();
+	void delete_handler(HTTPRequest const& req);
 
 	bool detect_cgi(std::string const& file_path);
 	CgiProcess* cgi_;
+	std::string cgi_path_;
 	std::string interp_;
 	HTTPResponse& res_;
 };

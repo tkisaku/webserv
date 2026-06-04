@@ -8,7 +8,7 @@
 #include "Server.hpp"
 #include "ServerExcept.hpp"
 #include "utils.hpp"
-#include "ResponseBuilder.hpp"
+#include "HTTPResponseBuilder.hpp"
 
 namespace
 {
@@ -75,7 +75,7 @@ namespace
 		parser.feed(message);
 	}
 
-	void build_response(ResponseBuilder& builder, const HTTPRequest& req, const Config& conf, int port)
+	void build_response(HTTPResponseBuilder& builder, const HTTPRequest& req, const Config& conf, int port)
 	{
 		builder.build(req, conf, port);
 	}
@@ -101,7 +101,7 @@ namespace
 
 	bool is_cgi(Connection* conn)
 	{
-		return (conn->res_builder.step() == ResponseBuilder::BI_REQUEST_CGI);
+		return (conn->res_builder.step() == HTTPResponseBuilder::BI_REQUEST_CGI);
 	}
 
 	void process_to_SENDING_RESPONSE(Connection* conn, Poller& poller)
@@ -153,7 +153,7 @@ namespace
 
 namespace
 {
-	void	build_cgi_response(ResponseBuilder& builder)
+	void	build_cgi_response(HTTPResponseBuilder& builder)
 	{
 		Logger::debug() << "build CGI response";
 		(void)builder;

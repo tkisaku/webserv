@@ -83,6 +83,12 @@ class Config
 		const IJSONValue*			conf_json_value_;
 };
 
+// utils for Config
+
+IJSONValue* find_key(const JSONObject& obj, const std::string& key);
+IJSONValue* expect_key(const JSONObject& obj, const std::string& key);
+bool is_integer(double d);
+
 // for debug
 std::ostream&	operator<<(std::ostream& os, const Config& conf);
 std::ostream&	operator<<(std::ostream& os, const ServerConf& server_conf);

@@ -6,7 +6,7 @@
 
 #include "HTTPError.hpp"
 #include "HTTPStatusCode.hpp"
-#include "ResponseBuilder.hpp"
+#include "HTTPResponseBuilder.hpp"
 #include "utils.hpp"
 
 namespace
@@ -35,7 +35,7 @@ void delete_file(std::string const& file_path)
 {
 	if (std::remove(file_path.c_str()) == 0) return;
 	int errno_tmp = errno;
-	Logger::error() << "ResponseBuilder::delete_handler: " << file_path
+	Logger::error() << "HTTPResponseBuilder::delete_handler: " << file_path
 					<< " couldn't be removed";
 	throw errno_to_http_err(errno_tmp); // ここほんとか？errno_to_http_errいる？
 }
@@ -50,15 +50,16 @@ void build_delete_file(HTTPResponse& res, std::string const& file_path)
 std::string detect_root_path(std::string const& path,
 							 LocationConf const& location);
 
-void ResponseBuilder::delete_handler()
+void HTTPResponseBuilder::delete_handler(HTTPRequest const& req)
 {
-	std::string root_path = detect_root_path(path_, *location_);
+	std::string root_path = detect_root_path(req.path, *location_);
 	if (is_directory(root_path))
 		throw HTTPError(SC_FORBIDDEN);
 	if (is_file(root_path))
 	{
-		step_ = BI_COMPLETE;
 		build_delete_file(res_, root_path);
+		step_ = BI_COMPLETE;
+		return;
 	}
 	throw HTTPError(SC_NOT_FOUND);
 }

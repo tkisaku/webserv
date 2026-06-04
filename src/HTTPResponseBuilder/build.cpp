@@ -2,7 +2,7 @@
 #include "HTTPError.hpp"
 #include "HTTPStatusCode.hpp"
 #include "Logger.hpp"
-#include "ResponseBuilder.hpp"
+#include "HTTPResponseBuilder.hpp"
 #include "utils.hpp"
 
 namespace
@@ -11,7 +11,7 @@ namespace
 typedef std::vector<LocationConf> LocVec;
 typedef LocVec::const_iterator LocationIt;
 
-const LocationConf* detect_loation(Config const& conf, int port,
+const LocationConf* detect_location(Config const& conf, int port,
 								   std::string const& req_path)
 {
 	const LocationConf* matched_loc = NULL;
@@ -54,11 +54,10 @@ void build_redirect(HTTPResponse& res, const LocationConf& location)
 }
 }  // namespace
 
-void ResponseBuilder::build(HTTPRequest const& req, Config const& conf,
+void HTTPResponseBuilder::build(HTTPRequest const& req, Config const& conf,
 							int port)
 {
-	path_ = normalize_path(req.path);
-	location_ = detect_loation(conf, port, path_);
+	location_ = detect_location(conf, port, req.path);
 	if (is_redirect(*location_))
 	{
 		build_redirect(res_, *location_);
@@ -66,12 +65,11 @@ void ResponseBuilder::build(HTTPRequest const& req, Config const& conf,
 	}
 	Logger::debug() << "Request Path: " << req.path
 					<< ", Location Path: " << location_->path()
-					<< ", Location Root: " << location_->root()
-					<< ", Server path: " << path_;
+					<< ", Location Root: " << location_->root();
 	if (!is_method_allowed(location_->methods(), req.method))
 		throw HTTPError(SC_METHOD_NOT_ALLOWED);
-	if (req.method == "GET") return get_handler();
+	if (req.method == "GET") return get_handler(req);
 	if (req.method == "POST") return post_handler(req);
-	if (req.method == "DELETE") return delete_handler();
+	if (req.method == "DELETE") return delete_handler(req);
 	throw HTTPError(SC_INTERNAL_SERVER_ERROR);
 }

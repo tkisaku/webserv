@@ -1,4 +1,5 @@
 #include "Config.hpp"
+#include "utils.hpp"
 
 RedirectConf::RedirectConf(const JSONObject& obj)
 {
@@ -11,7 +12,14 @@ RedirectConf::RedirectConf(const JSONObject& obj)
 	JSONString* url_string = dynamic_cast<JSONString*>(expect_key(obj, "url"));
 	if (!url_string || url_string->data().empty())
 		throw std::invalid_argument("invalid value of \"url\"");
-	url_ = url_string->data();
+	try
+	{
+		url_ = normalize_path(url_string->data());
+	}
+	catch (const std::invalid_argument& e)
+	{
+		throw std::invalid_argument("invalid value in array of \"url\"");
+	}
 }
 
 std::ostream&	operator<<(std::ostream& os, const RedirectConf& redirect_conf)

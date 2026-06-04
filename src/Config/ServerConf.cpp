@@ -1,6 +1,7 @@
 #include <sstream>
 
 #include "Config.hpp"
+#include "utils.hpp"
 
 ServerConf::ServerConf(const JSONObject& obj)
 {
@@ -88,7 +89,14 @@ void ServerConf::set_error_pages_(const JSONObject& obj)
 		JSONString* path = dynamic_cast<JSONString*>(it->second);
 		if (!path)
 			throw std::invalid_argument("invalid value in \"error_pages\"");
-		error_pages_.insert(std::make_pair(code, path->data()));
+		try
+		{
+			error_pages_.insert(std::make_pair(code, normalize_path(path->data())));
+		}
+		catch (const std::invalid_argument& e)
+		{
+			throw std::invalid_argument("invalid value in \"error_pages\"");
+		}
 	}
 }
 

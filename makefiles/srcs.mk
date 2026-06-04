@@ -1,5 +1,6 @@
 SRCS = \
 src/Config/Config.cpp \
+src/Config/JSONParser.cpp \
 src/Config/JSONValue.cpp \
 src/Config/LocationConf.cpp \
 src/Config/RedirectConf.cpp \
@@ -59,4 +60,3 @@ tests/HTTPRequestParser/unit/test_field_line.cpp \
 tests/HTTPRequestParser/unit/test_http_version.cpp \
 tests/HTTPRequestParser/unit/test_method.cpp \
 tests/HTTPRequestParser/unit/test_request_target.cpp \
-tests/HTTPResponse/test_to_str.cpp \

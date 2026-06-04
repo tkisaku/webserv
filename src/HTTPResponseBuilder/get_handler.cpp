@@ -82,7 +82,7 @@ void build_auto_index(HTTPResponse& res, const std::string& dir_path)
 		res.body.append(ss.str());
 		res.headers.push_back("Connection: close");
 		res.headers.push_back("Content-Type: text/html");
-		res.headers.push_back("Content-Length: " + res.body.size());
+		res.headers.push_back("Content-Length: " + num_to_str(res.body.size()));
 	}
 	catch (const std::runtime_error& e)
 	{

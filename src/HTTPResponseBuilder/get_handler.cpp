@@ -70,7 +70,10 @@ void build_auto_index(HTTPResponse& res, const std::string& dir_path)
 	}
 	std::stringstream ss;
 	ss << "<html>\n";
-	ss << "<head><title>Index of " << dir_path << "</title></head>\n";
+	ss << "<head>\n";
+	ss << "  <title>Index of " << dir_path << "</title>\n";
+	ss << "  <meta charset=\"UTF-8\">\n";
+	ss << "</head>\n";
 	ss << "<body><h1>Index of " << dir_path << "</h1><hr>\n";
 	ss << "<pre><a href=\"../\">../</a>";
 	for (std::vector<std::string>::const_iterator it = contents.begin();

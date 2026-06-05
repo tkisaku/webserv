@@ -32,9 +32,13 @@ void path_to_parts(std::vector<std::string> &parts, const std::string &path)
 }
 
 std::string parts_to_path(const std::vector<std::string> &parts,
-						  bool has_trailing_slash)
+						  bool is_absolute, bool has_trailing_slash)
 {
-	std::string result = "/";
+	std::string result;
+	if (is_absolute)
+		result = "/";
+	else
+		result = "./";
 
 	for (size_t i = 0; i < parts.size(); i++)
 	{
@@ -42,7 +46,7 @@ std::string parts_to_path(const std::vector<std::string> &parts,
 		if (i + 1 < parts.size()) result += "/";
 	}
 
-	if (has_trailing_slash && result.size() > 1) result += "/";
+	if (has_trailing_slash && result != "/" && result != "./") result += "/";
 
 	return result;
 }
@@ -51,8 +55,9 @@ std::string parts_to_path(const std::vector<std::string> &parts,
 std::string normalize_path(std::string const &path)
 {
 	std::vector<std::string> parts;
+	bool is_absolute = !path.empty() && path[0] == '/';
 	bool is_trailing_slash = !path.empty() && path.at(path.size() - 1) == '/';
 
 	path_to_parts(parts, path);
-	return parts_to_path(parts, is_trailing_slash);
+	return parts_to_path(parts, is_absolute, is_trailing_slash);
 }

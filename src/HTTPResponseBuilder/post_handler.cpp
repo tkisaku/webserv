@@ -1,14 +1,12 @@
 #include <unistd.h>
 
-#include <stdexcept>
 #include <string>
 
 #include "Config.hpp"
 #include "HTTPError.hpp"
 #include "HTTPRequest.hpp"
-#include "HTTPStatusCode.hpp"
 #include "HTTPResponseBuilder.hpp"
-#include "sys/stat.h"
+#include "HTTPStatusCode.hpp"
 #include "utils.hpp"
 
 namespace
@@ -45,16 +43,16 @@ std::string prepare_copy_dst_file_path(const std::string& dir_path,
 	copy_dst_file = webserv_mkstemp(join_path(dir_path, "XXXXX"));
 	if (copy_dst_file.empty())
 	{
-		std::string msg =
-			"HTTPResponseBuilder::post_handler couldn't make tmp file";
-		Logger::error() << msg;
-		throw std::runtime_error(msg);
+		Logger::error()
+			<< "HTTPResponseBuilder::post_handler couldn't make tmp file at:" +
+				   dir_path;
+		throw HTTPError(SC_INTERNAL_SERVER_ERROR);
 	}
 	return copy_dst_file;
 }
 
 void upload_file(std::string const& dir_path, std::string const& req_body_path,
-			StrMap const& req_headers)
+				 StrMap const& req_headers)
 {
 	std::string copy_dst_file_path =
 		prepare_copy_dst_file_path(dir_path, req_headers);

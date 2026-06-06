@@ -3,7 +3,6 @@
 #include "HTTPError.hpp"
 #include "HTTPRequestParser.hpp"
 #include "HTTPStatusCode.hpp"
-#include "Logger.hpp"
 
 HTTPRequestParser::PhaseState HTTPRequestParser::feed(const std::string& data)
 {

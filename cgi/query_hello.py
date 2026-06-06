@@ -11,16 +11,6 @@ for part in query.split("&"):
     if part.startswith("name="):
         name = part[5:]
 
-# Read POST body if applicable
-body_in = ""
-if method == "POST":
-    length = int(os.environ.get("CONTENT_LENGTH", "0") or "0")
-    if length > 0:
-        body_in = sys.stdin.read(length)
-    for part in body_in.split("&"):
-        if part.startswith("name="):
-            name = part[5:]
-
 html = """<!DOCTYPE html>
 <html>
 <head><title>CGI Hello</title></head>

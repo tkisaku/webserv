@@ -118,6 +118,7 @@ void Server::process_recieving_request_(Connection* conn)
 {
 	try
 	{
+		Logger::Indent indent;
 		std::string message = recieve(conn->sock_fd);
 		Logger::debug() << "recieved message:" << escape_crlf(message);
 		parse_request(conn->req_parser, message);
@@ -200,6 +201,7 @@ namespace
 
 void Server::process_sending_response_(Connection* conn)
 {
+	Logger::Indent indent;
 	if (conn->sending_buf.size() == conn->sending_offset)
 	{
 		conn->sending_buf = conn->res.get_next_buffer();

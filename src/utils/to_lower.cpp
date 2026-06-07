@@ -1,4 +1,5 @@
 #include "utils.hpp"
+#include <algorithm>
 
 std::string toLower(const std::string &input)
 {

@@ -39,32 +39,23 @@ std::string prepare_copy_dst_file_path(const std::string& dir_path,
 	std::string file_name = get_file_name(headers);
 	if (!file_name.empty()) return join_path(dir_path, file_name);
 
-	std::string copy_dst_file;
-	copy_dst_file = webserv_mkstemp(join_path(dir_path, "XXXXX"));
-	if (copy_dst_file.empty())
-	{
-		Logger::error()
-			<< "HTTPResponseBuilder::post_handler couldn't make tmp file at:" +
-				   dir_path;
-		throw HTTPError(SC_INTERNAL_SERVER_ERROR);
-	}
-	return copy_dst_file;
-}
-
-void upload_file(std::string const& dir_path, std::string const& req_body_path,
-				 StrMap const& req_headers)
-{
-	std::string copy_dst_file_path =
-		prepare_copy_dst_file_path(dir_path, req_headers);
-
-	copy_file_with_overwrite(copy_dst_file_path, req_body_path);
+	return webserv_mkstemp(join_path(dir_path, "XXXXX"));
 }
 
 void build_upload_file(HTTPResponse& res, std::string const& dir_path,
 					   std::string const& req_body_path,
 					   StrMap const& req_headers)
 {
-	upload_file(dir_path, req_body_path, req_headers);
+	try
+	{
+		std::string copy_dst_file_path =
+			prepare_copy_dst_file_path(dir_path, req_headers);
+		copy_file_with_overwrite(copy_dst_file_path, req_body_path);
+	}
+	catch (...)
+	{
+		throw HTTPError(SC_INTERNAL_SERVER_ERROR);
+	}
 	res.status_code = SC_CREATED;
 	res.headers.push_back("Connection: close");
 }

@@ -14,8 +14,6 @@
 TempFile::TempFile()
 {
 	file_path_ = webserv_mkstemp("/tmp/webserv_XXXXXX");
-	if (file_path_.empty())
-		throw std::runtime_error("temp file couldn't be created, somehow");
 }
 
 TempFile::~TempFile()

@@ -1,5 +1,6 @@
 #include "HTTPError.hpp"
 #include "HTTPResponseBuilder.hpp"
+#include "HTTPStatusCode.hpp"
 #include "Logger.hpp"
 #include "utils.hpp"
 
@@ -29,7 +30,7 @@ void build_http_error(HTTPResponse& res,
 	try
 	{
 		if (it == error_pages.end())
-			res.body.append(num_to_str(res.status_code) + default_webserv_err_msg);
+			res.body.append(num_to_str(res.status_code) + getStatusMessage(res.status_code) + default_webserv_err_msg);
 		else
 			res.body.copy_from(it->second);
 	}

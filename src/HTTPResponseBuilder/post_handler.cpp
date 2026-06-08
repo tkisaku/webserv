@@ -42,6 +42,9 @@ std::string prepare_copy_dst_file_path(const std::string& dir_path,
 	return webserv_mkstemp(join_path(dir_path, "XXXXX"));
 }
 
+// Below header is going to give builder filename because filename value is
+// arrounded by double quote
+//  ex) Content-Dispotion: filename="test.txt"
 void build_upload_file(HTTPResponse& res, std::string const& dir_path,
 					   std::string const& req_body_path,
 					   StrMap const& req_headers)
@@ -90,5 +93,5 @@ void HTTPResponseBuilder::post_handler(HTTPRequest const& req)
 		step_ = BI_COMPLETE;
 		return;
 	}
-	throw HTTPError(SC_NOT_FOUND);
+	throw HTTPError(SC_BAD_REQUEST);
 }

@@ -36,9 +36,9 @@ src/Server/process_state.cpp \
 src/Server/Server.cpp \
 src/utils/copy_file_with_overwrite.cpp \
 src/utils/escape_crlf.cpp \
+src/utils/expect_directory.cpp \
+src/utils/expect_file.cpp \
 src/utils/ft_mkstemp.cpp \
-src/utils/is_directory.cpp \
-src/utils/is_file.cpp \
 src/utils/is_ows.cpp \
 src/utils/join_path.cpp \
 src/utils/last.cpp \

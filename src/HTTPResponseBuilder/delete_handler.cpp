@@ -40,8 +40,8 @@ std::string detect_root_path(std::string const& path,
 void HTTPResponseBuilder::delete_handler(HTTPRequest const& req)
 {
 	std::string root_path = detect_root_path(req.path, *location_);
-	if (is_directory(root_path)) throw HTTPError(SC_FORBIDDEN);
-	if (is_file(root_path))
+	if (expect_directory(root_path)) throw HTTPError(SC_FORBIDDEN);
+	if (expect_file(root_path))
 	{
 		build_delete_file(res_, root_path);
 		step_ = BI_COMPLETE;

@@ -108,7 +108,7 @@ std::string detect_root_path(std::string const& path,
 void HTTPResponseBuilder::get_handler(HTTPRequest const& req)
 {
 	std::string root_path = detect_root_path(req.path, *location_);
-	if (is_directory(root_path))
+	if (expect_directory(root_path))
 	{
 		Logger::debug() << "path is derectory";
 		if (is_auto_index(*location_))
@@ -120,7 +120,7 @@ void HTTPResponseBuilder::get_handler(HTTPRequest const& req)
 		}
 		root_path = detect_index_file_path(root_path, *location_);
 	}
-	if (is_file(root_path))
+	if (expect_file(root_path))
 	{
 		if (detect_cgi(root_path))
 		{

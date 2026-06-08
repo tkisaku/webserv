@@ -6,9 +6,9 @@
 
 #include "HTTPError.hpp"
 #include "HTTPRequest.hpp"
+#include "HTTPResponseBuilder.hpp"
 #include "Logger.hpp"
 #include "MIMEType.hpp"
-#include "HTTPResponseBuilder.hpp"
 #include "utils.hpp"
 
 namespace
@@ -44,11 +44,11 @@ void build_get_static_file(HTTPResponse& res, const std::string& file_path)
 	try
 	{
 		res.body.copy_from(file_path);
-		res.headers.push_back("Connection: close");
 		res.status_code = SC_OK;
 		res.headers.push_back("Content-Length: " + num_to_str(res.body.size()));
 		res.headers.push_back("Content-Type: " +
 							  mime_detect_content_type(file_path));
+		res.headers.push_back("Connection: close");
 	}
 	catch (const std::runtime_error& e)
 	{

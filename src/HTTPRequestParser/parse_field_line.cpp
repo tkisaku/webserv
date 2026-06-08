@@ -1,12 +1,6 @@
-#include <errno.h>
-
-#include <stdexcept>
-#include <vector>
-
 #include "HTTPError.hpp"
 #include "HTTPRequestParser.hpp"
 #include "HTTPStatusCode.hpp"
-#include "Logger.hpp"
 #include "utils.hpp"
 
 void HTTPRequestParser::parse_FIELD_LINE_START()

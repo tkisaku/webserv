@@ -1,4 +1,5 @@
 #include "HTTPRequestParser.hpp"
+#include "HTTPError.hpp"
 
 static const char* VERSIONS[] = {"HTTP/1.0", "HTTP/1.1"};
 static const int VERSIONS_COUNT = 2;

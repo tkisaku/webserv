@@ -32,6 +32,7 @@ src/main.cpp \
 src/MIMEType/MIMEType.cpp \
 src/Poller/Poller.cpp \
 src/Server/ConnectionTable.cpp \
+src/server_core.cpp \
 src/Server/process_state.cpp \
 src/Server/Server.cpp \
 src/utils/copy_file_with_overwrite.cpp \

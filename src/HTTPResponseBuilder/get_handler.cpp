@@ -98,7 +98,7 @@ void build_auto_index(HTTPResponse& res, const std::string& dir_path)
 std::string detect_index_file_path(const std::string& dir_path,
 								   const LocationConf& location)
 {
-	return (dir_path + location.index());
+	return join_path(dir_path, location.index());
 }
 }  // namespace
 

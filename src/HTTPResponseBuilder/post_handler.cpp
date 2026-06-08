@@ -71,7 +71,7 @@ void HTTPResponseBuilder::post_handler(HTTPRequest const& req)
 	std::string root_path = detect_root_path(req.path, *location_);
 	try
 	{
-		if (expect_file(root_path) && detect_cgi(root_path))
+		if (expect_file(root_path) && detect_cgi_(root_path))
 		{
 			Logger::debug() << "path is cgi";
 			step_ = BI_REQUEST_CGI;

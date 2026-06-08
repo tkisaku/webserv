@@ -122,7 +122,7 @@ void HTTPResponseBuilder::get_handler(HTTPRequest const& req)
 	}
 	if (expect_file(root_path))
 	{
-		if (detect_cgi(root_path))
+		if (detect_cgi_(root_path))
 		{
 			Logger::debug() << "path is cgi";
 			step_ = BI_REQUEST_CGI;

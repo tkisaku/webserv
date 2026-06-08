@@ -22,20 +22,21 @@ std::vector<std::string> list_directory_content(const std::string& dir_path)
 {
 	DIR* dirp = opendir(dir_path.c_str());
 	if (!dirp) throw std::runtime_error("opendir() failed");
-	std::vector<std::string> contents;
+	std::vector<std::string> path_entries;
 	while (1)
 	{
 		errno = 0;
 		struct dirent* dirent = readdir(dirp);
 		if (!dirent)
 		{
-			if (!errno) return (contents);
+			if (!errno) break;
 			throw std::runtime_error("readdir() failed " +
 									 std::string(strerror(errno)));
 		}
-		contents.push_back(dirent->d_name);
+		path_entries.push_back(dirent->d_name);
 	}
 	if (closedir(dirp) < 0) throw std::runtime_error("closedir() failed");
+	return path_entries;
 }
 
 void build_get_static_file(HTTPResponse& res, const std::string& file_path)

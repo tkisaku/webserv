@@ -103,7 +103,6 @@ void CgiProcess::launch(Connection* conn, std::string const& interp,
 			if (dup2(fd, STDIN_FILENO) < 0) std::exit(1);
 			close(fd);
 		}
-		// TODO: if it's GET, dup2 /dev/null because of timeout problem
 		if (dup2(stdoutPipe[WRITE], STDOUT_FILENO) < 0) std::exit(1);
 		close(stdoutPipe[WRITE]);
 

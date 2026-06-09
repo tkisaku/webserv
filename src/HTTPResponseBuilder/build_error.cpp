@@ -2,6 +2,7 @@
 #include "HTTPResponseBuilder.hpp"
 #include "HTTPStatusCode.hpp"
 #include "Logger.hpp"
+#include "ServerExcept.hpp"
 #include "utils.hpp"
 
 namespace
@@ -37,7 +38,12 @@ void build_http_error(HTTPResponse& res,
 	catch (const std::runtime_error& e)
 	{
 		Logger::error() << e.what();
-		res.body.append(num_to_str(res.status_code) + default_webserv_err_msg);
+		try {
+					res.body.append(num_to_str(res.status_code) + default_webserv_err_msg);
+		}catch(...)
+		{
+			throw ConnectionError("Cannot modify tmp file for making response message");
+		}
 	}
 	res.headers.push_back("Content-Length: " +
 						  num_to_str<std::size_t>(res.body.size()));

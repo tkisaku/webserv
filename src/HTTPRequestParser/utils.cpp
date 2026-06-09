@@ -39,7 +39,7 @@ bool isPctEncoded(std::string::const_iterator it,
 }
 }  // namespace
 
-int isPchar(std::string::const_iterator it, std::string::const_iterator end)
+int match_path_char(std::string::const_iterator it, std::string::const_iterator end)
 {
 	if (it == end) return false;
 	if (isUnreserved(*it) || isSubDelims(*it) || *it == ':' || *it == '@')
@@ -48,7 +48,7 @@ int isPchar(std::string::const_iterator it, std::string::const_iterator end)
 	return 0;
 }
 
-bool isTchar(unsigned char c)
+bool is_token_char(unsigned char c)
 {
 	return std::isalnum(c) || std::strchr("!#$%&'*+-.^_`|~", c) != NULL;
 }

@@ -22,7 +22,7 @@ bool isAbsolutePath(const std::string& path)
 			continue;
 		}
 
-		int consumed = isPchar(it, path.end());
+		int consumed = match_path_char(it, path.end());
 		if (consumed == 0) return false;
 		it += consumed;
 	}
@@ -40,7 +40,7 @@ bool isQueryStr(const std::string& queryStr)
 			continue;
 		}
 
-		int consumed = isPchar(it, queryStr.end());
+		int consumed = match_path_char(it, queryStr.end());
 		if (consumed == 0) return false;
 		it += consumed;
 	}

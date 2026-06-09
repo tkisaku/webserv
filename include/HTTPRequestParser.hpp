@@ -89,7 +89,7 @@ class HTTPRequestParser
 	size_t content_length_;
 };
 
-int isPchar(std::string::const_iterator it, std::string::const_iterator end);
-bool isTchar(unsigned char c);
+int match_path_char(std::string::const_iterator it, std::string::const_iterator end);
+bool is_token_char(unsigned char c);
 
 #endif

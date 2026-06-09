@@ -35,7 +35,7 @@ void HTTPRequestParser::parse_field_line_name_and_colon_()
 	std::string name = tmp_token_.substr(0, colonPos);
 	tmp_token_.erase(0, colonPos + sizeof(':'));
 	tmp_name_ = toLower(name);
-	if (!allOf(tmp_name_, isTchar)) throw HTTPError(SC_BAD_REQUEST);
+	if (!allOf(tmp_name_, is_token_char)) throw HTTPError(SC_BAD_REQUEST);
 	phase_ = PS_FIELD_LINE_VALUE_AND_CRLF;
 }
 

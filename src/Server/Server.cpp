@@ -135,7 +135,7 @@ namespace
 		if (new_fd < 0)
 			return (NULL);
 		const unsigned char* bytes = reinterpret_cast<const unsigned char*>(&new_addr.sin_addr);
-		return (new Connection(new_fd, port_num, ft_inet_ntoa(bytes), conf));
+		return (new Connection(new_fd, port_num, ft_inet_ntoa(bytes), conf.servers().at(port_num)));
 	}
 }
 

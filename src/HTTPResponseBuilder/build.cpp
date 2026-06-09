@@ -26,10 +26,8 @@ void build_redirect(HTTPResponse& res, const LocationConf& location)
 }
 }  // namespace
 
-void HTTPResponseBuilder::build(HTTPRequest const& req, Config const& conf,
-								int port)
-{
-	location_ = detect_location(conf, port, req.path);
+void HTTPResponseBuilder::build(HTTPRequest const& req)
+{location_ = detect_location(server_config_, req.path);
 	// TODO: check whether location_ is NULL or not
 	if (is_redirect(*location_))
 	{

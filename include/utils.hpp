@@ -50,9 +50,6 @@ void copy_file_with_overwrite(const std::string& src_file_path,
 std::basic_string<char>::const_reference last(const std::string& str);
 std::string join_path(const std::string& base, const std::string& child);
 
-
-const ServerConf* detect_server(Config const& conf, int port);
-const LocationConf* detect_location(Config const& conf, int port,
-									std::string const& req_path);
+const LocationConf* detect_location(const ServerConf& server_conf, std::string const& req_path);
 
 #endif

@@ -45,7 +45,7 @@ void build_http_error(HTTPResponse& res,
 }
 }  // namespace
 
-void HTTPResponseBuilder::build_error(const std::map<int, std::string>& error_pages, const ProtcolError& e)
+void HTTPResponseBuilder::build_error(const ProtcolError& e)
 {
 	if (dynamic_cast<const TimeoutError*>(&e))
 		handle_timeout_error(res_, dynamic_cast<const TimeoutError&>(e));
@@ -53,5 +53,5 @@ void HTTPResponseBuilder::build_error(const std::map<int, std::string>& error_pa
 		res_.status_code = dynamic_cast<const HTTPError&>(e).status_code();
 	else
 		throw std::logic_error("unknown Protcol Error throwed");
-	build_http_error(res_, error_pages);
+	build_http_error(res_, server_config_.error_pages());
 }

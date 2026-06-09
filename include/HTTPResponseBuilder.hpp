@@ -40,10 +40,10 @@ class HTTPResponseBuilder
 		BI_PROCESSING_CGI,
 		BI_COMPLETE
 	};
-	HTTPResponseBuilder(HTTPResponse& res, const Config& conf) : cgi_(NULL),  res_(res), config_(conf) {}
+	HTTPResponseBuilder(HTTPResponse& res, const ServerConf& conf) : cgi_(NULL),  res_(res), server_config_(conf) {}
 	~HTTPResponseBuilder();
-	void build(HTTPRequest const& req, int port);
-	void build_error(const std::map<int, std::string>& error_pages, const ProtcolError& e);
+	void build(HTTPRequest const& req);
+	void build_error(const ProtcolError& e);
 	void launch_cgi(Connection* conn);
 	bool read_cgi(Connection* conn);
 	void kill_cgi(Connection* conn);
@@ -64,7 +64,7 @@ class HTTPResponseBuilder
 	std::string interp_;
 	HTTPResponse& res_;
 	private:
-		const Config& config_;
+		const ServerConf& server_config_;
 };
 
 #endif

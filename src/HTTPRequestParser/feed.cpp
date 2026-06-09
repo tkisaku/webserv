@@ -6,16 +6,10 @@
 #include "HTTPStatusCode.hpp"
 #include "utils.hpp"
 
-HTTPRequestParser::PhaseState HTTPRequestParser::feed(const std::string& data, int port)
+HTTPRequestParser::PhaseState HTTPRequestParser::feed(const std::string& data)
 {
 	if (data.empty() && phase_ != PS_COMPLETE) throw HTTPError(SC_BAD_REQUEST);
 	tmp_token_ += data;
-	if(server_conf_ == NULL)
-	{
-		server_conf_ = detect_server(config_, port);
-		if(server_conf_ == NULL)
-		throw std::logic_error("HTTPRequestParser::feed: couldn't find server config");
-	}
 
 	HTTPRequestParser::PhaseState prevPhase;
 	while (phase_ != HTTPRequestParser::PS_COMPLETE)

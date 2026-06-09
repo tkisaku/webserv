@@ -68,20 +68,20 @@ void Server::process_state_(Connection* conn, int fired_fd)
 
 namespace
 {
-	void parse_request(HTTPRequestParser& parser, const std::string& message, int port)
+	void parse_request(HTTPRequestParser& parser, const std::string& message)
 	{
-		parser.feed(message, port);
+		parser.feed(message);
 	}
 
-	void build_response(HTTPResponseBuilder& builder, const HTTPRequest& req, int port)
+	void build_response(HTTPResponseBuilder& builder, const HTTPRequest& req)
 	{
-		builder.build(req, port);
+		builder.build(req);
 	}
 
 	void build_error_response(const Config& conf, Connection* conn, const ProtcolError& e)
 	{
 		const std::map<int, std::string>	error_pages = conf.servers().at(conn->port_number).error_pages();
-		conn->res_builder.build_error(error_pages, e);
+		conn->res_builder.build_error(e);
 	}
 
 	void launch_cgi(Connection* conn, ConnectionsTable& table)
@@ -119,10 +119,10 @@ void Server::process_recieving_request_(Connection* conn)
 		Logger::Indent indent;
 		std::string message = recieve(conn->sock_fd);
 		Logger::debug() << "recieved message:" << escape_crlf(message);
-		parse_request(conn->req_parser, message, conn->port_number);
+		parse_request(conn->req_parser, message);
 		if (!is_parse_complete(conn)) return;
 		Logger::debug() << "parse completed";
-		build_response(conn->res_builder, conn->req, conn->port_number);
+		build_response(conn->res_builder, conn->req);
 		if (is_cgi(conn))
 		{
 			Logger::debug() << "cgi requested";

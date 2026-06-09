@@ -34,6 +34,7 @@ src/Server/ConnectionTable.cpp \
 src/server_core.cpp \
 src/Server/process_state.cpp \
 src/Server/Server.cpp \
+src/utils/all_of.cpp \
 src/utils/copy_file_with_overwrite.cpp \
 src/utils/detect_config.cpp \
 src/utils/escape_crlf.cpp \

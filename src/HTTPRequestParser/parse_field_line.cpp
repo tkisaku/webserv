@@ -19,12 +19,6 @@ void HTTPRequestParser::parse_field_line_start_()
 	}
 }
 
-static bool allOf(const std::string &s, bool (*pred)(unsigned char))
-{
-	for (size_t i = 0; i < s.size(); i++)
-		if (!pred(static_cast<unsigned char>(s[i]))) return false;
-	return true;
-}
 
 void HTTPRequestParser::parse_field_line_name_and_colon_()
 {
@@ -35,7 +29,7 @@ void HTTPRequestParser::parse_field_line_name_and_colon_()
 	std::string name = tmp_token_.substr(0, colonPos);
 	tmp_token_.erase(0, colonPos + sizeof(':'));
 	tmp_name_ = toLower(name);
-	if (!allOf(tmp_name_, is_token_char)) throw HTTPError(SC_BAD_REQUEST);
+	if (!all_of(tmp_name_, is_token_char)) throw HTTPError(SC_BAD_REQUEST);
 	phase_ = PS_FIELD_LINE_VALUE_AND_CRLF;
 }
 

@@ -8,6 +8,7 @@
 #include "strMap.hpp"
 
 std::string toLower(const std::string& input);
+bool all_of(const std::string &s, bool (*pred)(unsigned char));
 std::string escape_crlf(const std::string& str);
 
 void set_normal(StrMap& headers, const std::string& name,

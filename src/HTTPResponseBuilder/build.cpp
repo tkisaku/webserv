@@ -59,7 +59,7 @@ void HTTPResponseBuilder::build(HTTPRequest const& req, Config const& conf,
 								int port)
 {
 	location_ = detect_location(conf, port, req.path);
-	// TODO: check whether location_ is NULL or not
+	if (!location_) throw HTTPError(SC_NOT_FOUND);
 	if (is_redirect(*location_))
 	{
 		build_redirect(res_, *location_);

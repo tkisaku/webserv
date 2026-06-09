@@ -2,8 +2,6 @@
 
 #include <string>
 
-#include "HTTPError.hpp"
-#include "HTTPStatusCode.hpp"
 #include "Logger.hpp"
 #include "Server.hpp"
 #include "ServerExcept.hpp"
@@ -86,11 +84,11 @@ namespace
 		conn->res_builder.build_error(error_pages, e);
 	}
 
-	void launch_cgi(Connection* conn, ConnectionsTable& manager)
+	void launch_cgi(Connection* conn, ConnectionsTable& table)
 	{
 		conn->res_builder.launch_cgi(conn);
 		Logger::debug() << "launched cgi process";
-		manager.add(conn, conn->cgi_read, Poller::READ);
+		table.add(conn, conn->cgi_read, Poller::READ);
 		Logger::debug() << "add cgi pipefd: R:" << conn->cgi_read;
 	}
 

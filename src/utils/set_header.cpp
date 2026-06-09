@@ -1,5 +1,6 @@
 #include <cstring>
 #include <cerrno>
+#include <cstdlib>
 
 #include "HTTPError.hpp"
 #include "Logger.hpp"

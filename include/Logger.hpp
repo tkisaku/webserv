@@ -2,9 +2,6 @@
 #define LOGGER_HPP_
 
 #include <iostream>
-#include <vector>
-
-#include "utils.hpp"
 
 enum LogLevel
 {

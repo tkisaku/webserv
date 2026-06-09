@@ -6,7 +6,7 @@
 #include "HTTPError.hpp"
 #include "Logger.hpp"
 
-bool is_directory(const std::string& path)
+bool expect_directory(const std::string& path)
 {
 	struct stat st;
 

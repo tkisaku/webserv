@@ -13,7 +13,7 @@ class Server
 	public:
 		Server(const Config& config);
 		~Server();
-		void	start(void);
+		void	run(void);
 	private:
 		Server(const Server&);
 		Server &operator=(const Server&);

@@ -1,15 +1,9 @@
 #ifndef HTTP_REQUEST_PARSER_HPP
 #define HTTP_REQUEST_PARSER_HPP
 
-#include <fstream>
-#include <map>
-#include <ostream>
 #include <string>
-#include <vector>
 
-#include "HTTPError.hpp"
 #include "HTTPRequest.hpp"
-#include "HTTPStatusCode.hpp"
 #define CRLF "\r\n"
 
 const size_t CLIENT_MAX_URI_SIZE = 8 * 1024;			// 8KB

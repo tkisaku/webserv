@@ -1,6 +1,3 @@
-#include <iostream>
-#include <vector>
-
 #include "HTTPError.hpp"
 #include "HTTPRequestParser.hpp"
 #include "HTTPStatusCode.hpp"

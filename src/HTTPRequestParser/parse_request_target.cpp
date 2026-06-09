@@ -1,6 +1,5 @@
 #include <cstring>
 #include <stdexcept>
-#include <vector>
 
 #include "HTTPError.hpp"
 #include "HTTPRequestParser.hpp"

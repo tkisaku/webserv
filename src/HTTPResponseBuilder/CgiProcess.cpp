@@ -2,12 +2,17 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
+#include <cstdlib>
 #include <fstream>
+#include <iostream>
 
 #include "Connection.hpp"
 #include "HTTPError.hpp"
 #include "HTTPResponseBuilder.hpp"
 #include "utils.hpp"
+
+namespace
+{
 
 enum
 {
@@ -15,8 +20,6 @@ enum
 	WRITE = 1
 };
 
-namespace
-{
 char** to_envp(std::vector<std::string>& env_str)
 {
 	char** envp = new char*[env_str.size() + 1];
@@ -51,7 +54,7 @@ void create_env(Connection const& conn, std::vector<std::string>& env_str,
 	env_str.push_back("SERVER_NAME=webserve");
 	env_str.push_back("SERVER_PORT=" + num_to_str(conn.port_number));
 	env_str.push_back("GATEWAY_INTERFACE=CGI/1.1");
-	env_str.push_back("SERVER_PROTOCOL=HTTP/1.1");
+	env_str.push_back("SERVER_PROTOCOL=HTTP/1.0");
 	env_str.push_back("REMOTE_ADDR=" + conn.client_ip);
 	env_str.push_back("SERVER_SOFTWARE=webserv/1.0");
 	env_str.push_back("REDIRECT_STATUS=200");
@@ -94,6 +97,7 @@ void CgiProcess::launch(Connection* conn, std::string const& interp,
 			if (dup2(fd, STDIN_FILENO) < 0) std::exit(1);
 			close(fd);
 		}
+		// TODO: if it's GET, dup2 /dev/null because of timeout problem
 		if (dup2(stdoutPipe[WRITE], STDOUT_FILENO) < 0) std::exit(1);
 		close(stdoutPipe[WRITE]);
 
@@ -129,7 +133,7 @@ bool CgiProcess::read(Connection* conn)
 			{
 				cgi_rd_buf_.append(buf, static_cast<size_t>(n));
 			}
-			catch(const std::runtime_error& e)
+			catch (const std::runtime_error& e)
 			{
 				throw HTTPError(SC_BAD_GATEWAY);
 			}
@@ -184,7 +188,7 @@ void parseCgiOutput(TempFile const& cgi_output, HTTPResponse* res,
 			{
 				res->body.append(fs);
 			}
-			catch(const std::runtime_error& e)
+			catch (const std::runtime_error& e)
 			{
 				throw HTTPError(SC_BAD_GATEWAY);
 			}

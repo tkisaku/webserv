@@ -6,9 +6,9 @@
 
 #include "HTTPError.hpp"
 #include "HTTPRequest.hpp"
+#include "HTTPResponseBuilder.hpp"
 #include "Logger.hpp"
 #include "MIMEType.hpp"
-#include "HTTPResponseBuilder.hpp"
 #include "utils.hpp"
 
 namespace
@@ -22,20 +22,21 @@ std::vector<std::string> list_directory_content(const std::string& dir_path)
 {
 	DIR* dirp = opendir(dir_path.c_str());
 	if (!dirp) throw std::runtime_error("opendir() failed");
-	std::vector<std::string> contents;
+	std::vector<std::string> path_entries;
 	while (1)
 	{
 		errno = 0;
 		struct dirent* dirent = readdir(dirp);
 		if (!dirent)
 		{
-			if (!errno) return (contents);
+			if (!errno) break;
 			throw std::runtime_error("readdir() failed " +
 									 std::string(strerror(errno)));
 		}
-		contents.push_back(dirent->d_name);
+		path_entries.push_back(dirent->d_name);
 	}
 	if (closedir(dirp) < 0) throw std::runtime_error("closedir() failed");
+	return path_entries;
 }
 
 void build_get_static_file(HTTPResponse& res, const std::string& file_path)
@@ -43,11 +44,11 @@ void build_get_static_file(HTTPResponse& res, const std::string& file_path)
 	try
 	{
 		res.body.copy_from(file_path);
-		res.headers.push_back("Connection: close");
 		res.status_code = SC_OK;
 		res.headers.push_back("Content-Length: " + num_to_str(res.body.size()));
 		res.headers.push_back("Content-Type: " +
 							  mime_detect_content_type(file_path));
+		res.headers.push_back("Connection: close");
 	}
 	catch (const std::runtime_error& e)
 	{
@@ -98,7 +99,7 @@ void build_auto_index(HTTPResponse& res, const std::string& dir_path)
 std::string detect_index_file_path(const std::string& dir_path,
 								   const LocationConf& location)
 {
-	return (dir_path + location.index());
+	return join_path(dir_path, location.index());
 }
 }  // namespace
 
@@ -108,7 +109,7 @@ std::string detect_root_path(std::string const& path,
 void HTTPResponseBuilder::get_handler(HTTPRequest const& req)
 {
 	std::string root_path = detect_root_path(req.path, *location_);
-	if (is_directory(root_path))
+	if (expect_directory(root_path))
 	{
 		Logger::debug() << "path is derectory";
 		if (is_auto_index(*location_))
@@ -120,9 +121,9 @@ void HTTPResponseBuilder::get_handler(HTTPRequest const& req)
 		}
 		root_path = detect_index_file_path(root_path, *location_);
 	}
-	if (is_file(root_path))
+	if (expect_file(root_path))
 	{
-		if (detect_cgi(root_path))
+		if (detect_cgi_(root_path))
 		{
 			Logger::debug() << "path is cgi";
 			step_ = BI_REQUEST_CGI;

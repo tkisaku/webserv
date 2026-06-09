@@ -2,8 +2,6 @@
 #include <cstring>
 
 #include "HTTPRequestParser.hpp"
-#include "HTTPStatusCode.hpp"
-#include "Logger.hpp"
 
 HTTPRequestParser::ConsumeResult HTTPRequestParser::consumeToken(
 	const std::string &prefix)

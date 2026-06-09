@@ -1,6 +1,7 @@
 #include "MIMEType.hpp"
 
 #include <cctype>
+#include "utils.hpp"
 
 struct MIMEEntry
 {
@@ -33,9 +34,7 @@ std::string mime_detect_content_type(const std::string& file_path)
 		return "application/octet-stream";
 
 	std::string ext = file_path.substr(dot_pos + 1);
-	for (std::size_t i = 0; i < ext.size(); ++i)
-		ext[i] =
-			static_cast<char>(std::tolower(static_cast<unsigned char>(ext[i])));
+	ext = toLower(ext);
 
 	for (const MIMEEntry* it = mime_table; it->extension != NULL; ++it)
 	{

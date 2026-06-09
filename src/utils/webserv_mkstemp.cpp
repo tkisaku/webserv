@@ -1,5 +1,6 @@
 #include <unistd.h>
 
+#include <stdexcept>
 #include <vector>
 
 #include "utils.hpp"
@@ -14,5 +15,5 @@ const std::string webserv_mkstemp(const std::string& template_str)
 		close(fd);
 		return std::string(tmp_file_path.data());
 	}
-	return "";
+	throw std::runtime_error("webserv_mkstemp failed to make tmp: " + std::string(tmp_file_path.data()));
 }

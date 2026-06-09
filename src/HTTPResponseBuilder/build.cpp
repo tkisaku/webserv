@@ -1,8 +1,8 @@
 #include "Config.hpp"
 #include "HTTPError.hpp"
+#include "HTTPResponseBuilder.hpp"
 #include "HTTPStatusCode.hpp"
 #include "Logger.hpp"
-#include "HTTPResponseBuilder.hpp"
 #include "utils.hpp"
 
 namespace
@@ -12,7 +12,7 @@ typedef std::vector<LocationConf> LocVec;
 typedef LocVec::const_iterator LocationIt;
 
 const LocationConf* detect_location(Config const& conf, int port,
-								   std::string const& req_path)
+									std::string const& req_path)
 {
 	const LocationConf* matched_loc = NULL;
 	try
@@ -56,18 +56,23 @@ void build_redirect(HTTPResponse& res, const LocationConf& location)
 }  // namespace
 
 void HTTPResponseBuilder::build(HTTPRequest const& req, Config const& conf,
-							int port)
+								int port)
 {
 	location_ = detect_location(conf, port, req.path);
+	// TODO: check whether location_ is NULL or not
 	if (is_redirect(*location_))
 	{
 		build_redirect(res_, *location_);
 		step_ = BI_COMPLETE;
+		return;
 	}
+
 	if (!is_method_allowed(location_->methods(), req.method))
 		throw HTTPError(SC_METHOD_NOT_ALLOWED);
+
 	if (req.method == "GET") return get_handler(req);
 	if (req.method == "POST") return post_handler(req);
 	if (req.method == "DELETE") return delete_handler(req);
-	throw HTTPError(SC_INTERNAL_SERVER_ERROR);
+
+	throw HTTPError(SC_NOT_IMPLEMENTED);
 }

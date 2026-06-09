@@ -1,4 +1,6 @@
 #include "JSONParser.hpp"
+#include <sstream>
+#include <algorithm>
 
 
 namespace {

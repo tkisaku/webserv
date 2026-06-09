@@ -54,8 +54,8 @@ static const HTTPStatusCodeSet STATUS_TABLE[] = {
 	{SC_REQUEST_HEADER_FIELDS_TOO_LARGE, "Request header fields too large"},
 
 	// 5xx Server Error
-	{SC_INTERNAL_SERVER_ERROR, "Internal Server Error"}
-	// {SC_NOT_IMPLEMENTED,       "Not Implemented"},
+	{SC_INTERNAL_SERVER_ERROR, "Internal Server Error"},
+	{SC_NOT_IMPLEMENTED,       "Not Implemented"},
 	// {SC_BAD_GATEWAY,           "Bad Gateway"},
 	// {SC_SERVICE_UNAVAILABLE,   "Service Unavailable"},
 	// {SC_GATEWAY_TIMEOUT,       "Gateway Timeout"},

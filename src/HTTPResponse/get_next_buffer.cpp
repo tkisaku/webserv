@@ -34,7 +34,7 @@ std::string HTTPResponse::get_next_buffer()
 	}
 
 	// body
-	static const std::size_t BUF_SIZE = 100;
+	static const std::size_t BUF_SIZE = 4096;
 	char buf[BUF_SIZE];
 	if (!body_ifs_.is_open())
 	{

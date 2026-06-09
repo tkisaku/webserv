@@ -8,7 +8,7 @@
 
 namespace
 {
-bool isAbsolutePath(const std::string& path)
+bool is_absolute_path(const std::string& path)
 {
 	if (path.empty() || path[0] != '/') return false;
 
@@ -29,7 +29,7 @@ bool isAbsolutePath(const std::string& path)
 	return true;
 }
 
-bool isQueryStr(const std::string& queryStr)
+bool is_query_str(const std::string& queryStr)
 {
 	std::string::const_iterator it = queryStr.begin();
 	while (it != queryStr.end())
@@ -67,7 +67,7 @@ void HTTPRequestParser::parse_request_target_and_space_()
 		path = reqTarget.substr(0, questionPos);
 		queryStr = reqTarget.substr(questionPos + 1);
 	}
-	if (!isAbsolutePath(path) || !isQueryStr(queryStr))
+	if (!is_absolute_path(path) || !is_query_str(queryStr))
 		throw HTTPError(SC_BAD_REQUEST);
 
 	tmp_token_.erase(0, sp_pos + 1);

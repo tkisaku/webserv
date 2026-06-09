@@ -7,21 +7,19 @@
 #include "HTTPRequest.hpp"
 #define CRLF "\r\n"
 
-const size_t CLIENT_MAX_URI_SIZE = 8 * 1024;			// 8KB
-const size_t CLIENT_MAX_HEADER_SIZE = 8 * 1024;			// 8KB
-const size_t CLIENT_MAX_BODY_SIZE = 100 * 1024 * 1024;	// 100MB
+// TODO: these values should be reffered to Configuration file value
+const size_t CLIENT_MAX_URI_SIZE = 8 * 1024;	 // 8KB
+const size_t CLIENT_MAX_HEADER_SIZE = 8 * 1024;	 // 8KB
 
-static const std::string	PhaseStateString[] = {
-	"PS_METHOD_AND_SP",
-	"PS_REQUEST_TARGET_AND_SP",
-	"PS_HTTP_VERSION_AND_CRLF",
-	"PS_FIELD_LINE_START",
-	"PS_FIELD_LINE_NAME_AND_COLON",
-	"PS_FIELD_LINE_VALUE_AND_CRLF",
-	"PS_BODY_START",
-	"PS_BODY",
-	"PS_COMPLETE"
-};
+static const std::string PhaseStateString[] = {"PS_METHOD_AND_SP",
+											   "PS_REQUEST_TARGET_AND_SP",
+											   "PS_HTTP_VERSION_AND_CRLF",
+											   "PS_FIELD_LINE_START",
+											   "PS_FIELD_LINE_NAME_AND_COLON",
+											   "PS_FIELD_LINE_VALUE_AND_CRLF",
+											   "PS_BODY_START",
+											   "PS_BODY",
+											   "PS_COMPLETE"};
 
 class HTTPRequestParser
 {
@@ -39,12 +37,20 @@ class HTTPRequestParser
 				  // sufficiently.
 		PS_COMPLETE
 	};
-	
 
-	HTTPRequestParser(HTTPRequest &req);
-	~HTTPRequestParser();
+	HTTPRequestParser(HTTPRequest &req)
+		: req_(req),
+		  phase_(PS_METHOD_AND_SP),
+		  tmp_token_(),
+		  tmp_name_(),
+		  written_header_size_(0),
+		  written_body_size_(0),
+		  content_length_(0)
+	{
+	}
+	~HTTPRequestParser() {};
 
-	PhaseState feed(const std::string &data);
+	PhaseState feed(const std::string &data, const Config &conf, int port);
 	bool is_completed();
 
 	private:
@@ -68,14 +74,16 @@ class HTTPRequestParser
 	void parse_body_();
 
 	HTTPRequest &req_;
-	Config &config_;
+
+	ServerConf const *server_conf_;
+
 	PhaseState phase_;
-	std::string tmp_token_;  // temporary buffer before determination
-	std::string tmp_name_;   // tmp buf for header. ex) Host:
+	std::string tmp_token_;	 // temporary buffer before determination
+	std::string tmp_name_;	 // tmp buf for header. ex) Host:
 
 	// field-line
 	size_t written_header_size_;
-	 
+
 	// body
 	size_t written_body_size_;
 	size_t content_length_;

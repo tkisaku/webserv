@@ -68,9 +68,9 @@ void Server::process_state_(Connection* conn, int fired_fd)
 
 namespace
 {
-	void parse_request(HTTPRequestParser& parser, const std::string& message)
+	void parse_request(HTTPRequestParser& parser, const std::string& message,const Config& conf,int port)
 	{
-		parser.feed(message);
+		parser.feed(message, conf, port);
 	}
 
 	void build_response(HTTPResponseBuilder& builder, const HTTPRequest& req, const Config& conf, int port)
@@ -119,7 +119,7 @@ void Server::process_recieving_request_(Connection* conn)
 		Logger::Indent indent;
 		std::string message = recieve(conn->sock_fd);
 		Logger::debug() << "recieved message:" << escape_crlf(message);
-		parse_request(conn->req_parser, message);
+		parse_request(conn->req_parser, message, config_, conn->port_number);
 		if (!is_parse_complete(conn)) return;
 		Logger::debug() << "parse completed";
 		build_response(conn->res_builder, conn->req, config_, conn->port_number);

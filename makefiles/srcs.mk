@@ -13,7 +13,6 @@ src/HTTPRequestParser/parse_field_line.cpp \
 src/HTTPRequestParser/parse_http_version.cpp \
 src/HTTPRequestParser/parse_method.cpp \
 src/HTTPRequestParser/parse_request_target.cpp \
-src/HTTPRequestParser/parser_ocf.cpp \
 src/HTTPRequestParser/utils.cpp \
 src/HTTPRequest/TempFile.cpp \
 src/HTTPResponseBuilder/build.cpp \
@@ -36,6 +35,7 @@ src/server_core.cpp \
 src/Server/process_state.cpp \
 src/Server/Server.cpp \
 src/utils/copy_file_with_overwrite.cpp \
+src/utils/detect_config.cpp \
 src/utils/escape_crlf.cpp \
 src/utils/expect_directory.cpp \
 src/utils/expect_file.cpp \

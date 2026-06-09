@@ -14,12 +14,7 @@ void HTTPResponseBuilder::launch_cgi(Connection* conn)
 
 bool HTTPResponseBuilder::read_cgi(Connection* conn)
 {
-	if (cgi_->read(conn))
-	{
-		step_ = BI_COMPLETE;
-		return true;
-	}
-	return false;
+	return cgi_->read(conn);
 }
 
 void	HTTPResponseBuilder::kill_cgi(Connection* conn)
@@ -30,4 +25,5 @@ void	HTTPResponseBuilder::kill_cgi(Connection* conn)
 void	HTTPResponseBuilder::build_cgi(HTTPResponse* res)
 {
 	cgi_->build(res);
+	step_ = BI_COMPLETE;
 }

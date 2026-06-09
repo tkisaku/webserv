@@ -91,8 +91,14 @@ void CgiProcess::launch(Connection* conn, std::string const& interp,
 		close(stdoutPipe[READ]);
 		if (conn->req.method == "POST")
 		{
-			int fd;
-			fd = open(conn->req.body.file_path().c_str(), O_RDONLY);
+			int fd = open(conn->req.body.file_path().c_str(), O_RDONLY);
+			if (fd < 0) std::exit(1);
+			if (dup2(fd, STDIN_FILENO) < 0) std::exit(1);
+			close(fd);
+		}
+		else
+		{
+			int fd = open("/dev/null", O_RDONLY);
 			if (fd < 0) std::exit(1);
 			if (dup2(fd, STDIN_FILENO) < 0) std::exit(1);
 			close(fd);

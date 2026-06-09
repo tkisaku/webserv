@@ -38,19 +38,20 @@ class HTTPRequestParser
 		PS_COMPLETE
 	};
 
-	HTTPRequestParser(HTTPRequest &req)
+	HTTPRequestParser(HTTPRequest &req, const Config& conf)
 		: req_(req),
 		  phase_(PS_METHOD_AND_SP),
 		  tmp_token_(),
 		  tmp_name_(),
 		  written_header_size_(0),
 		  written_body_size_(0),
-		  content_length_(0)
+		  content_length_(0),
+		  config_(conf)
 	{
 	}
 	~HTTPRequestParser() {};
 
-	PhaseState feed(const std::string &data, const Config &conf, int port);
+	PhaseState feed(const std::string &data, int port);
 	bool is_completed();
 
 	private:
@@ -87,6 +88,9 @@ class HTTPRequestParser
 	// body
 	size_t written_body_size_;
 	size_t content_length_;
+
+	private:
+		const Config& config_;
 };
 
 int match_path_char(std::string::const_iterator it, std::string::const_iterator end);

@@ -45,8 +45,7 @@ void build_http_error(HTTPResponse& res,
 }
 }  // namespace
 
-void HTTPResponseBuilder::build_error(
-	const std::map<int, std::string>& error_pages, const ProtcolError& e)
+void HTTPResponseBuilder::build_error(const std::map<int, std::string>& error_pages, const ProtcolError& e)
 {
 	if (dynamic_cast<const TimeoutError*>(&e))
 		handle_timeout_error(res_, dynamic_cast<const TimeoutError&>(e));

@@ -94,7 +94,7 @@ namespace
 
 	bool is_parse_complete(Connection* conn)
 	{
-		return (conn->req_parser.isCompleted());
+		return (conn->req_parser.is_completed());
 	}
 
 	bool is_cgi(Connection* conn)

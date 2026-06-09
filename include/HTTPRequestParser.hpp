@@ -3,6 +3,7 @@
 
 #include <string>
 
+#include "Config.hpp"
 #include "HTTPRequest.hpp"
 #define CRLF "\r\n"
 
@@ -44,7 +45,7 @@ class HTTPRequestParser
 	~HTTPRequestParser();
 
 	PhaseState feed(const std::string &data);
-	bool isCompleted();
+	bool is_completed();
 
 	private:
 	enum ConsumeResult
@@ -54,29 +55,30 @@ class HTTPRequestParser
 		INVALID
 	};
 
-	ConsumeResult consumeToken(const std::string &token);
-	void storeField(const std::string &name, const std::string &value);
+	ConsumeResult consume_token_(const std::string &token);
+	void store_field_(const std::string &name, const std::string &value);
 
-	void parse_METHOD_AND_SP();
-	void parse_REQUEST_TARGET_AND_SP();
-	void parse_HTTP_VERSION_AND_CRLF();
-	void parse_FIELD_LINE_START();
-	void parse_FIELD_LINE_NAME_AND_COLON();
-	void parse_FIELD_LINE_VALUE_CRLF();
-	void parse_BODY_START();
-	void parse_BODY();
+	void parse_method_and_space_();
+	void parse_request_target_and_space_();
+	void parse_http_version_and_crlf_();
+	void parse_field_line_start_();
+	void parse_field_line_name_and_colon_();
+	void parse_field_line_value_crlf_();
+	void parse_body_start_();
+	void parse_body_();
 
-	HTTPRequest &req;
-	PhaseState phase;
-	std::string tmpToken;  // temporary buffer before determination
-	std::string tmpName;   // tmp buf for header. ex) Host:
+	HTTPRequest &req_;
+	Config &config_;
+	PhaseState phase_;
+	std::string tmp_token_;  // temporary buffer before determination
+	std::string tmp_name_;   // tmp buf for header. ex) Host:
 
 	// field-line
-	size_t written_header_size;
+	size_t written_header_size_;
 	 
 	// body
-	size_t written_body_size;
-	size_t contentLength;
+	size_t written_body_size_;
+	size_t content_length_;
 };
 
 int isPchar(std::string::const_iterator it, std::string::const_iterator end);

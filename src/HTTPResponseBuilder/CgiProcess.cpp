@@ -165,7 +165,7 @@ void CgiProcess::kill(Connection* conn)
 
 namespace
 {
-void parseCgiOutput(TempFile const& cgi_output, HTTPResponse* res,
+void parse_cgi_output(TempFile const& cgi_output, HTTPResponse* res,
 					StrMap& cgi_headers,
 					std::vector<std::string>& cgi_cookie_headers)
 {
@@ -220,7 +220,7 @@ void parseCgiOutput(TempFile const& cgi_output, HTTPResponse* res,
 					set_content_length(tmp_headers, cgi_content_length, name,
 									   value);
 				}
-				catch (const std::exception& e)
+				catch (const HTTPError& e)
 				{
 					throw HTTPError(SC_BAD_GATEWAY);
 				}
@@ -248,11 +248,12 @@ void set_cgi_headers(HTTPResponse* res, StrMap& cgi_headers,
 	for (std::vector<std::string>::iterator it = cgi_cookie_headers.begin();
 		 it != cgi_cookie_headers.end(); ++it)
 		res->headers.push_back(*it);
+	res->headers.push_back("Connection: close");
 }
 }  // namespace
 
 void CgiProcess::build(HTTPResponse* res)
 {
-	parseCgiOutput(cgi_rd_buf_, res, cgi_headers_, cgi_cookie_headers_);
+	parse_cgi_output(cgi_rd_buf_, res, cgi_headers_, cgi_cookie_headers_);
 	set_cgi_headers(res, cgi_headers_, cgi_cookie_headers_);
 }

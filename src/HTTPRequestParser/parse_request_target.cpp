@@ -8,7 +8,7 @@
 
 namespace
 {
-bool isAbsolutePath(const std::string& path)
+bool is_absolute_path(const std::string& path)
 {
 	if (path.empty() || path[0] != '/') return false;
 
@@ -22,14 +22,14 @@ bool isAbsolutePath(const std::string& path)
 			continue;
 		}
 
-		int consumed = isPchar(it, path.end());
+		int consumed = match_path_char(it, path.end());
 		if (consumed == 0) return false;
 		it += consumed;
 	}
 	return true;
 }
 
-bool isQueryStr(const std::string& queryStr)
+bool is_query_str(const std::string& queryStr)
 {
 	std::string::const_iterator it = queryStr.begin();
 	while (it != queryStr.end())
@@ -40,7 +40,7 @@ bool isQueryStr(const std::string& queryStr)
 			continue;
 		}
 
-		int consumed = isPchar(it, queryStr.end());
+		int consumed = match_path_char(it, queryStr.end());
 		if (consumed == 0) return false;
 		it += consumed;
 	}
@@ -49,14 +49,17 @@ bool isQueryStr(const std::string& queryStr)
 
 }  // namespace
 
-void HTTPRequestParser::parse_REQUEST_TARGET_AND_SP()
+void HTTPRequestParser::parse_request_target_and_space_()
 {
-	if (phase != PS_REQUEST_TARGET_AND_SP) throw HTTPError(SC_INTERNAL_SERVER_ERROR);
-	std::string::size_type sp_pos = tmpToken.find(' ');
+	if (phase_ != PS_REQUEST_TARGET_AND_SP)
+		throw std::logic_error(
+			"HTTPRequestParser::parse_request_target_and_sp_: state has to be "
+			"PS_REQUEST_TARGET_AND_SP");
+	std::string::size_type sp_pos = tmp_token_.find(' ');
 	if (sp_pos == std::string::npos) return;
 	if (sp_pos > CLIENT_MAX_URI_SIZE) throw HTTPError(SC_URI_TOO_LONG);
 
-	std::string reqTarget = tmpToken.substr(0, sp_pos);
+	std::string reqTarget = tmp_token_.substr(0, sp_pos);
 
 	std::string path, queryStr;
 	std::string::size_type questionPos = reqTarget.find('?');
@@ -67,18 +70,18 @@ void HTTPRequestParser::parse_REQUEST_TARGET_AND_SP()
 		path = reqTarget.substr(0, questionPos);
 		queryStr = reqTarget.substr(questionPos + 1);
 	}
-	if (!isAbsolutePath(path) || !isQueryStr(queryStr))
+	if (!is_absolute_path(path) || !is_query_str(queryStr))
 		throw HTTPError(SC_BAD_REQUEST);
 
-	tmpToken.erase(0, sp_pos + 1);
+	tmp_token_.erase(0, sp_pos + 1);
 	try
 	{
-		req.path = normalize_path(path);
+		req_.path = normalize_path(path);
 	}
 	catch (std::invalid_argument& e)
 	{
 		throw HTTPError(SC_BAD_REQUEST);
 	}
-	req.queryStr = queryStr;
-	phase = PS_HTTP_VERSION_AND_CRLF;
+	req_.queryStr = queryStr;
+	phase_ = PS_HTTP_VERSION_AND_CRLF;
 }

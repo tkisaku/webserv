@@ -2,39 +2,10 @@
 #include "HTTPError.hpp"
 #include "HTTPResponseBuilder.hpp"
 #include "HTTPStatusCode.hpp"
-#include "Logger.hpp"
 #include "utils.hpp"
 
 namespace
 {
-// TODO: refactor this later
-typedef std::vector<LocationConf> LocVec;
-typedef LocVec::const_iterator LocationIt;
-
-const LocationConf* detect_location(Config const& conf, int port,
-									std::string const& req_path)
-{
-	const LocationConf* matched_loc = NULL;
-	try
-	{
-		const LocVec& locations = conf.servers().at(port).locations();
-		size_t max_matched = 0;
-		for (LocationIt it = locations.begin(); it != locations.end(); it++)
-		{
-			if (start_with(req_path, it->path()) &&
-				it->path().size() > max_matched)
-			{
-				max_matched = it->path().size();
-				matched_loc = &(*it);
-			}
-		}
-	}
-	catch (const std::exception& e)
-	{
-		Logger::error() << e.what();
-	}
-	return matched_loc;
-}
 
 bool is_redirect(const LocationConf& location)
 {
@@ -55,10 +26,9 @@ void build_redirect(HTTPResponse& res, const LocationConf& location)
 }
 }  // namespace
 
-void HTTPResponseBuilder::build(HTTPRequest const& req, Config const& conf,
-								int port)
+void HTTPResponseBuilder::build(HTTPRequest const& req)
 {
-	location_ = detect_location(conf, port, req.path);
+	location_ = detect_location(server_config_, req.path);
 	// TODO: check whether location_ is NULL or not
 	if (is_redirect(*location_))
 	{

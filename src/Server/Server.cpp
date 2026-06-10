@@ -128,14 +128,14 @@ namespace
 		return (ss.str());
 	}
 
-	Connection*	accept_new_connection(int listen_fd, int port_num)
+	Connection*	accept_new_connection(int listen_fd, int port_num, const Config& conf)
 	{
 		struct sockaddr_in new_addr;
 		int	new_fd = accept_connection_fd(new_addr, listen_fd);
 		if (new_fd < 0)
 			return (NULL);
 		const unsigned char* bytes = reinterpret_cast<const unsigned char*>(&new_addr.sin_addr);
-		return (new Connection(new_fd, port_num, ft_inet_ntoa(bytes)));
+		return (new Connection(new_fd, port_num, ft_inet_ntoa(bytes), conf.servers().at(port_num)));
 	}
 }
 
@@ -166,7 +166,7 @@ void	Server::handle_fired_fd_(int fd)
 	if (it != listen_fd_port_map_.end())
 	{
 		Logger::debug() << "listen socket fired";
-		Connection*	new_conection = accept_new_connection(fd, it->second);
+		Connection*	new_conection = accept_new_connection(fd, it->second, config_);
 		if (!new_conection)
 			return ;
 		connections_table_.add(new_conection, new_conection->sock_fd, Poller::READ);

@@ -1,49 +1,51 @@
 #include <pthread.h>
+#include <stdexcept>
 
 #include "HTTPError.hpp"
 #include "HTTPRequestParser.hpp"
 #include "HTTPStatusCode.hpp"
+#include "utils.hpp"
 
 HTTPRequestParser::PhaseState HTTPRequestParser::feed(const std::string& data)
 {
-	if (data.empty() && phase != PS_COMPLETE) throw HTTPError(SC_BAD_REQUEST);
-	tmpToken += data;
+	if (data.empty() && phase_ != PS_COMPLETE) throw HTTPError(SC_BAD_REQUEST);
+	tmp_token_ += data;
 
 	HTTPRequestParser::PhaseState prevPhase;
-	while (phase != HTTPRequestParser::PS_COMPLETE)
+	while (phase_ != HTTPRequestParser::PS_COMPLETE)
 	{
-		prevPhase = phase;
-		switch (phase)
+		prevPhase = phase_;
+		switch (phase_)
 		{
 			case PS_METHOD_AND_SP:
-				parse_METHOD_AND_SP();
+				parse_method_and_space_();
 				break;
 			case PS_REQUEST_TARGET_AND_SP:
-				parse_REQUEST_TARGET_AND_SP();
+				parse_request_target_and_space_();
 				break;
 			case PS_HTTP_VERSION_AND_CRLF:
-				parse_HTTP_VERSION_AND_CRLF();
+				parse_http_version_and_crlf_();
 				break;
 			case PS_FIELD_LINE_START:  // phase that judge no field line or not
-				parse_FIELD_LINE_START();
+				parse_field_line_start_();
 				break;
 			case PS_FIELD_LINE_NAME_AND_COLON:
-				parse_FIELD_LINE_NAME_AND_COLON();
+				parse_field_line_name_and_colon_();
 				break;
 			case PS_FIELD_LINE_VALUE_AND_CRLF:
-				parse_FIELD_LINE_VALUE_CRLF();
+				parse_field_line_value_crlf_();
 				break;
 			case PS_BODY_START:	 // phase that judge no body or not
-				parse_BODY_START();
+				parse_body_start_();
 				break;
 			case PS_BODY:  // count until Content-Length to determine body is
 						   // fed
-				parse_BODY();
+				parse_body_();
 				break;
 			default:
 				break;
 		}
-		if (phase == prevPhase) break;
+		if (phase_ == prevPhase) break;
 	}
-	return phase;
+	return phase_;
 }

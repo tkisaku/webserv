@@ -22,7 +22,7 @@ static const HTTPStatusCodeSet STATUS_TABLE[] = {
 
 	// 3xx Redirection
 	// {SC_MULTIPLE_CHOICES,    "Multiple Choices"},
-	// {SC_MOVED_PERMANENTLY,   "Moved Permanently"},
+	{SC_MOVED_PERMANENTLY,   "Moved Permanently"},
 	// {SC_FOUND,               "Found"},
 	// {SC_SEE_OTHER,           "See Other"},
 	// {SC_NOT_MODIFIED,        "Not Modified"},
@@ -36,10 +36,10 @@ static const HTTPStatusCodeSet STATUS_TABLE[] = {
 	// {SC_PAYMENT_REQUIRED,    "Payment Required"},
 	{SC_FORBIDDEN,           "Forbidden"},
 	{SC_NOT_FOUND, "Not Found"},
-	// {SC_METHOD_NOT_ALLOWED,  "Method Not Allowed"},
+	{SC_METHOD_NOT_ALLOWED,  "Method Not Allowed"},
 	// {SC_NOT_ACCEPTABLE,      "Not Acceptable"},
 	// {SC_PROXY_AUTH_REQUIRED, "Proxy Authentication Required"},
-	// {SC_REQUEST_TIMEOUT,     "Request Timeout"},
+	{SC_REQUEST_TIMEOUT,     "Request Timeout"},
 	{SC_CONFLICT,            "Conflict"},
 	// {SC_GONE,                "Gone"},
 	// {SC_LENGTH_REQUIRED,     "Length Required"},
@@ -56,9 +56,9 @@ static const HTTPStatusCodeSet STATUS_TABLE[] = {
 	// 5xx Server Error
 	{SC_INTERNAL_SERVER_ERROR, "Internal Server Error"},
 	{SC_NOT_IMPLEMENTED,       "Not Implemented"},
-	// {SC_BAD_GATEWAY,           "Bad Gateway"},
-	// {SC_SERVICE_UNAVAILABLE,   "Service Unavailable"},
-	// {SC_GATEWAY_TIMEOUT,       "Gateway Timeout"},
+	{SC_BAD_GATEWAY,           "Bad Gateway"},
+	{SC_SERVICE_UNAVAILABLE,   "Service Unavailable"},
+	{SC_GATEWAY_TIMEOUT,       "Gateway Timeout"},
 	// {SC_HTTP_VER_NOT_SUPP,     "HTTP Version Not Supported"},
 };
 

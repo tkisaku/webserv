@@ -3,24 +3,23 @@
 
 #include <string>
 
+#include "Config.hpp"
 #include "HTTPRequest.hpp"
 #define CRLF "\r\n"
 
-const size_t CLIENT_MAX_URI_SIZE = 8 * 1024;			// 8KB
-const size_t CLIENT_MAX_HEADER_SIZE = 8 * 1024;			// 8KB
-const size_t CLIENT_MAX_BODY_SIZE = 100 * 1024 * 1024;	// 100MB
+// TODO: these values should be reffered to Configuration file value
+const size_t CLIENT_MAX_URI_SIZE = 8 * 1024;	 // 8KB
+const size_t CLIENT_MAX_HEADER_SIZE = 8 * 1024;	 // 8KB
 
-static const std::string	PhaseStateString[] = {
-	"PS_METHOD_AND_SP",
-	"PS_REQUEST_TARGET_AND_SP",
-	"PS_HTTP_VERSION_AND_CRLF",
-	"PS_FIELD_LINE_START",
-	"PS_FIELD_LINE_NAME_AND_COLON",
-	"PS_FIELD_LINE_VALUE_AND_CRLF",
-	"PS_BODY_START",
-	"PS_BODY",
-	"PS_COMPLETE"
-};
+static const std::string PhaseStateString[] = {"PS_METHOD_AND_SP",
+											   "PS_REQUEST_TARGET_AND_SP",
+											   "PS_HTTP_VERSION_AND_CRLF",
+											   "PS_FIELD_LINE_START",
+											   "PS_FIELD_LINE_NAME_AND_COLON",
+											   "PS_FIELD_LINE_VALUE_AND_CRLF",
+											   "PS_BODY_START",
+											   "PS_BODY",
+											   "PS_COMPLETE"};
 
 class HTTPRequestParser
 {
@@ -38,13 +37,22 @@ class HTTPRequestParser
 				  // sufficiently.
 		PS_COMPLETE
 	};
-	
 
-	HTTPRequestParser(HTTPRequest &req);
-	~HTTPRequestParser();
+	HTTPRequestParser(HTTPRequest &req, const ServerConf& conf)
+		: req_(req),
+		  phase_(PS_METHOD_AND_SP),
+		  tmp_token_(),
+		  tmp_name_(),
+		  written_header_size_(0),
+		  written_body_size_(0),
+		  content_length_(0),
+		  server_config_(conf)
+	{
+	}
+	~HTTPRequestParser() {};
 
 	PhaseState feed(const std::string &data);
-	bool isCompleted();
+	bool is_completed();
 
 	private:
 	enum ConsumeResult
@@ -54,32 +62,38 @@ class HTTPRequestParser
 		INVALID
 	};
 
-	ConsumeResult consumeToken(const std::string &token);
-	void storeField(const std::string &name, const std::string &value);
+	ConsumeResult consume_token_(const std::string &token);
+	void store_field_(const std::string &name, const std::string &value);
 
-	void parse_METHOD_AND_SP();
-	void parse_REQUEST_TARGET_AND_SP();
-	void parse_HTTP_VERSION_AND_CRLF();
-	void parse_FIELD_LINE_START();
-	void parse_FIELD_LINE_NAME_AND_COLON();
-	void parse_FIELD_LINE_VALUE_CRLF();
-	void parse_BODY_START();
-	void parse_BODY();
+	void parse_method_and_space_();
+	void parse_request_target_and_space_();
+	void parse_http_version_and_crlf_();
+	void parse_field_line_start_();
+	void parse_field_line_name_and_colon_();
+	void parse_field_line_value_crlf_();
+	void parse_body_start_();
+	void parse_body_();
 
-	HTTPRequest &req;
-	PhaseState phase;
-	std::string tmpToken;  // temporary buffer before determination
-	std::string tmpName;   // tmp buf for header. ex) Host:
+	HTTPRequest &req_;
+
+	ServerConf const *server_conf_;
+
+	PhaseState phase_;
+	std::string tmp_token_;	 // temporary buffer before determination
+	std::string tmp_name_;	 // tmp buf for header. ex) Host:
 
 	// field-line
-	size_t written_header_size;
-	 
+	size_t written_header_size_;
+
 	// body
-	size_t written_body_size;
-	size_t contentLength;
+	size_t written_body_size_;
+	size_t content_length_;
+
+	private:
+		const ServerConf& server_config_;
 };
 
-int isPchar(std::string::const_iterator it, std::string::const_iterator end);
-bool isTchar(unsigned char c);
+int match_path_char(std::string::const_iterator it, std::string::const_iterator end);
+bool is_token_char(unsigned char c);
 
 #endif

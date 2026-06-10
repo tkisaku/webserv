@@ -3,10 +3,12 @@
 #include <string>
 #include <vector>
 
+#include "Config.hpp"
 #include "HTTPStatusCode.hpp"
 #include "strMap.hpp"
 
 std::string toLower(const std::string& input);
+bool all_of(const std::string &s, bool (*pred)(unsigned char));
 std::string escape_crlf(const std::string& str);
 
 void set_normal(StrMap& headers, const std::string& name,
@@ -47,5 +49,7 @@ void copy_file_with_overwrite(const std::string& src_file_path,
 							  const std::string& dst_file_path);
 std::basic_string<char>::const_reference last(const std::string& str);
 std::string join_path(const std::string& base, const std::string& child);
+
+const LocationConf* detect_location(const ServerConf& server_conf, std::string const& req_path);
 
 #endif

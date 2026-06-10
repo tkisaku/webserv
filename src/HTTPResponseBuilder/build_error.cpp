@@ -2,6 +2,7 @@
 #include "HTTPResponseBuilder.hpp"
 #include "HTTPStatusCode.hpp"
 #include "Logger.hpp"
+#include "ServerExcept.hpp"
 #include "utils.hpp"
 
 namespace
@@ -37,7 +38,12 @@ void build_http_error(HTTPResponse& res,
 	catch (const std::runtime_error& e)
 	{
 		Logger::error() << e.what();
-		res.body.append(num_to_str(res.status_code) + default_webserv_err_msg);
+		try {
+					res.body.append(num_to_str(res.status_code) + default_webserv_err_msg);
+		}catch(...)
+		{
+			throw ConnectionError("Cannot modify tmp file for making response message");
+		}
 	}
 	res.headers.push_back("Content-Length: " +
 						  num_to_str<std::size_t>(res.body.size()));
@@ -45,8 +51,7 @@ void build_http_error(HTTPResponse& res,
 }
 }  // namespace
 
-void HTTPResponseBuilder::build_error(
-	const std::map<int, std::string>& error_pages, const ProtcolError& e)
+void HTTPResponseBuilder::build_error(const ProtcolError& e)
 {
 	if (dynamic_cast<const TimeoutError*>(&e))
 		handle_timeout_error(res_, dynamic_cast<const TimeoutError&>(e));
@@ -54,5 +59,5 @@ void HTTPResponseBuilder::build_error(
 		res_.status_code = dynamic_cast<const HTTPError&>(e).status_code();
 	else
 		throw std::logic_error("unknown Protcol Error throwed");
-	build_http_error(res_, error_pages);
+	build_http_error(res_, server_config_.error_pages());
 }

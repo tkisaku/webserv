@@ -3,20 +3,20 @@
 
 #include "HTTPRequestParser.hpp"
 
-HTTPRequestParser::ConsumeResult HTTPRequestParser::consumeToken(
+HTTPRequestParser::ConsumeResult HTTPRequestParser::consume_token_(
 	const std::string &prefix)
 {
-	size_t compare_size = std::min(tmpToken.size(), prefix.size());
-	if (tmpToken.compare(0, compare_size, prefix, 0, compare_size) != 0)
+	size_t compare_size = std::min(tmp_token_.size(), prefix.size());
+	if (tmp_token_.compare(0, compare_size, prefix, 0, compare_size) != 0)
 		return INVALID;
-	if (tmpToken.size() < prefix.size()) return NEED_MORE;
-	tmpToken.erase(0, prefix.size());
+	if (tmp_token_.size() < prefix.size()) return NEED_MORE;
+	tmp_token_.erase(0, prefix.size());
 	return MACTCHED;
 }
 
-bool HTTPRequestParser::isCompleted()
+bool HTTPRequestParser::is_completed()
 {
-	return phase == PS_COMPLETE;
+	return phase_ == PS_COMPLETE;
 }
 
 namespace
@@ -39,7 +39,7 @@ bool isPctEncoded(std::string::const_iterator it,
 }
 }  // namespace
 
-int isPchar(std::string::const_iterator it, std::string::const_iterator end)
+int match_path_char(std::string::const_iterator it, std::string::const_iterator end)
 {
 	if (it == end) return false;
 	if (isUnreserved(*it) || isSubDelims(*it) || *it == ':' || *it == '@')
@@ -48,7 +48,7 @@ int isPchar(std::string::const_iterator it, std::string::const_iterator end)
 	return 0;
 }
 
-bool isTchar(unsigned char c)
+bool is_token_char(unsigned char c)
 {
 	return std::isalnum(c) || std::strchr("!#$%&'*+-.^_`|~", c) != NULL;
 }

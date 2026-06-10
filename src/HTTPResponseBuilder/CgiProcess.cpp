@@ -50,7 +50,8 @@ void create_env(Connection const& conn, std::vector<std::string>& env_str,
 			env_str.push_back("CONTENT_TYPE=application/octet-stream");
 	}
 	env_str.push_back("SCRIPT_NAME=" + req.path);
-	env_str.push_back("PATH_INFO=");
+	env_str.push_back("PATH_INFO=" + req.path);
+	env_str.push_back("REQUEST_URI=" + req.path + req.queryStr);
 	env_str.push_back("SERVER_NAME=webserve");
 	env_str.push_back("SERVER_PORT=" + num_to_str(conn.port_number));
 	env_str.push_back("GATEWAY_INTERFACE=CGI/1.1");
@@ -166,8 +167,8 @@ void CgiProcess::kill(Connection* conn)
 namespace
 {
 void parse_cgi_output(TempFile const& cgi_output, HTTPResponse* res,
-					StrMap& cgi_headers,
-					std::vector<std::string>& cgi_cookie_headers)
+					  StrMap& cgi_headers,
+					  std::vector<std::string>& cgi_cookie_headers)
 {
 	std::ifstream fs(cgi_output.file_path().c_str());
 	if (!fs) throw HTTPError(SC_BAD_GATEWAY);
@@ -175,24 +176,34 @@ void parse_cgi_output(TempFile const& cgi_output, HTTPResponse* res,
 	StrMap tmp_headers;
 	std::vector<std::string> tmp_cookie_headers;
 	size_t cgi_content_length = 0;
+	std::cerr << "\n\nCGI body\n\n";
 	while (std::getline(fs, line))
 	{
+		std::cerr << line << std::endl;
 		if (!line.empty() && line[line.size() - 1] == '\r')
 			line.erase(line.size() - 1);
 		if (line.empty())
 		{
 			if (!tmp_headers.count("content-type"))
+			{
+				Logger::error() << "NO content-type in CGI RES";
 				throw HTTPError(SC_BAD_GATEWAY);
+			}
 			cgi_headers = tmp_headers;
 			cgi_cookie_headers = tmp_cookie_headers;
 			try
 			{
-				res->body.append(fs);
+				if (fs.eof())
+					res->body.append(fs);
 			}
 			catch (const std::runtime_error& e)
 			{
+				Logger::error() << "Failed to add body to CGI.";
 				throw HTTPError(SC_BAD_GATEWAY);
 			}
+			// std::cerr << "\n\nCGI response body\n\n";
+			// std::ifstream body_fs(res->body.file_path().c_str());
+			// std::cerr << body_fs.rdbuf() << std::endl;
 			if (tmp_headers.count("content-length") &&
 				res->body.size() != cgi_content_length)
 				throw HTTPError(SC_BAD_GATEWAY);
@@ -234,6 +245,7 @@ void parse_cgi_output(TempFile const& cgi_output, HTTPResponse* res,
 			set_normal(tmp_headers, name, value);
 		}
 	}
+	Logger::error() << "NO LF in CGI RES";
 	throw HTTPError(SC_BAD_GATEWAY);
 }
 
@@ -253,7 +265,10 @@ void set_cgi_headers(HTTPResponse* res, StrMap& cgi_headers,
 }  // namespace
 
 void CgiProcess::build(HTTPResponse* res)
+
 {
+	Logger::debug() << "CGI PARSE START";
 	parse_cgi_output(cgi_rd_buf_, res, cgi_headers_, cgi_cookie_headers_);
+	Logger::debug() << "CGI PARSE DONE";
 	set_cgi_headers(res, cgi_headers_, cgi_cookie_headers_);
 }

@@ -121,6 +121,18 @@ void Server::process_recieving_request_(Connection* conn)
 		parse_request(conn->req_parser, message);
 		if (!is_parse_complete(conn)) return;
 		Logger::debug() << "parse completed";
+		{
+			const HTTPRequest& r = conn->req;
+			Logger::debug() << "  method: " << r.method;
+			Logger::debug() << "  path: " << r.path;
+			if (!r.queryStr.empty())
+				Logger::debug() << "  query: " << r.queryStr;
+			Logger::debug() << "  version: " << r.httpVersion;
+			for (StrMap::const_iterator it = r.headers.begin(); it != r.headers.end(); ++it)
+				Logger::debug() << "  header: " << it->first << ": " << it->second;
+			Logger::debug() << "  body size: " << r.body.size();
+		}
+
 		build_response(conn->res_builder, conn->req);
 		if (is_cgi(conn))
 		{

@@ -65,8 +65,8 @@ void create_env(Connection const& conn, std::vector<std::string>& env_str,
 		if (it->first == "content-type" || it->first == "content-length")
 			continue;
 		std::string key = "HTTP_";
-		for (size_t i = 0; i < it->second.size(); i++)
-			key += (it->second[i] == '-') ? '_' : toupper(it->second[i]);
+		for (size_t i = 0; i < it->first.size(); i++)
+			key += (it->first[i] == '-') ? '_' : toupper(it->first[i]);
 		env_str.push_back(key + "=" + it->second);
 	}
 }

@@ -5,7 +5,10 @@
 
 void HTTPRequestParser::parse_method_and_space_()
 {
-	if (phase_ != PS_METHOD_AND_SP) throw HTTPError(SC_INTERNAL_SERVER_ERROR);
+	if (phase_ != PS_METHOD_AND_SP)
+		throw std::logic_error(
+			"HTTPRequestParser::parse_method_and_sp_: state has to be "
+			"PS_METHOD_AND_SP");
 	std::string::size_type sp_pos = tmp_token_.find(' ');
 	if (sp_pos == std::string::npos) return;
 

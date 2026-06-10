@@ -51,7 +51,10 @@ bool is_query_str(const std::string& queryStr)
 
 void HTTPRequestParser::parse_request_target_and_space_()
 {
-	if (phase_ != PS_REQUEST_TARGET_AND_SP) throw HTTPError(SC_INTERNAL_SERVER_ERROR);
+	if (phase_ != PS_REQUEST_TARGET_AND_SP)
+		throw std::logic_error(
+			"HTTPRequestParser::parse_request_target_and_sp_: state has to be "
+			"PS_REQUEST_TARGET_AND_SP");
 	std::string::size_type sp_pos = tmp_token_.find(' ');
 	if (sp_pos == std::string::npos) return;
 	if (sp_pos > CLIENT_MAX_URI_SIZE) throw HTTPError(SC_URI_TOO_LONG);

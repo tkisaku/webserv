@@ -9,7 +9,10 @@
 
 void HTTPRequestParser::parse_body_start_()
 {
-	if (phase_ != PS_BODY_START) throw HTTPError(SC_INTERNAL_SERVER_ERROR);
+	if (phase_ != PS_BODY_START)
+		throw std::logic_error(
+			"HTTPRequestParser::parse_body_start_: state has to be "
+			"PS_BODY_START");
 	if (content_length_ == 0 || req_.method != "POST")
 	{
 		phase_ = PS_COMPLETE;
@@ -22,7 +25,9 @@ void HTTPRequestParser::parse_body_start_()
 
 void HTTPRequestParser::parse_body_()
 {
-	if (phase_ != PS_BODY) throw HTTPError(SC_INTERNAL_SERVER_ERROR);
+	if (phase_ != PS_BODY)
+		throw std::logic_error(
+			"HTTPRequestParser::parse_body_: state has to be PS_BODY");
 
 	size_t remaining_body_size = content_length_ - written_body_size_;
 	size_t write_size = std::min(tmp_token_.size(), remaining_body_size);
@@ -34,7 +39,8 @@ void HTTPRequestParser::parse_body_()
 	}
 	catch (...)
 	{
-		Logger::error() << "HTTPRequestParser::feed: couldn't append into tmp file for body";
+		Logger::error() << "HTTPRequestParser::feed: couldn't append into tmp "
+						   "file for body";
 		throw HTTPError(SC_INTERNAL_SERVER_ERROR);
 	}
 	written_body_size_ += write_size;

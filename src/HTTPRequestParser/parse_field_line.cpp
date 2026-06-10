@@ -5,7 +5,10 @@
 
 void HTTPRequestParser::parse_field_line_start_()
 {
-	if (phase_ != PS_FIELD_LINE_START) throw HTTPError(SC_INTERNAL_SERVER_ERROR);
+	if (phase_ != PS_FIELD_LINE_START)
+		throw std::logic_error(
+			"HTTPRequestParser::parse_field_line_start_: state has to be "
+			"PS_FIELD_LINE_START");
 	switch (consume_token_(CRLF))
 	{
 		case MACTCHED:
@@ -18,7 +21,6 @@ void HTTPRequestParser::parse_field_line_start_()
 			return;
 	}
 }
-
 
 void HTTPRequestParser::parse_field_line_name_and_colon_()
 {
@@ -51,7 +53,7 @@ void HTTPRequestParser::parse_field_line_value_crlf_()
 }
 
 void HTTPRequestParser::store_field_(const std::string &name,
-								   const std::string &value)
+									 const std::string &value)
 {
 	const std::string normalizedName = toLower(name);
 

@@ -76,8 +76,7 @@ int server_core(const std::string& conf_file_path)
 	}
 	catch (std::exception& e)
 	{
-		std::cerr << "Error:webserv:" << e.what() << ":" << strerror(errno)
-				  << std::endl;
+		std::cerr << "Error:webserv:" << e.what() << ":" << std::endl;
 		return (1);
 	}
 }

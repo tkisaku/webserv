@@ -193,8 +193,7 @@ void parse_cgi_output(TempFile const& cgi_output, HTTPResponse* res,
 			cgi_cookie_headers = tmp_cookie_headers;
 			try
 			{
-				if (fs.eof())
-					res->body.append(fs);
+				res->body.append(fs);
 			}
 			catch (const std::runtime_error& e)
 			{

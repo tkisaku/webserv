@@ -99,7 +99,7 @@ void ChunkedBodyParser::parse_chunk_data_and_crlf_()
 		throw HTTPError(SC_INTERNAL_SERVER_ERROR);
 	}
 	phase_ = PS_CHUNK_SIZE_AND_CRLF;
-	tmp_token_.erase(0, crlf_pos + std::string(CRLF).size());
+	tmp_token_.erase(0, crlf_pos + CRLF.size());
 }
 
 void ChunkedBodyParser::parse_trailer_start_()
@@ -111,7 +111,7 @@ void ChunkedBodyParser::parse_trailer_start_()
 	std::string::size_type crlf_pos = tmp_token_.find(CRLF);
 	if (crlf_pos == std::string::npos) return;
 	std::string trailer_value = tmp_token_.substr(0, crlf_pos);
-	if (trailer_value.size() == std::string(CRLF).size())
+	if (trailer_value.size() == CRLF.size())
 	{
 		phase_ = PS_COMPLETE;
 		return;
@@ -122,13 +122,13 @@ void ChunkedBodyParser::parse_trailer_start_()
 // INFO: header won't be appended as intended
 void ChunkedBodyParser::parse_trailer_and_crlf_()
 {
-	if (phase_ != PS_CHUNK_DATA_AND_CRLF)
+	if (phase_ != PS_TRAILER_AND_CRLF)
 		throw std::logic_error(
 			"HTTPRequestParser::parse_chunk_data_and_crlf_: state has to be "
 			"PS_CHUNK_DATA_AND_CRLF");
 	std::string::size_type crlf_pos = tmp_token_.find(CRLF);
 	if (crlf_pos == std::string::npos) return;
-	tmp_token_.erase(0, crlf_pos + std::string(CRLF).size());
+	tmp_token_.erase(0, crlf_pos + CRLF.size());
 	phase_ = PS_TRAILER_START;
 }
 

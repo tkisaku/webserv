@@ -1,10 +1,8 @@
 #include <pthread.h>
-#include <stdexcept>
 
 #include "HTTPError.hpp"
 #include "HTTPRequestParser.hpp"
 #include "HTTPStatusCode.hpp"
-#include "utils.hpp"
 
 HTTPRequestParser::PhaseState HTTPRequestParser::feed(const std::string& data)
 {

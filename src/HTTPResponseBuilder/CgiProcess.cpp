@@ -51,7 +51,11 @@ void create_env(Connection const& conn, std::vector<std::string>& env_str,
 	}
 	env_str.push_back("SCRIPT_NAME=" + req.path);
 	env_str.push_back("PATH_INFO=");
-	env_str.push_back("SERVER_NAME=webserve");
+	StrMap::const_iterator host_it = req.headers.find("host");
+	if (host_it != req.headers.end())
+		env_str.push_back("SERVER_NAME=" + host_it->second);
+	else
+		env_str.push_back("SERVER_NAME=webserve");
 	env_str.push_back("SERVER_PORT=" + num_to_str(conn.port_number));
 	env_str.push_back("GATEWAY_INTERFACE=CGI/1.1");
 	env_str.push_back("SERVER_PROTOCOL=HTTP/1.0");

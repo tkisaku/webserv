@@ -119,6 +119,7 @@ void CgiProcess::launch(Connection* conn, std::string const& interp,
 		char** envp = to_envp(env_str_);
 
 		execve(interp.c_str(), argv, envp);
+		std::cerr << "NO iterp" << std::endl;
 		std::exit(1);
 	}
 	close(stdoutPipe[WRITE]);
@@ -193,7 +194,8 @@ void parse_cgi_output(TempFile const& cgi_output, HTTPResponse* res,
 			cgi_cookie_headers = tmp_cookie_headers;
 			try
 			{
-				res->body.append(fs);
+				if (fs.eof())
+					res->body.append(fs);
 			}
 			catch (const std::runtime_error& e)
 			{

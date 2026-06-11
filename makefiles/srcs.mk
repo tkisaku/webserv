@@ -41,6 +41,7 @@ src/utils/escape_crlf.cpp \
 src/utils/expect_directory.cpp \
 src/utils/expect_file.cpp \
 src/utils/ft_mkstemp.cpp \
+src/utils/is_absolute_path.cpp \
 src/utils/is_ows.cpp \
 src/utils/join_path.cpp \
 src/utils/last.cpp \

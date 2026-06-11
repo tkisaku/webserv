@@ -62,7 +62,7 @@ namespace
 			ss << "bind() failed at port " << port_number << " is not available";
 			throw SystemError(ss.str());
 		}
-		static const std::size_t MAX_PENDING = 5;
+		static const std::size_t MAX_PENDING = 1<<16; // 1<<16 == 65,536
 		if (listen(fd, MAX_PENDING) < 0)
 			throw SystemError("listen() failed");
 		return (fd);

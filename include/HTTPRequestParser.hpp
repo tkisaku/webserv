@@ -5,11 +5,52 @@
 
 #include "Config.hpp"
 #include "HTTPRequest.hpp"
-#define CRLF "\r\n"
+#include "TempFile.hpp"
 
 // TODO: these values should be reffered to Configuration file value
 const size_t CLIENT_MAX_URI_SIZE = 8 * 1024;	 // 8KB
 const size_t CLIENT_MAX_HEADER_SIZE = 8 * 1024;	 // 8KB
+const std::string CRLF = "\r\n";
+
+static const std::string ChunkedPhaseStateString[] = {
+	"PS_CHUNK_SIZE_AND_CRLF", "PS_CHUNK_DATA_AND_CRLF", "PS_TRAILER_START",
+	"PS_TRAILER_AND_CRLF", "PS_COMPLETE"};
+
+class ChunkedBodyParser
+{
+	public:
+	ChunkedBodyParser(TempFile &unchunked_body_)
+		: tmp_token_(""),
+		  phase_(PS_CHUNK_SIZE_AND_CRLF),
+		  tmp_chunk_size_(0),
+		  unchunked_body_(unchunked_body_)
+	{
+	}
+	void feed(const std::string &buf);
+	bool is_completed() const;
+
+	private:
+	enum PhaseState
+	{
+		PS_CHUNK_SIZE_AND_CRLF,
+		PS_CHUNK_DATA_AND_CRLF,
+		PS_TRAILER_START,
+		PS_TRAILER_AND_CRLF,
+		PS_COMPLETE
+	};
+
+	void parse_chunk_size_and_crlf_();
+	void parse_chunk_data_and_crlf_();
+	void parse_trailer_start_();
+	void parse_trailer_and_crlf_();
+
+	// TempFile &body;
+	std::string tmp_token_;
+
+	PhaseState phase_;
+	unsigned long tmp_chunk_size_;
+	TempFile &unchunked_body_;
+};
 
 static const std::string PhaseStateString[] = {"PS_METHOD_AND_SP",
 											   "PS_REQUEST_TARGET_AND_SP",
@@ -35,10 +76,12 @@ class HTTPRequestParser
 		PS_BODY_START,	// phase that judge no body or not
 		PS_BODY,		// count until Content-Length to determine body is fed
 				  // sufficiently.
+		PS_CHUNKED_BODY,  // count until Content-Length to determine body is fed
+		// sufficiently.
 		PS_COMPLETE
 	};
 
-	HTTPRequestParser(HTTPRequest &req, const ServerConf& conf)
+	HTTPRequestParser(HTTPRequest &req, const ServerConf &conf)
 		: req_(req),
 		  phase_(PS_METHOD_AND_SP),
 		  tmp_token_(),
@@ -46,6 +89,7 @@ class HTTPRequestParser
 		  written_header_size_(0),
 		  written_body_size_(0),
 		  content_length_(0),
+		  chunked_body_parser_(req.body),
 		  server_config_(conf)
 	{
 	}
@@ -73,8 +117,10 @@ class HTTPRequestParser
 	void parse_field_line_value_crlf_();
 	void parse_body_start_();
 	void parse_body_();
+	void parse_chunked_body_();
 
 	HTTPRequest &req_;
+
 	PhaseState phase_;
 	std::string tmp_token_;	 // temporary buffer before determination
 	std::string tmp_name_;	 // tmp buf for header. ex) Host:
@@ -86,11 +132,13 @@ class HTTPRequestParser
 	size_t written_body_size_;
 	size_t content_length_;
 
-	private:
-		const ServerConf& server_config_;
+	ChunkedBodyParser chunked_body_parser_;
+
+	const ServerConf &server_config_;
 };
 
-int match_path_char(std::string::const_iterator it, std::string::const_iterator end);
+int match_path_char(std::string::const_iterator it,
+					std::string::const_iterator end);
 bool is_token_char(unsigned char c);
 
 #endif

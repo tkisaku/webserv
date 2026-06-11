@@ -38,11 +38,10 @@ void create_env(Connection const& conn, std::vector<std::string>& env_str,
 	env_str.clear();
 	env_str.push_back("REQUEST_METHOD=" + req.method);
 	env_str.push_back("QUERY_STRING=" + req.queryStr);
-	if (req.method == "POST" && req.headers.count("content-length"))
+	StrMap::const_iterator len_it = req.headers.find("content-length");
+	if (len_it != req.headers.end() && req.method == "POST")
 	{
-		StrMap::const_iterator len_it = req.headers.find("content-length");
-		if (len_it != req.headers.end())
-			env_str.push_back("CONTENT_LENGTH=" + len_it->second);
+		env_str.push_back("CONTENT_LENGTH=" + len_it->second);
 		StrMap::const_iterator type_it = req.headers.find("content-type");
 		if (type_it != req.headers.end())
 			env_str.push_back("CONTENT_TYPE=" + type_it->second);
@@ -51,7 +50,16 @@ void create_env(Connection const& conn, std::vector<std::string>& env_str,
 	}
 	env_str.push_back("SCRIPT_NAME=" + req.path);
 	env_str.push_back("PATH_INFO=");
-	env_str.push_back("SERVER_NAME=webserve");
+	StrMap::const_iterator host_it = req.headers.find("host");
+	if (host_it != req.headers.end())
+	{
+		std::string host = host_it->second;
+		std::string::size_type colon = host.find(':');
+		if (colon != std::string::npos) host = host.substr(0, colon);
+		env_str.push_back("SERVER_NAME=" + host);
+	}
+	else
+		env_str.push_back("SERVER_NAME=webserve");
 	env_str.push_back("SERVER_PORT=" + num_to_str(conn.port_number));
 	env_str.push_back("GATEWAY_INTERFACE=CGI/1.1");
 	env_str.push_back("SERVER_PROTOCOL=HTTP/1.0");
@@ -166,8 +174,8 @@ void CgiProcess::kill(Connection* conn)
 namespace
 {
 void parse_cgi_output(TempFile const& cgi_output, HTTPResponse* res,
-					StrMap& cgi_headers,
-					std::vector<std::string>& cgi_cookie_headers)
+					  StrMap& cgi_headers,
+					  std::vector<std::string>& cgi_cookie_headers)
 {
 	std::ifstream fs(cgi_output.file_path().c_str());
 	if (!fs) throw HTTPError(SC_BAD_GATEWAY);

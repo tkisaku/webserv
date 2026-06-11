@@ -12,6 +12,10 @@ const size_t CLIENT_MAX_URI_SIZE = 8 * 1024;	 // 8KB
 const size_t CLIENT_MAX_HEADER_SIZE = 8 * 1024;	 // 8KB
 const std::string CRLF = "\r\n";
 
+static const std::string ChunkedPhaseStateString[] = {
+	"PS_CHUNK_SIZE_AND_CRLF", "PS_CHUNK_DATA_AND_CRLF", "PS_TRAILER_START",
+	"PS_TRAILER_AND_CRLF", "PS_COMPLETE"};
+
 class ChunkedBodyParser
 {
 	public:

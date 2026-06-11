@@ -3,15 +3,18 @@
 #include "HTTPError.hpp"
 #include "HTTPRequestParser.hpp"
 #include "HTTPStatusCode.hpp"
+#include "Logger.hpp"
 
 HTTPRequestParser::PhaseState HTTPRequestParser::feed(const std::string& data)
 {
+	Logger::Indent indent;
 	if (data.empty() && phase_ != PS_COMPLETE) throw HTTPError(SC_BAD_REQUEST);
 	tmp_token_ += data;
 
 	HTTPRequestParser::PhaseState prevPhase;
 	while (phase_ != HTTPRequestParser::PS_COMPLETE)
 	{
+		Logger::debug() << PhaseStateString[phase_];
 		prevPhase = phase_;
 		switch (phase_)
 		{
@@ -40,7 +43,6 @@ HTTPRequestParser::PhaseState HTTPRequestParser::feed(const std::string& data)
 				parse_body_();
 				break;
 			case PS_CHUNKED_BODY:
-				Logger::debug() << "ChunkedBody PHASE: " << phase_;
 				parse_chunked_body_();
 				break;
 			case PS_COMPLETE:

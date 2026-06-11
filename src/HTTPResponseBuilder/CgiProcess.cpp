@@ -38,11 +38,10 @@ void create_env(Connection const& conn, std::vector<std::string>& env_str,
 	env_str.clear();
 	env_str.push_back("REQUEST_METHOD=" + req.method);
 	env_str.push_back("QUERY_STRING=" + req.queryStr);
-	if (req.method == "POST" && req.headers.count("content-length"))
+	StrMap::const_iterator len_it = req.headers.find("content-length");
+	if (len_it != req.headers.end() && req.method == "POST")
 	{
-		StrMap::const_iterator len_it = req.headers.find("content-length");
-		if (len_it != req.headers.end())
-			env_str.push_back("CONTENT_LENGTH=" + len_it->second);
+		env_str.push_back("CONTENT_LENGTH=" + len_it->second);
 		StrMap::const_iterator type_it = req.headers.find("content-type");
 		if (type_it != req.headers.end())
 			env_str.push_back("CONTENT_TYPE=" + type_it->second);

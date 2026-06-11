@@ -47,7 +47,7 @@ void HTTPRequestParser::parse_field_line_value_crlf_()
 	store_field_(tmp_name_, value);
 
 	tmp_name_ = "";
-	tmp_token_.erase(0, crlf_pos + CRLF.size() - 1);
+	tmp_token_.erase(0, crlf_pos + CRLF.size());
 
 	phase_ = PS_FIELD_LINE_START;
 }

@@ -33,7 +33,6 @@ void HTTPRequestParser::parse_body_start_()
 	}
 	if (is_chunked(req_.headers))
 	{
-		return;
 		phase_ = PS_CHUNKED_BODY;
 		return;
 	}

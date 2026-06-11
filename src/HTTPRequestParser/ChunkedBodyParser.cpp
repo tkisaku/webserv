@@ -111,7 +111,7 @@ void ChunkedBodyParser::parse_trailer_start_()
 	std::string::size_type crlf_pos = tmp_token_.find(CRLF);
 	if (crlf_pos == std::string::npos) return;
 	std::string trailer_value = tmp_token_.substr(0, crlf_pos);
-	if (trailer_value.size() == CRLF.size())
+	if (trailer_value.size() == 0)
 	{
 		phase_ = PS_COMPLETE;
 		return;

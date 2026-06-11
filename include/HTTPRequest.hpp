@@ -1,15 +1,11 @@
 
 #ifndef HTTP_REQUEST_HPP
 #define HTTP_REQUEST_HPP
-#include <map>
-#include <ostream>
 #include <string>
 #include <vector>
 
-#include "HTTPStatusCode.hpp"
-#include "strMap.hpp"
 #include "TempFile.hpp"
-
+#include "strMap.hpp"
 
 struct HTTPRequest
 {

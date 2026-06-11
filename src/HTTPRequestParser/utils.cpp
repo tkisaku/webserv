@@ -14,24 +14,20 @@ HTTPRequestParser::ConsumeResult HTTPRequestParser::consume_token_(
 	return MACTCHED;
 }
 
-bool HTTPRequestParser::is_completed()
-{
-	return phase_ == PS_COMPLETE;
-}
+bool HTTPRequestParser::is_completed() { return phase_ == PS_COMPLETE; }
 
 namespace
 {
-bool isSubDelims(unsigned char c)
+bool is_sub_delims(unsigned char c)
 {
 	return std::strchr("!$&'()*+,;=", c) != NULL;
 }
-bool isUnreserved(unsigned char c)
+bool is_unreserved(unsigned char c)
 {
-	// return std::isalnum(c) || c=='-' || c=='.' || c=='_' || c=='~';
 	return std::isalnum(c) || (std::strchr("-._~", c) != NULL);
 }
-bool isPctEncoded(std::string::const_iterator it,
-				  std::string::const_iterator end)
+bool is_pct_encoded(std::string::const_iterator it,
+					std::string::const_iterator end)
 {
 	if (*it != '%') return false;
 	if (std::distance(it, end) < 3) return false;
@@ -39,12 +35,13 @@ bool isPctEncoded(std::string::const_iterator it,
 }
 }  // namespace
 
-int match_path_char(std::string::const_iterator it, std::string::const_iterator end)
+int match_path_char(std::string::const_iterator it,
+					std::string::const_iterator end)
 {
 	if (it == end) return false;
-	if (isUnreserved(*it) || isSubDelims(*it) || *it == ':' || *it == '@')
+	if (is_unreserved(*it) || is_sub_delims(*it) || *it == ':' || *it == '@')
 		return 1;
-	if (isPctEncoded(it, end)) return 3;
+	if (is_pct_encoded(it, end)) return 3;
 	return 0;
 }
 

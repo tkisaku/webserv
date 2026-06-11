@@ -1,19 +1,20 @@
 #include <pthread.h>
-#include <stdexcept>
 
 #include "HTTPError.hpp"
 #include "HTTPRequestParser.hpp"
 #include "HTTPStatusCode.hpp"
-#include "utils.hpp"
+#include "Logger.hpp"
 
 HTTPRequestParser::PhaseState HTTPRequestParser::feed(const std::string& data)
 {
+	Logger::Indent indent;
 	if (data.empty() && phase_ != PS_COMPLETE) throw HTTPError(SC_BAD_REQUEST);
 	tmp_token_ += data;
 
 	HTTPRequestParser::PhaseState prevPhase;
 	while (phase_ != HTTPRequestParser::PS_COMPLETE)
 	{
+		Logger::debug() << PhaseStateString[phase_];
 		prevPhase = phase_;
 		switch (phase_)
 		{
@@ -38,11 +39,13 @@ HTTPRequestParser::PhaseState HTTPRequestParser::feed(const std::string& data)
 			case PS_BODY_START:	 // phase that judge no body or not
 				parse_body_start_();
 				break;
-			case PS_BODY:  // count until Content-Length to determine body is
-						   // fed
+			case PS_BODY:
 				parse_body_();
 				break;
-			default:
+			case PS_CHUNKED_BODY:
+				parse_chunked_body_();
+				break;
+			case PS_COMPLETE:
 				break;
 		}
 		if (phase_ == prevPhase) break;

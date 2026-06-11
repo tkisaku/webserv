@@ -145,7 +145,10 @@ void LocationConf::set_cgi_(const JSONObject& obj)
 			throw std::invalid_argument("invalid value for cgi");
 		try
 		{
-			cgi_table_.insert(std::make_pair(extention, normalize_path(exe_path->data())));
+			std::string	normalized = normalize_path(exe_path->data());
+			if (!is_absolute_path(normalized))
+				throw std::invalid_argument("invalid value in array of \"cgi\"");
+			cgi_table_.insert(std::make_pair(extention, normalized));
 		}
 		catch (const std::invalid_argument& e)
 		{

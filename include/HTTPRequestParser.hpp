@@ -6,11 +6,11 @@
 #include "Config.hpp"
 #include "HTTPRequest.hpp"
 #include "TempFile.hpp"
-#define CRLF "\r\n"
 
 // TODO: these values should be reffered to Configuration file value
 const size_t CLIENT_MAX_URI_SIZE = 8 * 1024;	 // 8KB
 const size_t CLIENT_MAX_HEADER_SIZE = 8 * 1024;	 // 8KB
+const std::string CRLF = "\r\n";
 
 class ChunkedBodyParser
 {

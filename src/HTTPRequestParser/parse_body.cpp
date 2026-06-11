@@ -35,6 +35,7 @@ void HTTPRequestParser::parse_body_start_()
 	{
 		return;
 		phase_ = PS_CHUNKED_BODY;
+		return;
 	}
 
 	if (content_length_ == 0)

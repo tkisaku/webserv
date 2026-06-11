@@ -36,11 +36,14 @@ HTTPRequestParser::PhaseState HTTPRequestParser::feed(const std::string& data)
 			case PS_BODY_START:	 // phase that judge no body or not
 				parse_body_start_();
 				break;
-			case PS_BODY:  // count until Content-Length to determine body is
-						   // fed
+			case PS_BODY:
 				parse_body_();
 				break;
-			default:
+			case PS_CHUNKED_BODY:
+				Logger::debug() << "ChunkedBody PHASE: " << phase_;
+				parse_chunked_body_();
+				break;
+			case PS_COMPLETE:
 				break;
 		}
 		if (phase_ == prevPhase) break;

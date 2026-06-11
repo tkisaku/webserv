@@ -75,9 +75,6 @@ class HTTPRequestParser
 	void parse_body_();
 
 	HTTPRequest &req_;
-
-	ServerConf const *server_conf_;
-
 	PhaseState phase_;
 	std::string tmp_token_;	 // temporary buffer before determination
 	std::string tmp_name_;	 // tmp buf for header. ex) Host:

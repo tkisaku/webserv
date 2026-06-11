@@ -18,7 +18,7 @@ void HTTPRequestParser::parse_body_start_()
 		phase_ = PS_COMPLETE;
 		return;
 	}
-	if (content_length_ > server_conf_->client_max_body_size())
+	if (content_length_ > server_config_.client_max_body_size())
 		throw HTTPError(SC_CONTENT_TOO_LARGE);
 	phase_ = PS_BODY;
 }
@@ -31,7 +31,7 @@ void HTTPRequestParser::parse_body_()
 
 	size_t remaining_body_size = content_length_ - written_body_size_;
 	size_t write_size = std::min(tmp_token_.size(), remaining_body_size);
-	if (remaining_body_size + write_size > server_conf_->client_max_body_size())
+	if (remaining_body_size + write_size > server_config_.client_max_body_size())
 		throw HTTPError(SC_CONTENT_TOO_LARGE);
 	try
 	{

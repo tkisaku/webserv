@@ -51,5 +51,6 @@ std::basic_string<char>::const_reference last(const std::string& str);
 std::string join_path(const std::string& base, const std::string& child);
 
 const LocationConf* detect_location(const ServerConf& server_conf, std::string const& req_path);
+bool				is_absolute_path(const std::string& path);
 
 #endif

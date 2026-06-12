@@ -125,7 +125,7 @@ void CgiProcess::launch(Connection* conn, std::string const& interp,
 		char** envp = to_envp(env_str_);
 
 		execve(interp.c_str(), argv, envp);
-		std::cerr << "NO iterp" << std::endl;
+		Logger::error() << "execve is failed because interprinter is not found!!";
 		std::exit(1);
 	}
 	close(stdoutPipe[WRITE]);

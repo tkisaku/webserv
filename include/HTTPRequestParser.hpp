@@ -1,6 +1,8 @@
 #ifndef HTTP_REQUEST_PARSER_HPP
 #define HTTP_REQUEST_PARSER_HPP
 
+#include <sys/types.h>
+
 #include <string>
 
 #include "Config.hpp"
@@ -19,11 +21,13 @@ static const std::string ChunkedPhaseStateString[] = {
 class ChunkedBodyParser
 {
 	public:
-	ChunkedBodyParser(TempFile &unchunked_body_)
+	ChunkedBodyParser(TempFile &unchunked_body_, const ServerConf &conf)
 		: tmp_token_(""),
 		  phase_(PS_CHUNK_SIZE_AND_CRLF),
 		  tmp_chunk_size_(0),
-		  unchunked_body_(unchunked_body_)
+		  written_unchunked_body_size_(0),
+		  unchunked_body_(unchunked_body_),
+		  server_config_(conf)
 	{
 	}
 	void feed(const std::string &buf);
@@ -49,7 +53,9 @@ class ChunkedBodyParser
 
 	PhaseState phase_;
 	unsigned long tmp_chunk_size_;
+	size_t written_unchunked_body_size_;
 	TempFile &unchunked_body_;
+	const ServerConf &server_config_;
 };
 
 static const std::string PhaseStateString[] = {"PS_METHOD_AND_SP",
@@ -89,7 +95,7 @@ class HTTPRequestParser
 		  written_header_size_(0),
 		  written_body_size_(0),
 		  content_length_(0),
-		  chunked_body_parser_(req.body),
+		  chunked_body_parser_(req.body, conf),
 		  server_config_(conf)
 	{
 	}

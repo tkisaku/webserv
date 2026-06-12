@@ -92,10 +92,14 @@ void ChunkedBodyParser::parse_chunk_data_and_crlf_()
 
 	std::string data_str = tmp_token_.substr(0, crlf_pos);
 	if (data_str.size() != tmp_chunk_size_) throw HTTPError(SC_BAD_REQUEST);
+	if (server_config_.client_max_body_size() <
+		written_unchunked_body_size_ + data_str.size())
+		throw HTTPError(SC_CONTENT_TOO_LARGE);
 
 	try
 	{
 		unchunked_body_.append(data_str);
+		written_unchunked_body_size_ += data_str.size();
 	}
 	catch (...)
 	{
@@ -134,7 +138,3 @@ void ChunkedBodyParser::parse_trailer_and_crlf_()
 	tmp_token_.erase(0, crlf_pos + CRLF.size());
 	phase_ = PS_TRAILER_START;
 }
-
-// A\r\n
-// 0123456789\r\n
-// \r\n

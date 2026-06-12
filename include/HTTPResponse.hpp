@@ -9,14 +9,18 @@
 #include "Logger.hpp"
 #include "TempFile.hpp"
 
-struct HTTPResponse
+class HTTPResponse
 {
-	HTTPResponse() : status_code(SC_OK) {}
+	public:
+	HTTPResponse() : status_code(SC_OK), is_sent_before_body_(false), body_ifs_() {}
 	HTTPStatusCode status_code;
 	std::vector<std::string> headers;
 	TempFile body;
-	std::string to_str();
 	std::string get_next_buffer(void);
+
+	private:
+	bool is_sent_before_body_;
+	std::ifstream body_ifs_;
 };
 
 #endif

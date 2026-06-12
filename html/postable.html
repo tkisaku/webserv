@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+	<meta charset="UTF-8">
+	<title>webserv</title>
+</head>
+<body>
+	<h1>Hello, webserv!</h1>
+	<p>自作ウェブサーバーでHTMLを表示している</p>
+	<hr>
+	<h2>POSTテスト</h2>
+	<form action="/cgi/post_hello.py" method="POST">
+		<input type="text" name="message" value="hello_webserv">
+		<button type="submit">POST送信</button>
+	</form>
+	<form action="/" method="POST">
+		<input type="text" name="message" value="hello_webserv">
+		<button type="submit">サーバーに保存</button>
+	</form>
+</body>
+</html>

@@ -80,12 +80,14 @@ void HTTPResponseBuilder::post_handler(HTTPRequest const& req)
 	}
 
 	std::string upload_path = detect_upload_path(req.path, *location_);
-	if (upload_path.empty()) throw HTTPError(SC_BAD_REQUEST);
-	if (expect_directory(upload_path))
+	if (!upload_path.empty() && expect_directory(upload_path))
 	{
 		build_upload_file(res_, upload_path, req.body.file_path(), req.headers);
 		step_ = BI_COMPLETE;
 		return;
 	}
-	throw HTTPError(SC_BAD_REQUEST);
+
+	res_.status_code = SC_OK;
+	res_.headers.push_back("Connection: close");
+	step_ = BI_COMPLETE;
 }

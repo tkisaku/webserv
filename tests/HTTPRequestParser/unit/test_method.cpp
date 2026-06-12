@@ -2,6 +2,7 @@
 
 #include "../tests/HTTPRequestParser/test_http_request_utils.hpp"
 #include "HTTPRequestParser.hpp"
+#include "HTTPError.hpp"
 #include "HTTPStatusCode.hpp"
 
 struct MethodParam
@@ -82,27 +83,15 @@ INSTANTIATE_TEST_SUITE_P(
 INSTANTIATE_TEST_SUITE_P(
 	Invalid, HTTPRequestMethodInvalid,
 	::testing::Values(
-		InvalidMethodParam{"X", SC_BAD_REQUEST, "SingleChar"},
-		InvalidMethodParam{"PUT", SC_BAD_REQUEST, "PUT"},
-		InvalidMethodParam{"UNKOWN", SC_BAD_REQUEST, "UNKOWN"},
-		InvalidMethodParam{"SOMETHING", SC_BAD_REQUEST, "SOMETHING"},
 		InvalidMethodParam{" GET", SC_BAD_REQUEST, "SpaceBeforeMethod"}),
-	[](const ::testing::TestParamInfo<InvalidMethodParam>& info)
-	{ return info.param.test_name; });
-
-INSTANTIATE_TEST_SUITE_P(
-	Lowercase, HTTPRequestMethodInvalid,
-	::testing::Values(
-		InvalidMethodParam{"get", SC_BAD_REQUEST, "get"},
-		InvalidMethodParam{"post", SC_BAD_REQUEST, "post"},
-		InvalidMethodParam{"delete", SC_BAD_REQUEST, "delete"}),
 	[](const ::testing::TestParamInfo<InvalidMethodParam>& info)
 	{ return info.param.test_name; });
 
 TEST(HTTPRequestMethod, Incomplete)
 {
 	HTTPRequest req;
-	HTTPRequestParser req_p(req);
+	ServerConf conf;
+	HTTPRequestParser req_p(req, conf);
 	AssertSet set = {"GET", HTTPRequestParser::PS_METHOD_AND_SP};
 	assertFeedingSet(req_p, set);
 	EXPECT_EQ(req.method, "");

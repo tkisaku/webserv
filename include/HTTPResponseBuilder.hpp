@@ -9,8 +9,6 @@
 #include "ServerExcept.hpp"
 #include "strMap.hpp"
 
-const size_t CGI_RD_MAX_SIZE = 100 * 1024 * 1024;	// 100MB
-
 struct Connection;
 
 class CgiProcess

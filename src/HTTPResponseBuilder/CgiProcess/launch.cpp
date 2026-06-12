@@ -3,12 +3,8 @@
 #include <unistd.h>
 
 #include <cstdlib>
-#include <fstream>
-#include <iostream>
 
 #include "Connection.hpp"
-#include "HTTPError.hpp"
-#include "HTTPResponseBuilder.hpp"
 #include "utils.hpp"
 
 namespace
@@ -49,6 +45,9 @@ void create_env(Connection const& conn, std::vector<std::string>& env_str,
 			env_str.push_back("CONTENT_TYPE=application/octet-stream");
 	}
 	env_str.push_back("SCRIPT_NAME=" + req.path);
+	env_str.push_back("PATH_INFO=" + req.path);
+	env_str.push_back("REQUEST_URI=" + req.path + req.queryStr);
+	env_str.push_back("SERVER_NAME=webserve");
 	env_str.push_back("PATH_INFO=");
 	StrMap::const_iterator host_it = req.headers.find("host");
 	if (host_it != req.headers.end())
@@ -73,8 +72,8 @@ void create_env(Connection const& conn, std::vector<std::string>& env_str,
 		if (it->first == "content-type" || it->first == "content-length")
 			continue;
 		std::string key = "HTTP_";
-		for (size_t i = 0; i < it->second.size(); i++)
-			key += (it->second[i] == '-') ? '_' : toupper(it->second[i]);
+		for (size_t i = 0; i < it->first.size(); i++)
+			key += (it->first[i] == '-') ? '_' : toupper(it->first[i]);
 		env_str.push_back(key + "=" + it->second);
 	}
 }
@@ -126,146 +125,11 @@ void CgiProcess::launch(Connection* conn, std::string const& interp,
 		char** envp = to_envp(env_str_);
 
 		execve(interp.c_str(), argv, envp);
+		Logger::error() << "execve is failed because interprinter is not found!!";
 		std::exit(1);
 	}
 	close(stdoutPipe[WRITE]);
 
 	conn->cgi_read = stdoutPipe[READ];
 	fcntl(conn->cgi_read, F_SETFL, O_NONBLOCK);
-}
-
-bool CgiProcess::read(Connection* conn)
-{
-	char buf[4096];
-	while (true)
-	{
-		ssize_t n = ::read(conn->cgi_read, buf, sizeof(buf));
-		if (n > 0)
-		{
-			try
-			{
-				cgi_rd_buf_.append(buf, static_cast<size_t>(n));
-			}
-			catch (const std::runtime_error& e)
-			{
-				throw HTTPError(SC_BAD_GATEWAY);
-			}
-			cgi_rd_size_ += n;
-			if (cgi_rd_size_ > CGI_RD_MAX_SIZE)
-			{
-				Logger::debug() << "deka cgi file";
-				throw HTTPError(SC_BAD_GATEWAY);
-			}
-			continue;
-		}
-		if (n == 0) return true;
-		if (errno == EAGAIN) break;
-		throw HTTPError(SC_BAD_GATEWAY);
-	}
-	return false;
-}
-
-void CgiProcess::kill(Connection* conn)
-{
-	if (waitpid(conn->cgi_pid, 0, WNOHANG) == 0)
-	{
-		::kill(conn->cgi_pid, SIGKILL);
-		waitpid(conn->cgi_pid, 0, 0);
-	}
-	conn->cgi_pid = -1;
-}
-
-namespace
-{
-void parse_cgi_output(TempFile const& cgi_output, HTTPResponse* res,
-					  StrMap& cgi_headers,
-					  std::vector<std::string>& cgi_cookie_headers)
-{
-	std::ifstream fs(cgi_output.file_path().c_str());
-	if (!fs) throw HTTPError(SC_BAD_GATEWAY);
-	std::string line;
-	StrMap tmp_headers;
-	std::vector<std::string> tmp_cookie_headers;
-	size_t cgi_content_length = 0;
-	while (std::getline(fs, line))
-	{
-		if (!line.empty() && line[line.size() - 1] == '\r')
-			line.erase(line.size() - 1);
-		if (line.empty())
-		{
-			if (!tmp_headers.count("content-type"))
-				throw HTTPError(SC_BAD_GATEWAY);
-			cgi_headers = tmp_headers;
-			cgi_cookie_headers = tmp_cookie_headers;
-			try
-			{
-				res->body.append(fs);
-			}
-			catch (const std::runtime_error& e)
-			{
-				throw HTTPError(SC_BAD_GATEWAY);
-			}
-			if (tmp_headers.count("content-length") &&
-				res->body.size() != cgi_content_length)
-				throw HTTPError(SC_BAD_GATEWAY);
-			return;
-		}
-		size_t colon = line.find(':');
-		if (colon != std::string::npos)
-		{
-			std::string name = line.substr(0, colon);
-			remove_prefix(name, is_ows);
-			remove_suffix(name, is_ows);
-			name = toLower(name);
-			std::string value = line.substr(colon + 1);
-			remove_prefix(value, is_ows);
-			remove_suffix(value, is_ows);
-			if (name == "status")
-			{
-				set_status(res->status_code, value);
-				continue;
-			}
-			if (name == "content-length")
-			{
-				try
-				{
-					set_content_length(tmp_headers, cgi_content_length, name,
-									   value);
-				}
-				catch (const HTTPError& e)
-				{
-					throw HTTPError(SC_BAD_GATEWAY);
-				}
-				continue;
-			}
-			if (name == "set-cookie")
-			{
-				set_set_cookie_header(tmp_cookie_headers, name, value);
-				continue;
-			}
-			set_normal_header(tmp_headers, name, value);
-		}
-	}
-	throw HTTPError(SC_BAD_GATEWAY);
-}
-
-void set_cgi_headers(HTTPResponse* res, StrMap& cgi_headers,
-					 std::vector<std::string>& cgi_cookie_headers)
-{
-	if (!cgi_headers.count("content-length"))
-		cgi_headers["content-length"] = num_to_str(res->body.size());
-	for (StrMap::iterator it = cgi_headers.begin(); it != cgi_headers.end();
-		 ++it)
-		res->headers.push_back(it->first + ": " + it->second);
-	for (std::vector<std::string>::iterator it = cgi_cookie_headers.begin();
-		 it != cgi_cookie_headers.end(); ++it)
-		res->headers.push_back(*it);
-	res->headers.push_back("Connection: close");
-}
-}  // namespace
-
-void CgiProcess::build(HTTPResponse* res)
-{
-	parse_cgi_output(cgi_rd_buf_, res, cgi_headers_, cgi_cookie_headers_);
-	set_cgi_headers(res, cgi_headers_, cgi_cookie_headers_);
 }

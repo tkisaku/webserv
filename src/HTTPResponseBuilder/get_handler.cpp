@@ -120,6 +120,7 @@ void HTTPResponseBuilder::get_handler(HTTPRequest const& req)
 			return;
 		}
 		root_path = detect_index_file_path(root_path, *location_);
+		Logger::debug() << "index root path: " << root_path;
 	}
 	if (expect_file(root_path))
 	{

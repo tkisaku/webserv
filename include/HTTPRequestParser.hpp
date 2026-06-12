@@ -1,6 +1,8 @@
 #ifndef HTTP_REQUEST_PARSER_HPP
 #define HTTP_REQUEST_PARSER_HPP
 
+#include <sys/types.h>
+
 #include <string>
 
 #include "Config.hpp"
@@ -19,15 +21,20 @@ static const std::string ChunkedPhaseStateString[] = {
 class ChunkedBodyParser
 {
 	public:
-	ChunkedBodyParser(TempFile &unchunked_body_)
-		: tmp_token_(""),
+	ChunkedBodyParser(TempFile &unchunked_body, const ServerConf &server_conf)
+		: unchunked_body_(unchunked_body),
+		  server_config_(server_conf),
+		  location_conf_(NULL),
+		  tmp_token_(""),
 		  phase_(PS_CHUNK_SIZE_AND_CRLF),
 		  tmp_chunk_size_(0),
-		  unchunked_body_(unchunked_body_)
+		  written_unchunked_body_size_(0)
 	{
 	}
 	void feed(const std::string &buf);
 	bool is_completed() const;
+
+	void set_location_conf(LocationConf const *location);
 
 	private:
 	enum PhaseState
@@ -44,12 +51,15 @@ class ChunkedBodyParser
 	void parse_trailer_start_();
 	void parse_trailer_and_crlf_();
 
-	// TempFile &body;
+	TempFile &unchunked_body_;
+	const ServerConf &server_config_;
+	const LocationConf *location_conf_;
+
 	std::string tmp_token_;
 
 	PhaseState phase_;
 	unsigned long tmp_chunk_size_;
-	TempFile &unchunked_body_;
+	size_t written_unchunked_body_size_;
 };
 
 static const std::string PhaseStateString[] = {"PS_METHOD_AND_SP",
@@ -83,14 +93,15 @@ class HTTPRequestParser
 
 	HTTPRequestParser(HTTPRequest &req, const ServerConf &conf)
 		: req_(req),
+		  server_config_(conf),
+		  location_conf_(NULL),
 		  phase_(PS_METHOD_AND_SP),
 		  tmp_token_(),
 		  tmp_name_(),
 		  written_header_size_(0),
 		  written_body_size_(0),
 		  content_length_(0),
-		  chunked_body_parser_(req.body),
-		  server_config_(conf)
+		  chunked_body_parser_(req.body, conf)
 	{
 	}
 	~HTTPRequestParser() {};
@@ -120,6 +131,8 @@ class HTTPRequestParser
 	void parse_chunked_body_();
 
 	HTTPRequest &req_;
+	const ServerConf &server_config_;
+	const LocationConf *location_conf_;
 
 	PhaseState phase_;
 	std::string tmp_token_;	 // temporary buffer before determination
@@ -133,8 +146,6 @@ class HTTPRequestParser
 	size_t content_length_;
 
 	ChunkedBodyParser chunked_body_parser_;
-
-	const ServerConf &server_config_;
 };
 
 int match_path_char(std::string::const_iterator it,

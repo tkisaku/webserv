@@ -2,6 +2,7 @@
 
 #include "../tests/HTTPRequestParser/test_http_request_utils.hpp"
 #include "HTTPRequestParser.hpp"
+#include "HTTPError.hpp"
 #include "HTTPStatusCode.hpp"
 
 // ── valid cases ──────────────────────────────────────────────────────────────
@@ -130,7 +131,8 @@ TEST_P(HTTPRequestRequestTargetErrorTest, ThrowsError)
 TEST(HTTPRequestRequestTargetLimit, AtLimit)
 {
 	HTTPRequest req;
-	HTTPRequestParser req_p(req);
+	ServerConf conf;
+	HTTPRequestParser req_p(req, conf);
 	advanceTo(req_p, HTTPRequestParser::PS_REQUEST_TARGET_AND_SP);
 
 	const std::string target =
@@ -141,7 +143,8 @@ TEST(HTTPRequestRequestTargetLimit, AtLimit)
 TEST(HTTPRequestRequestTargetLimit, OneOverLimit)
 {
 	HTTPRequest req;
-	HTTPRequestParser req_p(req);
+	ServerConf conf;
+	HTTPRequestParser req_p(req, conf);
 	advanceTo(req_p, HTTPRequestParser::PS_REQUEST_TARGET_AND_SP);
 
 	const std::string target =

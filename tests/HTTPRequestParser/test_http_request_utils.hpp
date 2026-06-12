@@ -3,9 +3,9 @@
 
 #include <gtest/gtest.h>
 
-#include <ostream>
 #include <vector>
 
+#include "Config.hpp"
 #include "HTTPRequest.hpp"
 #include "HTTPRequestParser.hpp"
 
@@ -19,7 +19,8 @@ class HTTPRequestParserBase : public ::testing::Test
 {
 	protected:
 	HTTPRequest req;
-	HTTPRequestParser req_p{req};
+	ServerConf conf;
+	HTTPRequestParser req_p{req, conf};
 };
 
 template <typename T>
@@ -27,7 +28,8 @@ class HTTPRequestParserFixture : public ::testing::TestWithParam<T>
 {
 	protected:
 	HTTPRequest req;
-	HTTPRequestParser req_p{req};
+	ServerConf conf;
+	HTTPRequestParser req_p{req, conf};
 };
 
 void assertFeedingSet(HTTPRequestParser& req_p, const AssertSet& set);

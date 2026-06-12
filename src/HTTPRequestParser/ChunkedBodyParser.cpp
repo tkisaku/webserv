@@ -1,3 +1,4 @@
+#include <bits/types/locale_t.h>
 #include <limits.h>
 
 #include <cstdlib>
@@ -8,6 +9,11 @@
 #include "Logger.hpp"
 
 bool ChunkedBodyParser::is_completed() const { return phase_ == PS_COMPLETE; }
+
+void ChunkedBodyParser::set_location_conf(LocationConf const *location)
+{
+	location_conf_ = location;
+}
 
 void ChunkedBodyParser::feed(const std::string &data)
 {
@@ -87,15 +93,23 @@ void ChunkedBodyParser::parse_chunk_data_and_crlf_()
 		throw std::logic_error(
 			"HTTPRequestParser::parse_ps_data_and_crlf_: state has to be "
 			"PS_DATA_AND_CRLF");
+	if (location_conf_ == NULL)
+		throw std::logic_error(
+			"HTTPRequestParser::parse_ps_data_and_crlf_: location_conf_ has to "
+			"be set HTTPRequestPaser::parse_request_target_and_space_");
 	std::string::size_type crlf_pos = tmp_token_.find(CRLF);
 	if (crlf_pos == std::string::npos) return;
 
 	std::string data_str = tmp_token_.substr(0, crlf_pos);
 	if (data_str.size() != tmp_chunk_size_) throw HTTPError(SC_BAD_REQUEST);
+	if (location_conf_->client_max_body_size() <
+		written_unchunked_body_size_ + data_str.size())
+		throw HTTPError(SC_CONTENT_TOO_LARGE);
 
 	try
 	{
 		unchunked_body_.append(data_str);
+		written_unchunked_body_size_ += data_str.size();
 	}
 	catch (...)
 	{
@@ -134,7 +148,3 @@ void ChunkedBodyParser::parse_trailer_and_crlf_()
 	tmp_token_.erase(0, crlf_pos + CRLF.size());
 	phase_ = PS_TRAILER_START;
 }
-
-// A\r\n
-// 0123456789\r\n
-// \r\n

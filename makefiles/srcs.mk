@@ -18,7 +18,10 @@ src/HTTPRequestParser/utils.cpp \
 src/HTTPRequest/TempFile.cpp \
 src/HTTPResponseBuilder/build.cpp \
 src/HTTPResponseBuilder/build_error.cpp \
-src/HTTPResponseBuilder/CgiProcess.cpp \
+src/HTTPResponseBuilder/CgiProcess/build.cpp \
+src/HTTPResponseBuilder/CgiProcess/kill.cpp \
+src/HTTPResponseBuilder/CgiProcess/launch.cpp \
+src/HTTPResponseBuilder/CgiProcess/read.cpp \
 src/HTTPResponseBuilder/delete_handler.cpp \
 src/HTTPResponseBuilder/detect_cgi.cpp \
 src/HTTPResponseBuilder/detect_path.cpp \

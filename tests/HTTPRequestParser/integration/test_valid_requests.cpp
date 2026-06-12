@@ -17,7 +17,8 @@
 TEST(HTTPRequestIntegration, Basic)
 {
 	HTTPRequest req;
-	HTTPRequestParser req_p(req);
+	ServerConf conf;
+	HTTPRequestParser req_p(req, conf);
 
 	assertFeedingSets(
 		req_p,

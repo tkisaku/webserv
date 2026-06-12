@@ -8,7 +8,8 @@
 #include "JSONValue.hpp"
 #include "HTTPStatusCode.hpp"
 
-# define MAX_CLIENT_MAX_BODY_SIZE (10UL << 20)
+// 200 MiB
+#define MAX_CLIENT_MAX_BODY_SIZE (200UL << 20)
 
 class RedirectConf
 {

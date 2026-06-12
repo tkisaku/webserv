@@ -3,6 +3,7 @@
 #include "TempFile.hpp"
 #include "strMap.hpp"
 #include "utils.hpp"
+
 namespace
 {
 void parse_cgi_output(TempFile const& cgi_output, HTTPResponse* res,
@@ -19,8 +20,7 @@ void parse_cgi_output(TempFile const& cgi_output, HTTPResponse* res,
 	while (std::getline(fs, line))
 	{
 		std::cerr << line << std::endl;
-		if (!line.empty() && line[line.size() - 1] == '\r')
-			line.erase(line.size() - 1);
+		if (!line.empty() && last(line) == '\r') line.erase(line.size() - 1);
 		if (line.empty())
 		{
 			if (!tmp_headers.count("content-type"))

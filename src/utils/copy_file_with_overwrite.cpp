@@ -8,7 +8,8 @@ void copy_stream(std::ofstream &dst, std::ifstream &src, const std::string &ctx)
 	if (!dst)
 		throw std::runtime_error(ctx + ": Failed to open destination file");
 	dst << src.rdbuf();
-	if (src.fail() || !dst) throw std::runtime_error(ctx + ": Failed to copy");
+	if (!src.eof() && (src.fail() || !dst))
+		throw std::runtime_error(ctx + ": Failed to copy");
 }
 
 void copy_file_with_overwrite(const std::string &dst_file_path,

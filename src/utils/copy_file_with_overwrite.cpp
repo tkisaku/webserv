@@ -7,8 +7,12 @@ void copy_stream(std::ofstream &dst, std::ifstream &src, const std::string &ctx)
 	if (!src) throw std::runtime_error(ctx + ": Failed to open source file");
 	if (!dst)
 		throw std::runtime_error(ctx + ": Failed to open destination file");
-	dst << src.rdbuf();
-	if (!src.eof() && (src.fail() || !dst))
+	char buf[8192];
+	while (src.read(buf, sizeof(buf)))
+		dst.write(buf, src.gcount());
+	if (src.gcount() > 0)
+		dst.write(buf, src.gcount());
+	if (src.bad() || !dst)
 		throw std::runtime_error(ctx + ": Failed to copy");
 }
 

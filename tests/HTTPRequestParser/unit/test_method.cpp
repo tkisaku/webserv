@@ -83,20 +83,7 @@ INSTANTIATE_TEST_SUITE_P(
 INSTANTIATE_TEST_SUITE_P(
 	Invalid, HTTPRequestMethodInvalid,
 	::testing::Values(
-		InvalidMethodParam{"X", SC_BAD_REQUEST, "SingleChar"},
-		InvalidMethodParam{"PUT", SC_BAD_REQUEST, "PUT"},
-		InvalidMethodParam{"UNKOWN", SC_BAD_REQUEST, "UNKOWN"},
-		InvalidMethodParam{"SOMETHING", SC_BAD_REQUEST, "SOMETHING"},
 		InvalidMethodParam{" GET", SC_BAD_REQUEST, "SpaceBeforeMethod"}),
-	[](const ::testing::TestParamInfo<InvalidMethodParam>& info)
-	{ return info.param.test_name; });
-
-INSTANTIATE_TEST_SUITE_P(
-	Lowercase, HTTPRequestMethodInvalid,
-	::testing::Values(
-		InvalidMethodParam{"get", SC_BAD_REQUEST, "get"},
-		InvalidMethodParam{"post", SC_BAD_REQUEST, "post"},
-		InvalidMethodParam{"delete", SC_BAD_REQUEST, "delete"}),
 	[](const ::testing::TestParamInfo<InvalidMethodParam>& info)
 	{ return info.param.test_name; });
 

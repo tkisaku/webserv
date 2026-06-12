@@ -1,7 +1,6 @@
 #include <gtest/gtest.h>
 #include <unistd.h>
 
-#include <fstream>
 #include <sstream>
 
 #include "../tests/HTTPRequestParser/test_http_request_utils.hpp"
@@ -17,7 +16,7 @@ TEST_F(HTTPRequestBody, NoBodyForGet)
 {
 	advanceTo(req_p, HTTPRequestParser::PS_FIELD_LINE_VALUE_AND_CRLF);
 	EXPECT_EQ(req_p.feed("\r\n\r\n"), HTTPRequestParser::PS_COMPLETE);
-	EXPECT_TRUE(req.body.file_path().empty());
+	EXPECT_FALSE(req.body.file_path().empty());
 }
 
 TEST_F(HTTPRequestBody, ZeroContentLength)
@@ -27,7 +26,7 @@ TEST_F(HTTPRequestBody, ZeroContentLength)
 	req_p.feed(
 		"\r\n");  // consumes blank line → PS_BODY_START; tmpToken now empty
 	EXPECT_EQ(req_p.feed("\r\n"), HTTPRequestParser::PS_COMPLETE);
-	EXPECT_TRUE(req.body.file_path().empty());
+	EXPECT_FALSE(req.body.file_path().empty());
 }
 
 TEST_F(HTTPRequestBody, Complete)

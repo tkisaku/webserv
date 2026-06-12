@@ -5,6 +5,7 @@
 #include "../tests/HTTPRequestParser/test_http_request_utils.hpp"
 #include "HTTPRequest.hpp"
 #include "HTTPRequestParser.hpp"
+#include "HTTPError.hpp"
 #include "HTTPStatusCode.hpp"
 #include "utils.hpp"
 
@@ -14,7 +15,8 @@
 TEST(HTTPRequestIntegration, Invalid)
 {
 	HTTPRequest req;
-	HTTPRequestParser req_p(req);
+	ServerConf conf;
+	HTTPRequestParser req_p(req, conf);
 
 	assertFeedingSets(
 		req_p, {

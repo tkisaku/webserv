@@ -83,7 +83,8 @@ TEST_F(HTTPRequestBody, TmpFileExistsOnDisk)
 TEST_F(HTTPRequestBody, UniqueTmpPaths)
 {
 	HTTPRequest req2;
-	HTTPRequestParser req_p2(req2);
+	ServerConf conf2;
+	HTTPRequestParser req_p2(req2, conf2);
 
 	advanceToBody(req_p, 3);
 	req_p.feed("aaa");
@@ -99,7 +100,7 @@ TEST_F(HTTPRequestBody, UniqueTmpPaths)
 TEST_F(HTTPRequestBody, ExceedsMaxBodySize)
 {
 	std::ostringstream oss;
-	oss << "POST / HTTP/1.0\r\nContent-Length: " << (CLIENT_MAX_BODY_SIZE + 1)
+	oss << "POST / HTTP/1.0\r\nContent-Length: " << (MAX_CLIENT_MAX_BODY_SIZE + 1)
 		<< "\r\n\r\n";
 	EXPECT_THROW(req_p.feed(oss.str()), HTTPError);
 }

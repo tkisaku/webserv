@@ -54,6 +54,7 @@ class LocationConf
 class ServerConf
 {
 	public:
+		ServerConf(); // INFO: this is for test
 		ServerConf(const JSONObject& obj);
 		const std::set<int>&				listens(void) const { return (listens_); }
 		std::size_t							client_max_body_size(void) const { return (client_max_body_size_); }

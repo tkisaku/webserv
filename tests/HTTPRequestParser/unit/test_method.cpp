@@ -2,6 +2,7 @@
 
 #include "../tests/HTTPRequestParser/test_http_request_utils.hpp"
 #include "HTTPRequestParser.hpp"
+#include "HTTPError.hpp"
 #include "HTTPStatusCode.hpp"
 
 struct MethodParam
@@ -102,7 +103,8 @@ INSTANTIATE_TEST_SUITE_P(
 TEST(HTTPRequestMethod, Incomplete)
 {
 	HTTPRequest req;
-	HTTPRequestParser req_p(req);
+	ServerConf conf;
+	HTTPRequestParser req_p(req, conf);
 	AssertSet set = {"GET", HTTPRequestParser::PS_METHOD_AND_SP};
 	assertFeedingSet(req_p, set);
 	EXPECT_EQ(req.method, "");

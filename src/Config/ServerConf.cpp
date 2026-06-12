@@ -3,6 +3,8 @@
 #include "Config.hpp"
 #include "utils.hpp"
 
+ServerConf::ServerConf() : client_max_body_size_(MAX_CLIENT_MAX_BODY_SIZE) {}
+
 ServerConf::ServerConf(const JSONObject& obj)
 {
 	set_listens_(obj);

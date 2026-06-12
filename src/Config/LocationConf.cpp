@@ -1,6 +1,23 @@
 #include "Config.hpp"
 #include "utils.hpp"
 
+LocationConf::LocationConf(const JSONObject& obj)
+{
+	set_path_(obj);
+	set_methods_(obj);
+	set_root_(obj);
+	set_index_(obj);
+	set_client_max_body_size_(obj);
+	set_upload_store_(obj);
+	set_cgi_(obj);
+	set_redirect_(obj);
+	if (root_.empty() && !redirect_.is_set())
+		throw std::invalid_argument(
+			"Either \"root\" or \"redirect\" must be configured");
+	if (root_.empty() && !redirect_.is_set())
+		throw std::invalid_argument("\"root\" and \"redirect\" cannot coexist");
+}
+
 std::ostream& operator<<(std::ostream& os, const LocationConf& location_conf)
 {
 	os << "{";
@@ -16,6 +33,7 @@ std::ostream& operator<<(std::ostream& os, const LocationConf& location_conf)
 	os << "index:"
 	   << (location_conf.index().empty() ? "null" : location_conf.index())
 	   << ", ";
+	os << "client max body size:" << location_conf.client_max_body_size() << ", ";
 	os << "upload store:"
 	   << (location_conf.upload_store().empty() ? "null"
 												: location_conf.upload_store())
@@ -104,6 +122,21 @@ void LocationConf::set_index_(const JSONObject& obj)
 	{
 		throw std::invalid_argument("invalid value in array of \"index\"");
 	}
+}
+
+void LocationConf::set_client_max_body_size_(const JSONObject& obj)
+{
+	JSONNumber* max_size_number =
+		dynamic_cast<JSONNumber*>(expect_key(obj, "client_max_body_size"));
+	if (!max_size_number)
+		throw std::invalid_argument(
+			"invalid value in \"client_max_body_size\"");
+	double tmp_data = max_size_number->data();
+	if (tmp_data < 0 || !is_integer(tmp_data) ||
+		tmp_data > MAX_CLIENT_MAX_BODY_SIZE)
+		throw std::invalid_argument(
+			"invalid value in \"client_max_body_size\"");
+	client_max_body_size_ = static_cast<std::size_t>(tmp_data);
 }
 
 void LocationConf::set_upload_store_(const JSONObject& obj)

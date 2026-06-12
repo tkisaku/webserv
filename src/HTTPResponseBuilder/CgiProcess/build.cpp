@@ -32,11 +32,11 @@ void parse_cgi_output(TempFile const& cgi_output, HTTPResponse* res,
 			cgi_cookie_headers = tmp_cookie_headers;
 			try
 			{
-				if (fs.eof()) res->body.append(fs);
+				res->body.append(fs);
 			}
 			catch (const std::runtime_error& e)
 			{
-				Logger::error() << "Failed to add body to CGI.";
+				Logger::error() << "Failed to add body to CGI: " << e.what();
 				throw HTTPError(SC_BAD_GATEWAY);
 			}
 			if (tmp_headers.count("content-length") &&

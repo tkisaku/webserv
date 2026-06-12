@@ -64,4 +64,8 @@ void HTTPRequestParser::parse_request_target_and_space_()
 	}
 	req_.queryStr = queryStr;
 	phase_ = PS_HTTP_VERSION_AND_CRLF;
+
+	location_conf_ = detect_location(server_config_, req_.path);
+	if (location_conf_ == NULL) throw HTTPError(SC_NOT_FOUND);
+	chunked_body_parser_.set_location_conf(location_conf_);
 }

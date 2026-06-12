@@ -11,8 +11,8 @@ struct HTTPRequest
 {
 	std::string method;
 	std::string path;
-	std::string queryStr;
-	std::string httpVersion;
+	std::string query_str;
+	std::string http_version;
 
 	StrMap headers;	 // name is going to be stored as lower case
 	std::vector<std::string> setCookieHeaders;

@@ -37,7 +37,7 @@ void create_env(Connection const& conn, std::vector<std::string>& env_str,
 	HTTPRequest const& req = conn.req;
 	env_str.clear();
 	env_str.push_back("REQUEST_METHOD=" + req.method);
-	env_str.push_back("QUERY_STRING=" + req.queryStr);
+	env_str.push_back("QUERY_STRING=" + req.query_str);
 	StrMap::const_iterator len_it = req.headers.find("content-length");
 	if (len_it != req.headers.end() && req.method == "POST")
 	{

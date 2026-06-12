@@ -1,25 +1,19 @@
 
 #ifndef HTTP_REQUEST_HPP
 #define HTTP_REQUEST_HPP
-#include <map>
-#include <ostream>
 #include <string>
-#include <vector>
 
-#include "HTTPStatusCode.hpp"
-#include "strMap.hpp"
 #include "TempFile.hpp"
-
+#include "strMap.hpp"
 
 struct HTTPRequest
 {
 	std::string method;
 	std::string path;
-	std::string queryStr;
-	std::string httpVersion;
+	std::string query_str;
+	std::string http_version;
 
 	StrMap headers;	 // name is going to be stored as lower case
-	std::vector<std::string> setCookieHeaders;
 
 	TempFile body;
 };

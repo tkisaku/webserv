@@ -1,7 +1,7 @@
 #include "Logger.hpp"
 
 LogLevel Logger::current_level_ = INFO_LEVEL;
-std::ostream* Logger::os_ptr_ = &std::cout;
+std::ostream* Logger::os_ptr_ = &std::cerr;
 int Logger::indent_level_ = 0;
 
 Logger::LogStream Logger::debug()

@@ -6,7 +6,7 @@
 #include "HTTPError.hpp"
 #include "Logger.hpp"
 
-bool is_file(std::string const& file_path)
+bool expect_file(std::string const& file_path)
 {
 	struct stat st;
 

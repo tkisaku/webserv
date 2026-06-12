@@ -5,9 +5,7 @@
 # include <string>
 # include <cstring>
 # include <cctype>
-# include <sstream>
 # include <map>
-# include <algorithm>
 # include <vector>
 
 typedef std::string::const_iterator	Iter;

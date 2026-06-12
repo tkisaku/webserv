@@ -5,5 +5,7 @@ webserv
 libs/googletest/
 test_runner
 
+
 __pycache__/*
+**/.venv/
 *.pyc

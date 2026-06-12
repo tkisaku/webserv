@@ -40,11 +40,10 @@ class HTTPResponseBuilder
 		BI_PROCESSING_CGI,
 		BI_COMPLETE
 	};
-	HTTPResponseBuilder(HTTPResponse& res) : cgi_(NULL),  res_(res){}
+	HTTPResponseBuilder(HTTPResponse& res, const ServerConf& conf) : cgi_(NULL),  res_(res), server_config_(conf) {}
 	~HTTPResponseBuilder();
-	void build(HTTPRequest const& req, Config const& conf, int port);
-	void build_error(const std::map<int, std::string>& error_pages,
-					 const ProtcolError& e);
+	void build(HTTPRequest const& req);
+	void build_error(const ProtcolError& e);
 	void launch_cgi(Connection* conn);
 	bool read_cgi(Connection* conn);
 	void kill_cgi(Connection* conn);
@@ -59,11 +58,13 @@ class HTTPResponseBuilder
 	void post_handler(HTTPRequest const& req);
 	void delete_handler(HTTPRequest const& req);
 
-	bool detect_cgi(std::string const& file_path);
+	bool detect_cgi_(std::string const& file_path);
 	CgiProcess* cgi_;
 	std::string cgi_path_;
 	std::string interp_;
 	HTTPResponse& res_;
+	private:
+		const ServerConf& server_config_;
 };
 
 #endif

@@ -1,14 +1,12 @@
 #include <unistd.h>
 
-#include <stdexcept>
 #include <string>
 
 #include "Config.hpp"
 #include "HTTPError.hpp"
 #include "HTTPRequest.hpp"
-#include "HTTPStatusCode.hpp"
 #include "HTTPResponseBuilder.hpp"
-#include "sys/stat.h"
+#include "HTTPStatusCode.hpp"
 #include "utils.hpp"
 
 namespace
@@ -41,32 +39,26 @@ std::string prepare_copy_dst_file_path(const std::string& dir_path,
 	std::string file_name = get_file_name(headers);
 	if (!file_name.empty()) return join_path(dir_path, file_name);
 
-	std::string copy_dst_file;
-	copy_dst_file = webserv_mkstemp(join_path(dir_path, "XXXXX"));
-	if (copy_dst_file.empty())
-	{
-		std::string msg =
-			"HTTPResponseBuilder::post_handler couldn't make tmp file";
-		Logger::error() << msg;
-		throw std::runtime_error(msg);
-	}
-	return copy_dst_file;
+	return webserv_mkstemp(join_path(dir_path, "XXXXX"));
 }
 
-void upload_file(std::string const& dir_path, std::string const& req_body_path,
-			StrMap const& req_headers)
-{
-	std::string copy_dst_file_path =
-		prepare_copy_dst_file_path(dir_path, req_headers);
-
-	copy_file_with_overwrite(copy_dst_file_path, req_body_path);
-}
-
+// Below header is going to give builder filename because filename value is
+// arrounded by double quote
+//  ex) Content-Dispotion: filename="test.txt"
 void build_upload_file(HTTPResponse& res, std::string const& dir_path,
 					   std::string const& req_body_path,
 					   StrMap const& req_headers)
 {
-	upload_file(dir_path, req_body_path, req_headers);
+	try
+	{
+		std::string copy_dst_file_path =
+			prepare_copy_dst_file_path(dir_path, req_headers);
+		copy_file_with_overwrite(copy_dst_file_path, req_body_path);
+	}
+	catch (...)
+	{
+		throw HTTPError(SC_INTERNAL_SERVER_ERROR);
+	}
 	res.status_code = SC_CREATED;
 	res.headers.push_back("Connection: close");
 }
@@ -80,19 +72,26 @@ std::string detect_upload_path(std::string const& path,
 void HTTPResponseBuilder::post_handler(HTTPRequest const& req)
 {
 	std::string root_path = detect_root_path(req.path, *location_);
-	if (is_file(root_path) && detect_cgi(root_path))
+	try
 	{
-		Logger::debug() << "path is cgi";
-		step_ = BI_REQUEST_CGI;
-		return;
+		if (expect_file(root_path) && detect_cgi_(root_path))
+		{
+			Logger::debug() << "path is cgi";
+			step_ = BI_REQUEST_CGI;
+			return;
+		}
 	}
+	catch (...)
+	{
+	}
+
 	std::string upload_path = detect_upload_path(req.path, *location_);
 	if (upload_path.empty()) throw HTTPError(SC_BAD_REQUEST);
-	if (is_directory(upload_path))
+	if (expect_directory(upload_path))
 	{
 		build_upload_file(res_, upload_path, req.body.file_path(), req.headers);
 		step_ = BI_COMPLETE;
 		return;
 	}
-	throw HTTPError(SC_NOT_FOUND);
+	throw HTTPError(SC_BAD_REQUEST);
 }

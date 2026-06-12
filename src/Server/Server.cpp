@@ -62,7 +62,7 @@ namespace
 			ss << "bind() failed at port " << port_number << " is not available";
 			throw SystemError(ss.str());
 		}
-		static const std::size_t MAX_PENDING = 5;
+		static const std::size_t MAX_PENDING = 1<<16; // 1<<16 == 65,536
 		if (listen(fd, MAX_PENDING) < 0)
 			throw SystemError("listen() failed");
 		return (fd);
@@ -105,7 +105,10 @@ namespace
 			unsigned int addr_size = sizeof(new_addr);
 			int new_fd = accept(listen_fd, reinterpret_cast<struct sockaddr*>(&new_addr), &addr_size);
 			if (new_fd < 0) throw std::runtime_error("accept() failed");
-			Logger::debug() << "accept new socket fd:" << new_fd;
+			char ip_str[INET_ADDRSTRLEN];
+			inet_ntop(AF_INET, &(new_addr.sin_addr), ip_str, INET_ADDRSTRLEN);
+			int port = ntohs(new_addr.sin_port);
+			Logger::info() << "accept new client from [" << ip_str << ":" << port << "] (fd: " << new_fd << ")";
 			set_nonblocking(new_fd);
 			Logger::debug() << "set non-blocking";
 			return (new_fd);
@@ -128,22 +131,28 @@ namespace
 		return (ss.str());
 	}
 
-	Connection*	accept_new_connection(int listen_fd, int port_num)
+	Connection*	accept_new_connection(int listen_fd, int port_num, const Config& conf)
 	{
 		struct sockaddr_in new_addr;
 		int	new_fd = accept_connection_fd(new_addr, listen_fd);
 		if (new_fd < 0)
-			return (0);
+			return (NULL);
 		const unsigned char* bytes = reinterpret_cast<const unsigned char*>(&new_addr.sin_addr);
-		return (new Connection(new_fd, port_num, ft_inet_ntoa(bytes)));
+		return (new Connection(new_fd, port_num, ft_inet_ntoa(bytes), conf.servers().at(port_num)));
 	}
 }
 
-void	Server::start(void)
+void	Server::run(void)
 {
-	Logger::debug() << "server start the event loop";
-	for (std::map<int, int>::const_iterator it = listen_fd_port_map_.begin(); it != listen_fd_port_map_.end(); ++it)
-		Logger::debug() << "fd " << it->first << " : port " << it->second;
+	Logger::info() << "server has started";
+	Logger::info() << "avilable ports:";
+	{
+		Logger::Indent	i;
+		for (std::map<int, int>::const_iterator it = listen_fd_port_map_.begin(); it != listen_fd_port_map_.end(); ++it)
+		{
+			Logger::info() << "fd " << it->first << " : port number " << it->second;
+		}
+	}
 	try
 	{
 		while (1)
@@ -166,7 +175,7 @@ void	Server::handle_fired_fd_(int fd)
 	if (it != listen_fd_port_map_.end())
 	{
 		Logger::debug() << "listen socket fired";
-		Connection*	new_conection = accept_new_connection(fd, it->second);
+		Connection*	new_conection = accept_new_connection(fd, it->second, config_);
 		if (!new_conection)
 			return ;
 		connections_table_.add(new_conection, new_conection->sock_fd, Poller::READ);

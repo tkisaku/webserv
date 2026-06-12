@@ -2,47 +2,86 @@
 #include <string.h>
 #include <unistd.h>
 
-#include <iostream>
-
 #include "HTTPError.hpp"
 #include "HTTPRequestParser.hpp"
 #include "HTTPStatusCode.hpp"
 #include "Logger.hpp"
-#include "ServerExcept.hpp"
-#include "utils.hpp"
+#include "strMap.hpp"
 
-void HTTPRequestParser::parse_BODY_START()
+namespace
 {
-	if (phase != PS_BODY_START) throw HTTPError(SC_INTERNAL_SERVER_ERROR);
-	if (contentLength == 0 || req.method != "POST")
+bool is_chunked(const StrMap& headers)
+{
+	StrMap::const_iterator it = headers.find("transfer-encoding");
+	if (it == headers.end()) return false;
+	const std::string& value = it->second;
+	return value.find("chunked") != std::string::npos;
+}
+}  // namespace
+
+void HTTPRequestParser::parse_body_start_()
+{
+	if (phase_ != PS_BODY_START)
+		throw std::logic_error(
+			"HTTPRequestParser::parse_body_start_: state has to be "
+			"PS_BODY_START");
+
+	if (req_.method != "POST")
 	{
-		phase = PS_COMPLETE;
+		phase_ = PS_COMPLETE;
 		return;
 	}
-	if (contentLength > CLIENT_MAX_BODY_SIZE)
+	if (is_chunked(req_.headers))
+	{
+		phase_ = PS_CHUNKED_BODY;
+		return;
+	}
+
+	if (content_length_ == 0)
+	{
+		phase_ = PS_COMPLETE;
+		return;
+	}
+	if (content_length_ > server_config_.client_max_body_size())
 		throw HTTPError(SC_CONTENT_TOO_LARGE);
-	phase = PS_BODY;
+	phase_ = PS_BODY;
 }
 
-void HTTPRequestParser::parse_BODY()
+void HTTPRequestParser::parse_body_()
 {
-	if (phase != PS_BODY) throw HTTPError(SC_INTERNAL_SERVER_ERROR);
+	if (phase_ != PS_BODY)
+		throw std::logic_error(
+			"HTTPRequestParser::parse_body_: state has to be PS_BODY");
 
-	size_t remaining_body_size = contentLength - written_body_size;
-	size_t write_size = std::min(tmpToken.size(), remaining_body_size);
-	if (remaining_body_size + write_size > CLIENT_MAX_BODY_SIZE)
+	size_t remaining_body_size = content_length_ - written_body_size_;
+	size_t write_size = std::min(tmp_token_.size(), remaining_body_size);
+	if (remaining_body_size + write_size >
+		server_config_.client_max_body_size())
 		throw HTTPError(SC_CONTENT_TOO_LARGE);
 	try
 	{
-		req.body.append(tmpToken.c_str(), write_size);
+		req_.body.append(tmp_token_.c_str(), write_size);
 	}
 	catch (...)
 	{
-		Logger::error() << "HTTPRequestParser::feed: couldn't append into tmp file for body";
+		Logger::error() << "HTTPRequestParser::feed: couldn't append into tmp "
+						   "file for body";
 		throw HTTPError(SC_INTERNAL_SERVER_ERROR);
 	}
-	written_body_size += write_size;
-	tmpToken.erase(0, write_size);
-	if (written_body_size < contentLength) return;
-	phase = PS_COMPLETE;
+	written_body_size_ += write_size;
+	tmp_token_.erase(0, write_size);
+	if (written_body_size_ < content_length_) return;
+	phase_ = PS_COMPLETE;
+}
+
+void HTTPRequestParser::parse_chunked_body_()
+{
+	if (phase_ != PS_CHUNKED_BODY)
+		throw std::logic_error(
+			"HTTPRequestParser::parse_chunked_body_: state has to be "
+			"PS_CHUNKED_BODY");
+	chunked_body_parser_.feed(tmp_token_);
+	tmp_token_.erase();
+	if (!chunked_body_parser_.is_completed()) return;
+	phase_ = PS_COMPLETE;
 }

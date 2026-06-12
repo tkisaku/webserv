@@ -2,8 +2,6 @@
 
 #include <string>
 
-#include "HTTPError.hpp"
-#include "HTTPStatusCode.hpp"
 #include "Logger.hpp"
 #include "Server.hpp"
 #include "ServerExcept.hpp"
@@ -75,28 +73,27 @@ namespace
 		parser.feed(message);
 	}
 
-	void build_response(HTTPResponseBuilder& builder, const HTTPRequest& req, const Config& conf, int port)
+	void build_response(HTTPResponseBuilder& builder, const HTTPRequest& req)
 	{
-		builder.build(req, conf, port);
+		builder.build(req);
 	}
 
-	void build_error_response(const Config& conf, Connection* conn, const ProtcolError& e)
+	void build_error_response(Connection* conn, const ProtcolError& e)
 	{
-		const std::map<int, std::string>	error_pages = conf.servers().at(conn->port_number).error_pages();
-		conn->res_builder.build_error(error_pages, e);
+		conn->res_builder.build_error(e);
 	}
 
-	void launch_cgi(Connection* conn, ConnectionsTable& manager)
+	void launch_cgi(Connection* conn, ConnectionsTable& table)
 	{
 		conn->res_builder.launch_cgi(conn);
 		Logger::debug() << "launched cgi process";
-		manager.add(conn, conn->cgi_read, Poller::READ);
+		table.add(conn, conn->cgi_read, Poller::READ);
 		Logger::debug() << "add cgi pipefd: R:" << conn->cgi_read;
 	}
 
 	bool is_parse_complete(Connection* conn)
 	{
-		return (conn->req_parser.isCompleted());
+		return (conn->req_parser.is_completed());
 	}
 
 	bool is_cgi(Connection* conn)
@@ -124,7 +121,7 @@ void Server::process_recieving_request_(Connection* conn)
 		parse_request(conn->req_parser, message);
 		if (!is_parse_complete(conn)) return;
 		Logger::debug() << "parse completed";
-		build_response(conn->res_builder, conn->req, config_, conn->port_number);
+		build_response(conn->res_builder, conn->req);
 		if (is_cgi(conn))
 		{
 			Logger::debug() << "cgi requested";
@@ -137,7 +134,7 @@ void Server::process_recieving_request_(Connection* conn)
 	catch (const ProtcolError& e)
 	{
 		Logger::error() << e.what();
-		build_error_response(config_, conn, e);
+		build_error_response(conn, e);
 	}
 	process_to_SENDING_RESPONSE(conn, poller_);
 }
@@ -175,7 +172,7 @@ void Server::process_reading_cgi_(Connection* conn)
 	{
 		Logger::error() << "CGI read throw " << e.what();
 		close_cgi(connections_table_, conn);
-		build_error_response(config_, conn, e);
+		build_error_response(conn, e);
 	}
 	process_to_SENDING_RESPONSE(conn, poller_);
 }
@@ -206,7 +203,7 @@ void Server::process_sending_response_(Connection* conn)
 		conn->sending_offset = 0;
 		if (conn->sending_buf.empty())
 		{
-			Logger::debug() << "send all_response to client:" << conn->sock_fd;
+			Logger::info() << "Successfully sent response to fd:" << conn->sock_fd;
 			connections_table_.remove(conn->sock_fd);
 			return ;
 		}
@@ -232,7 +229,7 @@ void	Server::process_timeout_connections_(void)
 	{
 		if (is_timeout(it->second, static_cast<double>(TIMEOUT_SEC)))
 		{
-			Logger::debug() << "fd: " << it->first << " is timeout";
+			Logger::warn() << "fd: " << it->first << " is timeout";
 			handle_timeout_connection_(it->second, delete_list);
 		}
 	}
@@ -246,7 +243,7 @@ void	Server::handle_timeout_connection_(Connection* timeout_conn, std::vector<in
 	{
 		case (Connection::RECIEVING_REQUEST):
 			Logger::debug() << "timeout state is RECIEVING_REQUEST";
-			build_error_response(config_, timeout_conn, ClientTimeoutError(TIMEOUT_SEC));
+			build_error_response(timeout_conn, ClientTimeoutError(TIMEOUT_SEC));
 			process_to_SENDING_RESPONSE(timeout_conn, poller_);
 			timeout_conn->last_fired_time = std::time(NULL);
 			break ;
@@ -255,12 +252,13 @@ void	Server::handle_timeout_connection_(Connection* timeout_conn, std::vector<in
 			delete_list.push_back(timeout_conn->cgi_read);
 			timeout_conn->res_builder.kill_cgi(timeout_conn);
 			Logger::debug() << "killed CGI process";
-			build_error_response(config_, timeout_conn, ServerTimeoutError(TIMEOUT_SEC));
+			build_error_response(timeout_conn, ServerTimeoutError(TIMEOUT_SEC));
 			process_to_SENDING_RESPONSE(timeout_conn, poller_);
 			timeout_conn->last_fired_time = std::time(NULL);
 			break ;
 		case (Connection::SENDING_RESPONSE):
 			Logger::debug() << "timeout state is SENDING_RESPONSE";
+			Logger::info() << "connection closed by peer on fd:" << timeout_conn->sock_fd;
 			delete_list.push_back(timeout_conn->sock_fd);
 			break ;
 	}

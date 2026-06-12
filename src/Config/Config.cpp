@@ -1,5 +1,16 @@
 #include "Config.hpp"
 
+namespace {
+	bool are_location_paths_unique(const std::vector<LocationConf>&	locations){
+    std::set<std::string> seen_paths;
+
+		for(std::vector<LocationConf>::const_iterator it = locations.begin(); it != locations.end(); it++)
+			if (!seen_paths.insert(it->path()).second)
+			return false;
+		return true;
+	}
+}
+
 Config::Config(const IJSONValue* conf_json_value)
 :conf_json_value_(conf_json_value)
 {
@@ -23,6 +34,8 @@ Config::Config(const IJSONValue* conf_json_value)
 					throw std::invalid_argument("dupulicatoin of listen port with other servers");
 				servers_.insert(std::make_pair(*it, serv_conf));
 			}
+			if(!are_location_paths_unique(serv_conf.locations()))
+					throw std::invalid_argument("dupulicatoin of location.path within a server");
 		}
 	}
 	catch (...)

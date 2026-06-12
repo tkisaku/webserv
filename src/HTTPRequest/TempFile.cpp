@@ -1,3 +1,5 @@
+#include "TempFile.hpp"
+
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -6,16 +8,12 @@
 #include <stdexcept>
 #include <string>
 
-#include "HTTPError.hpp"
-#include "HTTPRequest.hpp"
 #include "Logger.hpp"
 #include "utils.hpp"
 
 TempFile::TempFile()
 {
 	file_path_ = webserv_mkstemp("/tmp/webserv_XXXXXX");
-	if (file_path_.empty())
-		throw std::runtime_error("temp file couldn't be created, somehow");
 }
 
 TempFile::~TempFile()
@@ -25,17 +23,6 @@ TempFile::~TempFile()
 		Logger::error() << file_path_ << " couldn't be removed on destructor";
 }
 
-namespace
-{
-void copy_stream(std::ofstream &dst, std::ifstream &src, const std::string &ctx)
-{
-	if (!src) throw std::runtime_error(ctx + ": Failed to open source file");
-	if (!dst)
-		throw std::runtime_error(ctx + ": Failed to open destination file");
-	dst << src.rdbuf();
-	if (!dst) throw std::runtime_error(ctx + ": Failed to copy");
-}
-}  // namespace
 
 void TempFile::copy_from(const std::string &src_filename)
 {

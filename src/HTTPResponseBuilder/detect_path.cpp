@@ -5,7 +5,7 @@
 std::string detect_root_path(std::string const& path, LocationConf const& location)
 {
 	std::string	root_path = join_path(location.root(), path);
-	Logger::debug() << root_path;
+	Logger::debug() << "root path: " << root_path;
 	return root_path;
 }
 

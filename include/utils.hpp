@@ -11,9 +11,11 @@ std::string toLower(const std::string& input);
 bool all_of(const std::string &s, bool (*pred)(unsigned char));
 std::string escape_crlf(const std::string& str);
 
-void set_normal(StrMap& headers, const std::string& name,
+void set_normal_header(StrMap& headers, const std::string& name,
 				const std::string& value);
-void set_cookie_header(std::vector<std::string>& cookie_headers,
+void set_cookie_header(StrMap& headers, const std::string& name,
+				const std::string& value);
+void set_set_cookie_header(std::vector<std::string>& cookie_headers,
 					   const std::string& name, const std::string& value);
 void set_content_length(StrMap& headers, size_t& content_length,
 						const std::string& name, const std::string& value);

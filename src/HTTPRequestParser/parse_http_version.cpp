@@ -16,7 +16,7 @@ void HTTPRequestParser::parse_http_version_and_crlf_()
 		switch (consume_token_(std::string(VERSIONS[i]) + CRLF))
 		{
 			case MACTCHED:
-				req_.httpVersion = VERSIONS[0];
+				req_.http_version = VERSIONS[0];
 				phase_ = PS_FIELD_LINE_START;
 				return;
 			case NEED_MORE:

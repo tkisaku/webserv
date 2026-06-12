@@ -62,6 +62,6 @@ void HTTPRequestParser::parse_request_target_and_space_()
 	{
 		throw HTTPError(SC_BAD_REQUEST);
 	}
-	req_.queryStr = queryStr;
+	req_.query_str = queryStr;
 	phase_ = PS_HTTP_VERSION_AND_CRLF;
 }

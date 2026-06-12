@@ -20,7 +20,7 @@ int main(int argc, char* argv[])
 	}
 	catch (...)
 	{
-		std::cerr << "Unknown Error:" << strerror(errno) << std::endl;
+		std::cerr << "Unknown Error"<< std::endl;
 		return (1);
 	}
 }

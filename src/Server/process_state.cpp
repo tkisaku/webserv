@@ -203,7 +203,7 @@ void Server::process_sending_response_(Connection* conn)
 		conn->sending_offset = 0;
 		if (conn->sending_buf.empty())
 		{
-			Logger::debug() << "send all_response to client:" << conn->sock_fd;
+			Logger::info() << "Successfully sent response to fd:" << conn->sock_fd;
 			connections_table_.remove(conn->sock_fd);
 			return ;
 		}
@@ -229,7 +229,7 @@ void	Server::process_timeout_connections_(void)
 	{
 		if (is_timeout(it->second, static_cast<double>(TIMEOUT_SEC)))
 		{
-			Logger::debug() << "fd: " << it->first << " is timeout";
+			Logger::warn() << "fd: " << it->first << " is timeout";
 			handle_timeout_connection_(it->second, delete_list);
 		}
 	}
@@ -258,6 +258,7 @@ void	Server::handle_timeout_connection_(Connection* timeout_conn, std::vector<in
 			break ;
 		case (Connection::SENDING_RESPONSE):
 			Logger::debug() << "timeout state is SENDING_RESPONSE";
+			Logger::info() << "connection closed by peer on fd:" << timeout_conn->sock_fd;
 			delete_list.push_back(timeout_conn->sock_fd);
 			break ;
 	}

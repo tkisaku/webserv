@@ -105,7 +105,10 @@ namespace
 			unsigned int addr_size = sizeof(new_addr);
 			int new_fd = accept(listen_fd, reinterpret_cast<struct sockaddr*>(&new_addr), &addr_size);
 			if (new_fd < 0) throw std::runtime_error("accept() failed");
-			Logger::debug() << "accept new socket fd:" << new_fd;
+			char ip_str[INET_ADDRSTRLEN];
+			inet_ntop(AF_INET, &(new_addr.sin_addr), ip_str, INET_ADDRSTRLEN);
+			int port = ntohs(new_addr.sin_port);
+			Logger::info() << "accept new client from [" << ip_str << ":" << port << "] (fd: " << new_fd << ")";
 			set_nonblocking(new_fd);
 			Logger::debug() << "set non-blocking";
 			return (new_fd);
@@ -141,9 +144,15 @@ namespace
 
 void	Server::run(void)
 {
-	Logger::debug() << "server start the event loop";
-	for (std::map<int, int>::const_iterator it = listen_fd_port_map_.begin(); it != listen_fd_port_map_.end(); ++it)
-		Logger::debug() << "fd " << it->first << " : port " << it->second;
+	Logger::info() << "server has started";
+	Logger::info() << "avilable ports:";
+	{
+		Logger::Indent	i;
+		for (std::map<int, int>::const_iterator it = listen_fd_port_map_.begin(); it != listen_fd_port_map_.end(); ++it)
+		{
+			Logger::info() << "fd " << it->first << " : port number " << it->second;
+		}
+	}
 	try
 	{
 		while (1)

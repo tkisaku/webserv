@@ -28,7 +28,7 @@ void init_log_level_from_env(void)
 		std::cout << "level:" << level_str << std::endl;
 	}
 	else
-		Logger::set_level(DEBUG_LEVEL);
+		Logger::set_level(INFO_LEVEL);
 }
 
 void init_log_output_from_env(void)
@@ -66,11 +66,12 @@ int server_core(const std::string& conf_file_path)
 	{
 		std::ifstream ifs(conf_file_path.c_str());
 		if (!ifs) throw std::runtime_error("file open failed");
-		Logger::debug() << "success to open file" << conf_file_path;
+		Logger::info() << "success to open file" << conf_file_path;
 		Config config(JSONParser()(ifs));
-		Logger::debug() << "Config:" << 	config;
+		Logger::info() << "success to load config";
+		Logger::debug() << "Config:" << config;
 		Server server(config);
-		Logger::debug() << "success to construct server instance";
+		Logger::info() << "success to construct server instance";
 		server.run();
 		return (0);
 	}

@@ -80,6 +80,7 @@ void HTTPRequestParser::parse_chunked_body_()
 		throw std::logic_error(
 			"HTTPRequestParser::parse_chunked_body_: state has to be "
 			"PS_CHUNKED_BODY");
+	if (tmp_token_.empty()) return;
 	chunked_body_parser_.feed(tmp_token_);
 	tmp_token_.erase();
 	if (!chunked_body_parser_.is_completed()) return;

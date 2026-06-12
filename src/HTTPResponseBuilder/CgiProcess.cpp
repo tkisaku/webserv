@@ -236,10 +236,10 @@ void parse_cgi_output(TempFile const& cgi_output, HTTPResponse* res,
 			}
 			if (name == "set-cookie")
 			{
-				set_cookie_header(tmp_cookie_headers, name, value);
+				set_set_cookie_header(tmp_cookie_headers, name, value);
 				continue;
 			}
-			set_normal(tmp_headers, name, value);
+			set_normal_header(tmp_headers, name, value);
 		}
 	}
 	throw HTTPError(SC_BAD_GATEWAY);

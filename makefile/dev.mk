@@ -1,4 +1,4 @@
-MK_DIR = makefiles
+MK_DIR = makefile
 
 set-srcs:
 	@echo "SRCS = \\" > $(MK_DIR)/srcs.mk
@@ -14,7 +14,7 @@ get-src-files:
 		| while read line; do echo $$line \\; done
 
 get-test-files:
-	@find ./tests -not -type d -name '*.cpp' \
+	@find ./test -not -type d -name '*.cpp' \
 		| sed 's|^\./||' \
 		| sort \
 		| while read line; do echo $$line \\; done

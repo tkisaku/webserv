@@ -1,5 +1,5 @@
 # --- TEST ---
-GTEST_CLONE_DIR = libs/googletest
+GTEST_CLONE_DIR = lib/googletest
 GTEST_VERSION   = v1.14.0
 GTEST_REPO      = https://github.com/google/googletest.git
 GTEST_DIR       = $(GTEST_CLONE_DIR)/googletest

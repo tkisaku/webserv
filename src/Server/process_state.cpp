@@ -125,9 +125,9 @@ void Server::process_recieving_request_(Connection* conn)
 			const HTTPRequest& r = conn->req;
 			Logger::debug() << "  method: " << r.method;
 			Logger::debug() << "  path: " << r.path;
-			if (!r.queryStr.empty())
-				Logger::debug() << "  query: " << r.queryStr;
-			Logger::debug() << "  version: " << r.httpVersion;
+			if (!r.query_str.empty())
+				Logger::debug() << "  query: " << r.query_str;
+			Logger::debug() << "  version: " << r.http_version;
 			for (StrMap::const_iterator it = r.headers.begin(); it != r.headers.end(); ++it)
 				Logger::debug() << "  header: " << it->first << ": " << it->second;
 			Logger::debug() << "  body size: " << r.body.size();

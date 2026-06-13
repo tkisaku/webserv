@@ -46,7 +46,7 @@ void create_env(Connection const& conn, std::vector<std::string>& env_str,
 	}
 	env_str.push_back("SCRIPT_NAME=" + req.path);
 	env_str.push_back("PATH_INFO=" + req.path);
-	env_str.push_back("REQUEST_URI=" + req.path + req.queryStr);
+	env_str.push_back("REQUEST_URI=" + req.path + req.query_str);
 	env_str.push_back("SERVER_NAME=webserve");
 	env_str.push_back("PATH_INFO=");
 	StrMap::const_iterator host_it = req.headers.find("host");

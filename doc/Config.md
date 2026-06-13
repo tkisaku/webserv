@@ -13,14 +13,15 @@
 | ---------------------- | -------------------------- | ----------- | ------------ | -------- | ------------------------------------------------------------------------------------------------------------------------- |
 | root                   | Object                     |             | 0            |          |                                                                                                                           |
 | "servers"              | Array(Object)              | root        | 1            |          |                                                                                                                           |
+| "server_name"| String | "servers"| 2 || 今回は、一つのサーバーに対し複数のホスト名は設定できない|
 | "listens"              | Array(Number)              | "servers"   | 2            |          | 値はポート番号を表す。重複は許容しない。異なるサーバー間での競合も許容しない                                              |
-| "client_max_body_size" | Number                     | "servers"   | 2            |          |                                                                                                                           |
 | "error_pages"          | Object(status_code:String) | "servers"   | 2            |          | error_status_code:Stringのvalueはエラーページのファイルパス。指定のないコードに対してはサーバー側で用意したページを投げる |
 | "locations"            | Array(Object)              | "servers"   | 2            |          |                                                                                                                           |
 | "path"                 | String                     | "locations" | 3, 4         |          |                                                                                                                           |
 | "methods"              | Array(String)              | "locations" | 3            |          |                                                                                                                           |
-| "root"                 | String                     | locations"  | 3            |          |                                                                                                                           |
-| "index"                | String                     | locations"  | 3            | O        | nullならばディレクトリ一覧が見れる                                                                                        |
+| "root"                 | String                     | "locations"  | 3            |          |                                                                                                                           |
+| "index"                | String                     | "locations"  | 3            | O        | nullならばディレクトリ一覧が見れる                                                                                        |
+| "client_max_body_size" | Number                     | "locations"   | 3            |          |                                                                                                                           |
 | "upload_store"         | String                     | "locations" | 3            | O        | nullならPOSTできない                                                                                                      |
 | "cgi"                  | Object(extention:String)   | "locations" | 3            | O        | デフォルトはCGIを受け付けない                                                                                             |
 | "redirect"             | Object                     | "locatins"  | 4            | 0        |                                                                                                                           |
@@ -47,22 +48,26 @@
 - 各ホストの情報を表すObjectの配列で記述されます。
 - 要素0は認められません。
 - 各Object要素の中で許容されるキーは以下の４つのみです。それ以外は許容されません。
+  - "server_name"
   - "listens"
-  - "client_max_body_size"
   - "error_pages"
   - "locations"
 
+### server_name
+- ホスト名を表す文字列
+- 空文字は認めない。
+
 ### "listens"
 
-- ポート番号を表す数の配列です。
-- データの重複は認められません。また他のホストとの重複も認められません。
+- 「network interface:port」の形でリッスン先を表す文字列の配列です。
+<!--- データの重複は認められません。また他のホストとの重複も認められません。-->
 - 要素0は認められません。
+- ネットワークインターフェースは以下のIPアドレスのフォーマットに則っている必要があります
+	- 必ずピリオドで区切られた4つの数字のブロックであること
+	- 各ブロックの数値は、8ビットで表現できる 0 〜 255 の間であること
+	- 半角数字（0-9）とピリオド（.）のみで構成されていること(半角スペースやアルファベット、全角文字は不可。)
+	- 無駄なゼロの禁止（注意！）: 192.168.01.001 のように、数字の頭に余計な 0 をつけてはいけません
 - ポート番号は1024<=port<=65535の範囲の整数(今回は特権ポートや0は使わない)。
-
-### "client_max_body_size"
-
-- 許容できるContent-Lengthの最大値。正の整数で、単位はbyte。
-- MAX_CLIENT_MAX_BODY_SIZE(現状は10<<20)を上限とし、オーバーしたら弾く。
 
 ### "error_pages"
 
@@ -79,6 +84,7 @@
   - "methods"
   - "root" nullabe
   - "index" nullabe
+  - "client_max_body_size"
   - "upload_store" nullabe
   - "cgi" nullabe
   - "redirect" nullabe
@@ -105,6 +111,11 @@
 
 - ディレクトリのみが指定された時、デフォルトで返すファイル。
 - nullable。nullならばディレクトリ一覧を見れる。
+
+### "client_max_body_size"
+
+- 許容できるContent-Lengthの最大値。正の整数で、単位はbyte。
+- MAX_CLIENT_MAX_BODY_SIZE(現状は10<<20)を上限とし、オーバーしたら弾く。
 
 ### "upload_store"
 

@@ -27,6 +27,7 @@ class RedirectConf
 class LocationConf
 {
 	public:
+		LocationConf() : path_("/"), client_max_body_size_(MAX_CLIENT_MAX_BODY_SIZE) {}
 		LocationConf(const JSONObject& obj);
 		const std::string&	path(void) const { return (path_); }
 		const std::set<std::string>&	methods(void) const { return (methods_); }
@@ -58,7 +59,7 @@ class LocationConf
 class ServerConf
 {
 	public:
-		ServerConf() {}
+		ServerConf() { locations_.push_back(LocationConf()); }
 		ServerConf(const JSONObject& obj);
 		const std::set<int>&				listens(void) const { return (listens_); }
 		const std::map<int, std::string>&	error_pages(void) const { return (error_pages_); }

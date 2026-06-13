@@ -1,0 +1,11 @@
+JSON	=	Value
+Value	=	Object | Array | String | Number | Boolean | Null
+Object	=	'{' [Member (',' Member)*] '}'
+Member	=	String ':' Value
+Array	=	'[' [Value (',' Value)*] ']'
+String	=	'"' char* '"'
+Number	=	double
+Boolean	=	'true' | 'false'
+Null	=	'null'
+# WhiteSpace = ' ' | '\t' | '\n'はすべての要素の間に任意の数入れることができる。
+

@@ -39,18 +39,18 @@ void HTTPRequestParser::parse_request_target_and_space_()
 	if (sp_pos == std::string::npos) return;
 	if (sp_pos > CLIENT_MAX_URI_SIZE) throw HTTPError(SC_URI_TOO_LONG);
 
-	std::string reqTarget = tmp_token_.substr(0, sp_pos);
+	std::string req_target = tmp_token_.substr(0, sp_pos);
 
-	std::string path, queryStr;
-	std::string::size_type questionPos = reqTarget.find('?');
-	if (questionPos == std::string::npos)
-		path = reqTarget;
+	std::string path, query_str;
+	std::string::size_type question_pos = req_target.find('?');
+	if (question_pos == std::string::npos)
+		path = req_target;
 	else
 	{
-		path = reqTarget.substr(0, questionPos);
-		queryStr = reqTarget.substr(questionPos + 1);
+		path = req_target.substr(0, question_pos);
+		query_str = req_target.substr(question_pos + 1);
 	}
-	if (!is_absolute_path(path) || !is_query_str(queryStr))
+	if (!is_absolute_path(path) || !is_query_str(query_str))
 		throw HTTPError(SC_BAD_REQUEST);
 
 	tmp_token_.erase(0, sp_pos + 1);
@@ -62,7 +62,7 @@ void HTTPRequestParser::parse_request_target_and_space_()
 	{
 		throw HTTPError(SC_BAD_REQUEST);
 	}
-	req_.query_str = queryStr;
+	req_.query_str = query_str;
 	phase_ = PS_HTTP_VERSION_AND_CRLF;
 
 	location_conf_ = detect_location(server_config_, req_.path);

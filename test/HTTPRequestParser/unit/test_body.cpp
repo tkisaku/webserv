@@ -3,7 +3,7 @@
 
 #include <sstream>
 
-#include "../tests/HTTPRequestParser/test_http_request_utils.hpp"
+#include "../test_http_request_utils.hpp"
 #include "HTTPError.hpp"
 #include "HTTPRequestParser.hpp"
 

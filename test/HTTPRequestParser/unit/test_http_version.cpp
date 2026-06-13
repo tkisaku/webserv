@@ -1,6 +1,6 @@
 #include <gtest/gtest.h>
 
-#include "../tests/HTTPRequestParser/test_http_request_utils.hpp"
+#include "../test_http_request_utils.hpp"
 #include "HTTPRequest.hpp"
 #include "HTTPRequestParser.hpp"
 #include "HTTPError.hpp"
@@ -51,7 +51,7 @@ TEST_P(HTTPRequestHTTPVersionTest, Feed)
 {
 	const HTTPVersionParam& p = GetParam();
 	EXPECT_EQ(req_p.feed(p.input), p.expected_phase);
-	EXPECT_EQ(req.httpVersion, p.expected_version);
+	EXPECT_EQ(req.http_version, p.expected_version);
 }
 
 TEST_P(HTTPRequestHTTPVersionErrorTest, ThrowsError)

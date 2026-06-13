@@ -64,7 +64,9 @@ void HTTPRequestParser::store_field_(const std::string &name,
 	if (normalized_name == "content-length")
 		return set_content_length(req_.headers, content_length_,
 								  normalized_name, value);
-	if (normalized_name == "cookie") set_cookie_header(req_.headers, normalized_name, value);
-
+	if (normalized_name == "cookie")
+		return set_cookie_header(req_.headers, normalized_name, value);
+	if (normalized_name == "set-cookie")
+		return set_set_cookie_header(req_.setCookieHeaders, normalized_name, value);
 	set_normal_header(req_.headers, normalized_name, value);
 }

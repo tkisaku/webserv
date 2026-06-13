@@ -4,7 +4,7 @@
 #include <sstream>
 #include <vector>
 
-#include "../tests/HTTPRequestParser/test_http_request_utils.hpp"
+#include "../test_http_request_utils.hpp"
 #include "HTTPRequest.hpp"
 #include "HTTPRequestParser.hpp"
 #include "utils.hpp"

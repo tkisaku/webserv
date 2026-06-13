@@ -1,6 +1,6 @@
 #include <gtest/gtest.h>
 
-#include "../tests/HTTPRequestParser/test_http_request_utils.hpp"
+#include "../test_http_request_utils.hpp"
 #include "HTTPRequestParser.hpp"
 #include "HTTPError.hpp"
 #include "HTTPStatusCode.hpp"
@@ -37,7 +37,7 @@ TEST_P(HTTPRequestRequestTargetTest, Feed)
 	AssertSet set = {p.input, p.expected_phase};
 	assertFeedingSet(req_p, set);
 	EXPECT_EQ(req.path, p.expected_path);
-	EXPECT_EQ(req.queryStr, p.expected_query);
+	EXPECT_EQ(req.query_str, p.expected_query);
 }
 
 INSTANTIATE_TEST_SUITE_P(

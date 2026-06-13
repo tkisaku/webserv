@@ -58,6 +58,7 @@ class LocationConf
 class ServerConf
 {
 	public:
+		ServerConf() {}
 		ServerConf(const JSONObject& obj);
 		const std::set<int>&				listens(void) const { return (listens_); }
 		const std::map<int, std::string>&	error_pages(void) const { return (error_pages_); }

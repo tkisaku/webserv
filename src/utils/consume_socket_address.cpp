@@ -81,8 +81,10 @@ int consume_port_number(std::string::const_iterator& cur, std::string::const_ite
 
 std::string	consume_socket_address(std::string::const_iterator& cur, std::string::const_iterator& end)
 {
+	std::string::const_iterator start = cur;
 	consume_ip_address(cur, end);
 	consume_port_number(cur, end);
 	if (cur != end)
 		throw std::invalid_argument("invalid socket address format");
+	return (std::string(start, end));
 }

@@ -57,6 +57,7 @@ bool				is_absolute_path(const std::string& path);
 
 std::string	consume_socket_address(std::string::const_iterator& cur, std::string::const_iterator& end);
 std::string	consume_ip_address(std::string::const_iterator& cur, std::string::const_iterator& end);
-int consume_port_number(std::string::const_iterator& cur, std::string::const_iterator& end);
+char	consume_char(std::string::const_iterator& cur, std::string::const_iterator& end);
+int		consume_port_number(std::string::const_iterator& cur, std::string::const_iterator& end);
 
 #endif

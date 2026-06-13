@@ -1,6 +1,7 @@
 #include "Server.hpp"
 #include "Logger.hpp"
 #include "ServerExcept.hpp"
+#include "utils.hpp"
 
 #include <arpa/inet.h>
 
@@ -18,12 +19,34 @@
 
 namespace
 {
-	void	init_socket_address(struct sockaddr_in &addr, unsigned short port_number)
+	uint32_t	ft_inet_aton(const std::string& ip_str)
+	{
+		std::stringstream ss(ip_str);
+		unsigned int a;
+		unsigned int b;
+		unsigned int c;
+		unsigned int d;
+		char dot1;
+		char dot2;
+		char dot3;
+
+		if (!(ss >> a >> dot1 >> b >> dot2 >> c >> dot3 >> d)
+			|| dot1 != '.' || dot2 != '.' || dot3 != '.' || ss.rdbuf()->in_avail() != 0
+			|| a > 255 || b > 255 || c > 255 || d > 255)
+			throw std::invalid_argument("invalid ip address format");
+		return (htonl((a << 24) | (b << 16) | (c << 8) | d));
+
+	}
+
+	void	init_socket_address(struct sockaddr_in &addr, const std::string& socket_address_string)
 	{
 		memset(&addr, 0, sizeof(addr));
 		addr.sin_family = AF_INET;
-		addr.sin_addr.s_addr = htonl(INADDR_ANY);
-		addr.sin_port = htons(port_number);
+		std::string::const_iterator cur = socket_address_string.begin();
+		std::string::const_iterator end = socket_address_string.end();
+		addr.sin_addr.s_addr = htonl(ft_inet_aton(consume_ip_address(cur, end)));
+		consume_char(cur, end);
+		addr.sin_port = htons(consume_port_number(cur, end));
 	}
 
 	void	set_nonblocking(int fd)
@@ -41,7 +64,7 @@ namespace
 		}
 	}
 
-	int	open_listen_sock_fd(unsigned short port_number)
+	int	open_listen_sock_fd(const std::string& socket_address_string)
 	{
 		int	fd = socket(PF_INET, SOCK_STREAM, IPPROTO_TCP);
 		if (fd < 0)
@@ -51,15 +74,15 @@ namespace
 		if (setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt)) < 0)
 		{
 			std::stringstream ss;
-			ss << "the port " << port_number << " is not available";
+			ss << "the Socket Address " << socket_address_string << " is not available";
 			throw SystemError(ss.str());
 		}
 		struct sockaddr_in	addr;
-		init_socket_address(addr, port_number);
+		init_socket_address(addr, socket_address_string);
 		if (bind(fd, reinterpret_cast<struct sockaddr *>(&addr), sizeof(addr)) < 0)
 		{
 			std::stringstream ss;
-			ss << "bind() failed at port " << port_number << " is not available";
+			ss << "bind() failed at the Socket Address " << socket_address_string << " is not available";
 			throw SystemError(ss.str());
 		}
 		static const std::size_t MAX_PENDING = 1<<16; // 1<<16 == 65,536
@@ -74,26 +97,26 @@ Server::Server(const Config& config)
 {
 	try
 	{
-		for (std::map<int, ServerConf>::const_iterator it = config_.servers().begin(); it != config_.servers().end(); ++it)
+		for (std::map<std::string, ServerConf>::const_iterator it = config_.servers().begin(); it != config_.servers().end(); ++it)
 		{
-			int	port_number = it->first;
-			int	listen_sock_fd = open_listen_sock_fd(port_number);
-			listen_fd_port_map_.insert(std::make_pair(listen_sock_fd, port_number));
+			std::string socket_address_string = it->first;
+			int	listen_sock_fd = open_listen_sock_fd(socket_address_string);
+			listen_fd_port_map_.insert(std::make_pair(listen_sock_fd, socket_address_string));
 			poller_.add(listen_sock_fd, Poller::READ);
 		}
 	}
 	catch (SystemError& e)
 	{
-		for (std::map<int, int>::iterator it = listen_fd_port_map_.begin(); it != listen_fd_port_map_.end(); ++it)
-			close(it->second);
+		for (std::map<int, std::string>::iterator it = listen_fd_port_map_.begin(); it != listen_fd_port_map_.end(); ++it)
+			close(it->first);
 		throw ;
 	}
 }
 
 Server::~Server()
 {
-	for (std::map<int, int>::iterator it = listen_fd_port_map_.begin(); it != listen_fd_port_map_.end(); ++it)
-		close(it->second);
+	for (std::map<int, std::string>::iterator it = listen_fd_port_map_.begin(); it != listen_fd_port_map_.end(); ++it)
+		close(it->first);
 }
 
 namespace
@@ -106,7 +129,7 @@ namespace
 			int new_fd = accept(listen_fd, reinterpret_cast<struct sockaddr*>(&new_addr), &addr_size);
 			if (new_fd < 0) throw std::runtime_error("accept() failed");
 			char ip_str[INET_ADDRSTRLEN];
-			inet_ntop(AF_INET, &(new_addr.sin_addr), ip_str, INET_ADDRSTRLEN);
+			inet_ntop(AF_INET, &(new_addr.sin_addr), ip_str, INET_ADDRSTRLEN); // FIXME: forbidden function
 			int port = ntohs(new_addr.sin_port);
 			Logger::info() << "accept new client from [" << ip_str << ":" << port << "] (fd: " << new_fd << ")";
 			set_nonblocking(new_fd);
@@ -131,14 +154,14 @@ namespace
 		return (ss.str());
 	}
 
-	Connection*	accept_new_connection(int listen_fd, int port_num, const Config& conf)
+	Connection*	accept_new_connection(int listen_fd, const std::string& sokcet_address, const Config& conf)
 	{
 		struct sockaddr_in new_addr;
 		int	new_fd = accept_connection_fd(new_addr, listen_fd);
 		if (new_fd < 0)
 			return (NULL);
 		const unsigned char* bytes = reinterpret_cast<const unsigned char*>(&new_addr.sin_addr);
-		return (new Connection(new_fd, port_num, ft_inet_ntoa(bytes), conf.servers().at(port_num)));
+		return (new Connection(new_fd, sokcet_address, ft_inet_ntoa(bytes), conf.servers().at(sokcet_address)));
 	}
 }
 
@@ -148,7 +171,7 @@ void	Server::run(void)
 	Logger::info() << "avilable ports:";
 	{
 		Logger::Indent	i;
-		for (std::map<int, int>::const_iterator it = listen_fd_port_map_.begin(); it != listen_fd_port_map_.end(); ++it)
+		for (std::map<int, std::string>::const_iterator it = listen_fd_port_map_.begin(); it != listen_fd_port_map_.end(); ++it)
 		{
 			Logger::info() << "fd " << it->first << " : port number " << it->second;
 		}
@@ -171,7 +194,7 @@ void	Server::run(void)
 
 void	Server::handle_fired_fd_(int fd)
 {
-	std::map<int, int>::const_iterator it = listen_fd_port_map_.find(fd);
+	std::map<int, std::string>::const_iterator it = listen_fd_port_map_.find(fd);
 	if (it != listen_fd_port_map_.end())
 	{
 		Logger::debug() << "listen socket fired";
@@ -186,7 +209,7 @@ void	Server::handle_fired_fd_(int fd)
 	if (connections_table_.connections_map().find(fd) != connections_table_.connections_map().end())
 	{
 		Connection*	fired_conection = connections_table_.connections_map().at(fd);
-		Logger::debug() << "recieve event from fd:" << fd << " sock fd:" << fired_conection->sock_fd << " port:" << fired_conection->port_number;
+		Logger::debug() << "recieve event from fd:" << fd << " sock fd:" << fired_conection->sock_fd << " socket address:" << fired_conection->socket_address;
 		fired_conection->last_fired_time = std::time(NULL);
 		Logger::debug() << "updated last_fired_time:" << std::ctime(&fired_conection->last_fired_time);
 		try

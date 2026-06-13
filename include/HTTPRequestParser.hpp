@@ -21,9 +21,8 @@ static const std::string ChunkedPhaseStateString[] = {
 class ChunkedBodyParser
 {
 	public:
-	ChunkedBodyParser(TempFile &unchunked_body, const ServerConf &server_conf)
+	ChunkedBodyParser(TempFile &unchunked_body)
 		: unchunked_body_(unchunked_body),
-		  server_config_(server_conf),
 		  location_conf_(NULL),
 		  tmp_token_(""),
 		  phase_(PS_CHUNK_SIZE_AND_CRLF),
@@ -52,7 +51,6 @@ class ChunkedBodyParser
 	void parse_trailer_and_crlf_();
 
 	TempFile &unchunked_body_;
-	const ServerConf &server_config_;
 	const LocationConf *location_conf_;
 
 	std::string tmp_token_;
@@ -101,7 +99,7 @@ class HTTPRequestParser
 		  written_header_size_(0),
 		  written_body_size_(0),
 		  content_length_(0),
-		  chunked_body_parser_(req.body, conf)
+		  chunked_body_parser_(req.body)
 	{
 	}
 	~HTTPRequestParser() {};

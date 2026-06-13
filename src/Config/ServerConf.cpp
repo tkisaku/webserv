@@ -5,6 +5,7 @@
 
 ServerConf::ServerConf(const JSONObject& obj)
 {
+	set_server_name(obj);
 	set_listens_(obj);
 	set_error_pages_(obj);
 	set_locations_(obj);
@@ -15,7 +16,7 @@ std::ostream& operator<<(std::ostream& os, const ServerConf& server_conf)
 {
 	os << "{";
 	os << "listen:";
-	for (std::set<int>::const_iterator it = server_conf.listens().begin();
+	for (std::set<std::string>::const_iterator it = server_conf.listens().begin();
 		 it != server_conf.listens().end(); ++it)
 		os << *it << ", ";
 	os << "error pages:";
@@ -32,26 +33,43 @@ std::ostream& operator<<(std::ostream& os, const ServerConf& server_conf)
 	return (os);
 }
 
+void	ServerConf::set_server_name(const JSONObject& obj)
+{
+	JSONString* server_name_string = dynamic_cast<JSONString*>(expect_key(obj, "server_name"));
+	if (!server_name_string || server_name_string->data().empty())
+		throw std::invalid_argument("invalid value in \"server_name\"");
+	server_name_ = server_name_string->data();
+}
+
+namespace
+{
+	bool	is_valid_socket_address(const std::string& target)
+	{
+		try
+		{
+			std::string::const_iterator cur = target.begin();
+			std::string::const_iterator end = target.end();
+			consume_socket_address(cur, end);
+			return (true);
+		}
+		catch (...) {}
+		return (false); 
+	}
+}
+
 void ServerConf::set_listens_(const JSONObject& obj)
 {
-	JSONArray* listen_array =
-		dynamic_cast<JSONArray*>(expect_key(obj, "listens"));
+	JSONArray* listen_array = dynamic_cast<JSONArray*>(expect_key(obj, "listens"));
 	if (!listen_array || listen_array->data().empty())
 		throw std::invalid_argument("invalid value in \"listens\"");
-	for (std::vector<IJSONValue*>::const_iterator it =
-			 listen_array->data().begin();
-		 it != listen_array->data().end(); ++it)
+	for (std::vector<IJSONValue*>::const_iterator it = listen_array->data().begin(); it != listen_array->data().end(); ++it)
 	{
-		JSONNumber* listen_number = dynamic_cast<JSONNumber*>(*it);
-		if (!listen_number)
-			throw std::invalid_argument(
-				"invalid value in array of \"listens\"");
-		if (!is_integer(listen_number->data()) ||
-			listen_number->data() < 1024 || 65535 < listen_number->data())
-			throw std::runtime_error("invalid value in \"listen\"");
-		if (listens_.count(listen_number->data()))
-			throw std::invalid_argument("dupulicatoin of listen port");
-		listens_.insert(listen_number->data());
+		JSONString* listen_string = dynamic_cast<JSONString*>(*it);
+		if (!listen_string)
+			throw std::invalid_argument("invalid value in array of \"listens\"");
+		if (!is_valid_socket_address(listen_string->data()))
+			throw std::invalid_argument("invalid value in array of \"listens\": invalid format of socket address");;
+		listens_.insert(listen_string->data());
 	}
 }
 

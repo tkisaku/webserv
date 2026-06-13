@@ -27,7 +27,7 @@ class Server
 		Poller				poller_;
 		ConnectionsTable	connections_table_;
 		const Config&		config_;
-		std::map<int, int>	listen_fd_port_map_;
+		std::map<int, std::string>	listen_fd_port_map_;
 		static const int	TIMEOUT_SEC = 5;
 };
 

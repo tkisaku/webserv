@@ -28,12 +28,14 @@ Config::Config(const IJSONValue* conf_json_value)
 			if (!serv_obj)
 				throw std::invalid_argument("invalid value in array of \"servers\"");
 			ServerConf	serv_conf(*serv_obj);
-			for (std::set<int>::const_iterator it = serv_conf.listens().begin(); it != serv_conf.listens().end(); ++it)
+			for (std::set<std::string>::const_iterator it = serv_conf.listens().begin(); it != serv_conf.listens().end(); ++it)
 			{
 				if (servers_.find(*it) != servers_.end())
 					throw std::invalid_argument("dupulicatoin of listen port with other servers");
 				servers_.insert(std::make_pair(*it, serv_conf));
 			}
+			if (servers_.find(serv_conf.server_name()) != servers_.end())
+				throw std::invalid_argument("dupulicatoin of \"server_name\" with other servers");
 			if(!are_location_paths_unique(serv_conf.locations()))
 					throw std::invalid_argument("dupulicatoin of location.path within a server");
 		}
@@ -48,7 +50,7 @@ Config::Config(const IJSONValue* conf_json_value)
 std::ostream&	operator<<(std::ostream& os, const Config& conf)
 {
 	os << "[";
-	for (std::map<int, ServerConf>::const_iterator it = conf.servers().begin(); it != conf.servers().end(); ++it)
+	for (std::map<std::string, ServerConf>::const_iterator it = conf.servers().begin(); it != conf.servers().end(); ++it)
 	{
 		if (it != conf.servers().begin())
 			os << ", ";

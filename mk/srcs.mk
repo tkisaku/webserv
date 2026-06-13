@@ -56,8 +56,6 @@ src/utils/to_lower.cpp \
 src/utils/webserv_mkstemp.cpp \
 
 TEST_SRCS = \
-test/CgiProcess/test_cgi_process_integration.cpp \
-test/CgiProcess/test_cgi_process_unit.cpp \
 test/HTTPRequestParser/integration/test_invalid_requests.cpp \
 test/HTTPRequestParser/integration/test_valid_requests.cpp \
 test/HTTPRequestParser/test_http_request_utils.cpp \

@@ -1,4 +1,4 @@
-MK_DIR = makefile
+MK_DIR = mk
 
 set-srcs:
 	@echo "SRCS = \\" > $(MK_DIR)/srcs.mk

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Print .clangd CompileFlags content to stdout
 
-EXTRA_DIRS="include libs/googletest/googletest/include"
+EXTRA_DIRS="include lib/googletest/googletest/include"
 
 content=$(
   set -eo pipefail

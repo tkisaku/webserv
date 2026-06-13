@@ -121,28 +121,6 @@ Server::~Server()
 
 namespace
 {
-	int	accept_connection_fd(struct sockaddr_in &new_addr, int listen_fd)
-	{
-		try
-		{
-			unsigned int addr_size = sizeof(new_addr);
-			int new_fd = accept(listen_fd, reinterpret_cast<struct sockaddr*>(&new_addr), &addr_size);
-			if (new_fd < 0) throw std::runtime_error("accept() failed");
-			char ip_str[INET_ADDRSTRLEN];
-			inet_ntop(AF_INET, &(new_addr.sin_addr), ip_str, INET_ADDRSTRLEN); // FIXME: forbidden function
-			int port = ntohs(new_addr.sin_port);
-			Logger::info() << "accept new client from [" << ip_str << ":" << port << "] (fd: " << new_fd << ")";
-			set_nonblocking(new_fd);
-			Logger::debug() << "set non-blocking";
-			return (new_fd);
-		}
-		catch (std::exception& e)
-		{
-			Logger::error() << e.what();
-			return (-1);
-		}
-	}
-
 	std::string	ft_inet_ntoa(const unsigned char *bytes)
 	{
 		std::stringstream	ss;
@@ -152,6 +130,26 @@ namespace
 			<< static_cast<int>(bytes[2]) << "."
 			<< static_cast<int>(bytes[3]);
 		return (ss.str());
+	}
+
+	int	accept_connection_fd(struct sockaddr_in &new_addr, int listen_fd)
+	{
+		try
+		{
+			unsigned int addr_size = sizeof(new_addr);
+			int new_fd = accept(listen_fd, reinterpret_cast<struct sockaddr*>(&new_addr), &addr_size);
+			if (new_fd < 0) throw std::runtime_error("accept() failed");
+			int port = ntohs(new_addr.sin_port);
+			Logger::info() << "accept new client from [" << ft_inet_ntoa(reinterpret_cast<const unsigned char*>(&new_addr.sin_addr)) << ":" << port << "] (fd: " << new_fd << ")";
+			set_nonblocking(new_fd);
+			Logger::debug() << "set non-blocking";
+			return (new_fd);
+		}
+		catch (std::exception& e)
+		{
+			Logger::error() << e.what();
+			return (-1);
+		}
 	}
 
 	Connection*	accept_new_connection(int listen_fd, const std::string& sokcet_address, const Config& conf)

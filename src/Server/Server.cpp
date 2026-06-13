@@ -43,7 +43,7 @@ namespace
 		addr.sin_family = AF_INET;
 		std::string::const_iterator cur = socket_address_string.begin();
 		std::string::const_iterator end = socket_address_string.end();
-		addr.sin_addr.s_addr = htonl(ft_inet_aton(consume_ip_address(cur, end)));
+		addr.sin_addr.s_addr = ft_inet_aton(consume_ip_address(cur, end));
 		consume_char(cur, end);
 		addr.sin_port = htons(consume_port_number(cur, end));
 	}
@@ -78,6 +78,7 @@ namespace
 		}
 		struct sockaddr_in	addr;
 		init_socket_address(addr, socket_address_string);
+		Logger::debug() << "bind " << socket_address_string;
 		if (bind(fd, reinterpret_cast<struct sockaddr *>(&addr), sizeof(addr)) < 0)
 		{
 			std::stringstream ss;

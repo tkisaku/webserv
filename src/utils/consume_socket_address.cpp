@@ -20,20 +20,19 @@ int	consume_eight_bit_unsigned_number(std::string::const_iterator& cur, std::str
 		try
 		{
 			digit = consume_digit(cur, end);
-			if (i == 0 && digit == 0)
-			{
-				if (cur != end && !std::isdigit(*cur))
-					return (0);
-				throw std::invalid_argument("starts with zero");
-			}
-			result = result * 10 + digit;
 		}
 		catch (const std::invalid_argument& e)
 		{
-			if (digit == 0) throw;
 			if (i == 0) throw std::invalid_argument("it's not number");
 			return (result);
 		}
+		if (i == 0 && digit == 0)
+		{
+			if (cur != end && !std::isdigit(*cur))
+				return (0);
+			throw std::invalid_argument("starts with zero");
+		}
+		result = result * 10 + digit;
 	}
 	if (result < 0x00 || 0xFF < result)
 		throw std::out_of_range("out of range of unsigned 8 bit");

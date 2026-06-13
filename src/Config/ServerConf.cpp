@@ -2,6 +2,7 @@
 
 #include "Config.hpp"
 #include "utils.hpp"
+#include "Logger.hpp"
 
 ServerConf::ServerConf(const JSONObject& obj)
 {
@@ -52,7 +53,10 @@ namespace
 			consume_socket_address(cur, end);
 			return (true);
 		}
-		catch (...) {}
+		catch (const std::exception& e)
+		{
+			Logger::debug() << e.what();
+		}
 		return (false); 
 	}
 }

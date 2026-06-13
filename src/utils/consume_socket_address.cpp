@@ -1,5 +1,6 @@
 #include <string>
 #include <stdexcept>
+#include "Logger.hpp"
 
 int	consume_digit(std::string::const_iterator& cur, std::string::const_iterator& end)
 {
@@ -21,7 +22,7 @@ int	consume_eight_bit_unsigned_number(std::string::const_iterator& cur, std::str
 			digit = consume_digit(cur, end);
 			if (i == 0 && digit == 0)
 			{
-				if (cur != end && *cur == ':')
+				if (cur != end && !std::isdigit(*cur))
 					return (0);
 				throw std::invalid_argument("starts with zero");
 			}
@@ -53,10 +54,10 @@ std::string	consume_ip_address(std::string::const_iterator& cur, std::string::co
 	for (int i = 0; i < 3; ++i)
 	{
 		if (consume_char(cur, end) != '.')
-			throw std::invalid_argument("invalid ip address format");
+			throw std::invalid_argument("invalid ip address format: need '.'");
 		consume_eight_bit_unsigned_number(cur, end);
 	}
-	return (std::string(start, end));
+	return (std::string(start, cur));
 }
 
 int consume_port_number(std::string::const_iterator& cur, std::string::const_iterator& end)
@@ -83,8 +84,10 @@ std::string	consume_socket_address(std::string::const_iterator& cur, std::string
 {
 	std::string::const_iterator start = cur;
 	consume_ip_address(cur, end);
+	if (consume_char(cur, end) != ':')
+		throw std::invalid_argument("invalid socket address format: need ':'");
 	consume_port_number(cur, end);
 	if (cur != end)
 		throw std::invalid_argument("invalid socket address format");
-	return (std::string(start, end));
+	return (std::string(start, cur));
 }

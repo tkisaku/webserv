@@ -35,7 +35,6 @@ namespace
 			|| a > 255 || b > 255 || c > 255 || d > 255)
 			throw std::invalid_argument("invalid ip address format");
 		return (htonl((a << 24) | (b << 16) | (c << 8) | d));
-
 	}
 
 	void	init_socket_address(struct sockaddr_in &addr, const std::string& socket_address_string)

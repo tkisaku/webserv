@@ -11,7 +11,7 @@
 
   [Description](#description) • [Build](#build) • [Run](#run) • [Configuration](#configuration-file) •[Performance](#performance)• [Resources](#resources)
 
-  *Created by [`ikawamuk`](https://profile-v3.intra.42.fr/users/ikawamuk), [`kokurita`](https://profile-v3.intra.42.fr/users/kokurita), and [`tkisaku`](https://profile-v3.intra.42.fr/users/tkisaku) — team **プロトコル飲酒.com***
+  *This project has been created as part of the 42 curriculum by [`ikawamuk`](https://profile-v3.intra.42.fr/users/ikawamuk), [`kokurita`](https://profile-v3.intra.42.fr/users/kokurita), and [`tkisaku`](https://profile-v3.intra.42.fr/users/tkisaku) — team **プロトコル飲酒.com***
 </div>
 
 ---

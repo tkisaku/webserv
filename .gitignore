@@ -2,7 +2,7 @@
 obj
 webserv
 
-libs/googletest/
+lib/googletest/
 test_runner
 
 

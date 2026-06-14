@@ -2,6 +2,7 @@
 #include <stdexcept>
 #include "Logger.hpp"
 
+namespace{
 int	consume_digit(std::string::const_iterator& cur, std::string::const_iterator& end)
 {
 	if (cur == end)
@@ -37,6 +38,8 @@ int	consume_eight_bit_unsigned_number(std::string::const_iterator& cur, std::str
 	if (result < 0x00 || 0xFF < result)
 		throw std::out_of_range("out of range of unsigned 8 bit");
 	return (result);
+}
+
 }
 
 char	consume_char(std::string::const_iterator& cur, std::string::const_iterator& end)

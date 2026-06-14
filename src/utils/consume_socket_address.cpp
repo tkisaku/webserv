@@ -64,19 +64,21 @@ std::string	consume_ip_address(std::string::const_iterator& cur, std::string::co
 
 int consume_port_number(std::string::const_iterator& cur, std::string::const_iterator& end)
 {
+	static const int MIN_USER_PORT = 1024;
+	static const int MAX_PORT = 65535;
 	int	result = 0;
 	try
 	{
 		while (cur != end)
 		{
 			result = result * 10 + consume_digit(cur, end);
-			if (result > 65535)
+			if (result > MAX_PORT)
 				throw std::out_of_range("out of range of port number");
 		}
 	}
 	catch (...)
 	{
-		if (result < 1024 || 65535 < result)
+		if (result < MIN_USER_PORT || MAX_PORT < result)
 			throw std::out_of_range("out of range of port number");
 	}
 	return (result);

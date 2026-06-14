@@ -1,5 +1,6 @@
 #include "utils.hpp"
 #include <algorithm>
+#include <cctype>
 
 std::string toLower(const std::string &input)
 {

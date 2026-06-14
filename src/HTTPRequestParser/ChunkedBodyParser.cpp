@@ -1,4 +1,3 @@
-#include <bits/types/locale_t.h>
 #include <climits>
 
 #include <cstdlib>

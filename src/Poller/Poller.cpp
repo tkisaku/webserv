@@ -11,9 +11,9 @@
 
 Poller::Poller(void)
 {
-	epoll_fd_ = epoll_create1(0);
+	epoll_fd_ = epoll_create(1);
 	if (epoll_fd_ == -1)
-		throw SystemError("epoll_create1() failed");
+		throw SystemError("epoll_create() failed");
 }
 
 Poller::~Poller() { close(epoll_fd_); }

@@ -61,28 +61,31 @@ class ServerConf
 	public:
 		ServerConf() { locations_.push_back(LocationConf()); }
 		ServerConf(const JSONObject& obj);
-		const std::set<int>&				listens(void) const { return (listens_); }
+		const std::string&					server_name(void) const { return (server_name_); }
+		const std::set<std::string>&		listens(void) const { return (listens_); }
 		const std::map<int, std::string>&	error_pages(void) const { return (error_pages_); }
 		const std::vector<LocationConf>&	locations(void) const { return (locations_); }
 	private:
+		void	set_server_name(const JSONObject& obj);
 		void	set_listens_(const JSONObject& obj);
 		void	set_error_pages_(const JSONObject& obj);
 		void	set_locations_(const JSONObject& obj);
-		std::set<int>				listens_;
+		std::string					server_name_;
+		std::set<std::string>		listens_;
 		std::map<int, std::string>	error_pages_;
 		std::vector<LocationConf>	locations_;
 };
-
+ 
 class Config
 {
 	public:
 		Config(const IJSONValue* obj);
 		~Config() { delete conf_json_value_;}
-		const std::map<int, ServerConf>&	servers(void) const { return (servers_); }
+		const std::map<std::string, ServerConf>&	servers(void) const { return (servers_); }
 	private:
 		Config(const Config&);
 		Config&	operator=(const Config&);
-		std::map<int, ServerConf>	servers_;
+		std::map<std::string, ServerConf>	servers_;
 		const IJSONValue*			conf_json_value_;
 };
 

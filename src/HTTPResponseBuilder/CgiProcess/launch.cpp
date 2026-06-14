@@ -59,7 +59,7 @@ void create_env(Connection const& conn, std::vector<std::string>& env_str,
 	}
 	else
 		env_str.push_back("SERVER_NAME=webserve");
-	env_str.push_back("SERVER_PORT=" + num_to_str(conn.port_number));
+	env_str.push_back("SERVER_PORT=" + conn.socket_address.substr(conn.socket_address.find_last_of(':') + 1));
 	env_str.push_back("GATEWAY_INTERFACE=CGI/1.1");
 	env_str.push_back("SERVER_PROTOCOL=HTTP/1.0");
 	env_str.push_back("REMOTE_ADDR=" + conn.client_ip);

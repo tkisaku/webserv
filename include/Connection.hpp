@@ -16,12 +16,12 @@ struct Connection
 			READING_CGI,
 			SENDING_RESPONSE
 		};
-		Connection(int fd, int port_num, const std::string& ip, const ServerConf& conf)
-		: state(RECIEVING_REQUEST), sock_fd(fd), port_number(port_num), client_ip(ip), cgi_pid(-1), cgi_read(-1), req_parser(req, conf), res_builder(res, conf) {}
+		Connection(int fd, const std::string& sock_addr, const std::string& ip, const ServerConf& conf)
+		: state(RECIEVING_REQUEST), sock_fd(fd), socket_address(sock_addr), client_ip(ip), cgi_pid(-1), cgi_read(-1), req_parser(req, conf), res_builder(res, conf) {}
 		~Connection();
 		State	state;
 		int		sock_fd;
-		int		port_number;
+		std::string socket_address;
 		std::string	client_ip;
 		pid_t	cgi_pid;
 		int		cgi_read;

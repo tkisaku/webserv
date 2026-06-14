@@ -73,7 +73,7 @@ void create_env(Connection const& conn, std::vector<std::string>& env_str,
 			continue;
 		std::string key = "HTTP_";
 		for (size_t i = 0; i < it->first.size(); i++)
-			key += (it->first[i] == '-') ? '_' : toupper(it->first[i]);
+			key += (it->first[i] == '-') ? '_' : std::toupper(it->first[i]);
 		env_str.push_back(key + "=" + it->second);
 	}
 }

@@ -39,7 +39,7 @@ namespace
 
 	void	init_socket_address(struct sockaddr_in &addr, const std::string& socket_address_string)
 	{
-		memset(&addr, 0, sizeof(addr));
+		std::memset(&addr, 0, sizeof(addr));
 		addr.sin_family = AF_INET;
 		std::string::const_iterator cur = socket_address_string.begin();
 		std::string::const_iterator end = socket_address_string.end();

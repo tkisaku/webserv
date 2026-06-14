@@ -21,7 +21,7 @@ Poller::~Poller() { close(epoll_fd_); }
 void	Poller::add(int fd, Event event)
 {
 	struct epoll_event ev;
-	memset(&ev, 0, sizeof(ev));
+	std::memset(&ev, 0, sizeof(ev));
 	ev.events = event_to_flag_(event);
 	ev.data.fd = fd;
 	if (epoll_ctl(epoll_fd_, EPOLL_CTL_ADD, fd, &ev) == -1)
@@ -50,7 +50,7 @@ void Poller::remove(int fd)
 void Poller::modify(int fd, Event event)
 {
 	struct epoll_event ev;
-	memset(&ev, 0, sizeof(ev));
+	std::memset(&ev, 0, sizeof(ev));
 	ev.events = event_to_flag_(event);
 	ev.data.fd = fd;
 	if (epoll_ctl(epoll_fd_, EPOLL_CTL_MOD, fd, &ev) == -1)

@@ -56,7 +56,7 @@ IJSONValue*	NumberParser::operator()(Iter& cur, const Iter& end) const
 {
 	skipWS(cur, end);
 	Iter num_end = cur;
-	while (num_end != end && (isdigit(*num_end) || std::strchr("-eE.", *num_end)))
+	while (num_end != end && (std::isdigit(*num_end) || std::strchr("-eE.", *num_end)))
 		++num_end;
 	std::string	s(cur, num_end);
 	char	*endp;

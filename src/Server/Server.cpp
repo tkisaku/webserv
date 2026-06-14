@@ -158,8 +158,7 @@ namespace
 		int	new_fd = accept_connection_fd(new_addr, listen_fd);
 		if (new_fd < 0)
 			return (NULL);
-		const unsigned char* bytes = reinterpret_cast<const unsigned char*>(&new_addr.sin_addr);
-		return (new Connection(new_fd, sokcet_address, ft_inet_ntoa(bytes), conf.servers().at(sokcet_address)));
+		return (new Connection(new_fd, sokcet_address, conf.servers().at(sokcet_address)));
 	}
 }
 

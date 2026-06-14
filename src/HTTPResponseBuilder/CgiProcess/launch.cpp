@@ -56,11 +56,11 @@ void create_env(Connection const& conn, std::vector<std::string>& env_str,
 		env_str.push_back("SERVER_NAME=" + host);
 	}
 	else
-		env_str.push_back("SERVER_NAME=webserve");
+		env_str.push_back("SERVER_NAME=" + conn.server_conf.server_name());
 	env_str.push_back("SERVER_PORT=" + conn.socket_address.substr(conn.socket_address.find_last_of(':') + 1));
 	env_str.push_back("GATEWAY_INTERFACE=CGI/1.1");
 	env_str.push_back("SERVER_PROTOCOL=HTTP/1.0");
-	env_str.push_back("REMOTE_ADDR=" + conn.client_ip);
+	env_str.push_back("REMOTE_ADDR=" + conn.socket_address.substr(0, conn.socket_address.find_last_of(':')));
 	env_str.push_back("SERVER_SOFTWARE=webserv/1.0");
 	env_str.push_back("REDIRECT_STATUS=200");
 	env_str.push_back("SCRIPT_FILENAME=" + file_path);

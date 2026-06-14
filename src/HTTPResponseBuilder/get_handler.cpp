@@ -57,7 +57,7 @@ void build_get_static_file(HTTPResponse& res, const std::string& file_path)
 	}
 }
 
-void build_auto_index(HTTPResponse& res, const std::string& dir_path)
+void build_auto_index(HTTPResponse& res, const std::string& dir_path, const std::string& uri_path)
 {
 	std::vector<std::string> contents;
 	try
@@ -69,17 +69,20 @@ void build_auto_index(HTTPResponse& res, const std::string& dir_path)
 		Logger::error() << e.what();
 		throw(HTTPError(SC_INTERNAL_SERVER_ERROR));
 	}
+	std::string base_uri = uri_path;
+	if (base_uri.empty() || base_uri.at(base_uri.size() - 1) != '/')
+		base_uri += "/";
 	std::stringstream ss;
 	ss << "<html>\n";
 	ss << "<head>\n";
-	ss << "  <title>Index of " << dir_path << "</title>\n";
+	ss << "  <title>Index of " << base_uri << "</title>\n";
 	ss << "  <meta charset=\"UTF-8\">\n";
 	ss << "</head>\n";
-	ss << "<body><h1>Index of " << dir_path << "</h1><hr>\n";
+	ss << "<body><h1>Index of " << base_uri << "</h1><hr>\n";
 	ss << "<pre><a href=\"../\">../</a>";
 	for (std::vector<std::string>::const_iterator it = contents.begin();
 		 it != contents.end(); ++it)
-		ss << "<a href=\"" << *it << "\">" << *it << "</a>\n";
+		ss << "<a href=\"" << (base_uri + *it) << "\">" << *it << "</a>\n";
 	ss << "</pre><hr></body></html>";
 	try
 	{
@@ -115,7 +118,7 @@ void HTTPResponseBuilder::get_handler(HTTPRequest const& req)
 		if (is_auto_index(*location_))
 		{
 			Logger::debug() << "enter autoindex";
-			build_auto_index(res_, root_path);
+			build_auto_index(res_, root_path, req.path);
 			step_ = BI_COMPLETE;
 			return;
 		}

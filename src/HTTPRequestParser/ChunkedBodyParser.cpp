@@ -1,5 +1,5 @@
 #include <bits/types/locale_t.h>
-#include <limits.h>
+#include <climits>
 
 #include <cstdlib>
 

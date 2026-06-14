@@ -1,5 +1,3 @@
-#include <pthread.h>
-
 #include "HTTPError.hpp"
 #include "HTTPRequestParser.hpp"
 #include "HTTPStatusCode.hpp"

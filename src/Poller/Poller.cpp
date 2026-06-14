@@ -4,7 +4,7 @@
 
 #include <sys/epoll.h>
 #include <unistd.h>
-#include <errno.h>
+#include <cerrno>
 
 #include <cstring>
 #include <stdexcept>

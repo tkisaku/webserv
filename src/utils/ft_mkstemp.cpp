@@ -1,7 +1,7 @@
 // INFO: ft_mkstemp implementation is refered to
 // https://github.com/ikawamuk/ft_mkstemp.git
 #include <fcntl.h>
-#include <stddef.h>
+#include <cstddef>
 #include <unistd.h>
 
 #include "utils.hpp"

@@ -69,9 +69,7 @@ void build_auto_index(HTTPResponse& res, const std::string& dir_path, const std:
 		Logger::error() << e.what();
 		throw(HTTPError(SC_INTERNAL_SERVER_ERROR));
 	}
-	std::string base_uri = uri_path;
-	if (base_uri.empty() || base_uri.at(base_uri.size() - 1) != '/')
-		base_uri += "/";
+	std::string base_uri = join_path(uri_path, "/");
 	std::stringstream ss;
 	ss << "<html>\n";
 	ss << "<head>\n";
@@ -82,7 +80,7 @@ void build_auto_index(HTTPResponse& res, const std::string& dir_path, const std:
 	ss << "<pre><a href=\"../\">../</a>";
 	for (std::vector<std::string>::const_iterator it = contents.begin();
 		 it != contents.end(); ++it)
-		ss << "<a href=\"" << (base_uri + *it) << "\">" << *it << "</a>\n";
+		ss << "<a href=\"" << join_path(base_uri,*it) << "\">" << *it << "</a>\n";
 	ss << "</pre><hr></body></html>";
 	try
 	{

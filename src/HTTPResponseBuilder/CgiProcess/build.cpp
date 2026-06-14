@@ -16,11 +16,12 @@ void parse_cgi_output(TempFile const& cgi_output, HTTPResponse* res,
 	StrMap tmp_headers;
 	std::vector<std::string> tmp_cookie_headers;
 	size_t cgi_content_length = 0;
-	std::cerr << "\n\nCGI body\n\n";
+	Logger::debug() << "CGI Body";
+	Logger::Indent indent;
 	while (std::getline(fs, line))
 	{
-		std::cerr << line << std::endl;
 		if (!line.empty() && last(line) == '\r') line.erase(line.size() - 1);
+		Logger::debug() << line;
 		if (line.empty())
 		{
 			if (!tmp_headers.count("content-type"))
@@ -103,7 +104,11 @@ void CgiProcess::build(HTTPResponse* res)
 
 {
 	Logger::debug() << "CGI PARSE START";
-	parse_cgi_output(cgi_rd_buf_, res, cgi_headers_, cgi_cookie_headers_);
-	Logger::debug() << "CGI PARSE DONE";
-	set_cgi_headers(res, cgi_headers_, cgi_cookie_headers_);
+	{
+		Logger::Indent indent;
+		parse_cgi_output(cgi_rd_buf_, res, cgi_headers_, cgi_cookie_headers_);
+		Logger::debug() << "CGI PARSE DONE";
+		set_cgi_headers(res, cgi_headers_, cgi_cookie_headers_);
+	}
+	Logger::debug() << "CGI PROCCESS FINISHED";
 }

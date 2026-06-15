@@ -14,10 +14,10 @@ enum LogLevel
 
 class Logger
 {
-	public:
+public:
 	class Indent
 	{
-		public:
+	public:
 		Indent() { ++indent_level_; }
 		~Indent()
 		{
@@ -27,9 +27,8 @@ class Logger
 
 	class LogStream
 	{
-		public:
-		LogStream(std::ostream& os, const char* level, bool active)
-			: os_(os), active_(active)
+	public:
+		LogStream(std::ostream& os, const char* level, bool active) : os_(os), active_(active)
 		{
 			if (!active_) return;
 			os_ << "[" << level << "] ";
@@ -48,21 +47,21 @@ class Logger
 			return (*this);
 		}
 
-		private:
+	private:
 		std::ostream& os_;
-		bool active_;
+		bool          active_;
 	};
 	static LogStream debug();
 	static LogStream info();
 	static LogStream warn();
 	static LogStream error();
-	static void set_level(LogLevel level) { current_level_ = level; }
-	static void set_output_stream(std::ostream& os) { os_ptr_ = &os; }
+	static void      set_level(LogLevel level) { current_level_ = level; }
+	static void      set_output_stream(std::ostream& os) { os_ptr_ = &os; }
 
-	private:
-	static LogLevel current_level_;
+private:
+	static LogLevel      current_level_;
 	static std::ostream* os_ptr_;
-	static int indent_level_;
+	static int           indent_level_;
 };
 
 #endif

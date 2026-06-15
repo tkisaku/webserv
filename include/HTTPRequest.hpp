@@ -14,7 +14,7 @@ struct HTTPRequest
 	std::string query_str;
 	std::string http_version;
 
-	StrMap headers;	 // name is going to be stored as lower case
+	StrMap                   headers;  // name is going to be stored as lower case
 	std::vector<std::string> setCookieHeaders;
 
 	TempFile body;

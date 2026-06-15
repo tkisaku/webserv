@@ -13,10 +13,7 @@
 
 namespace
 {
-bool is_auto_index(const LocationConf& location)
-{
-	return (location.index().empty());
-}
+bool is_auto_index(const LocationConf& location) { return (location.index().empty()); }
 
 std::vector<std::string> list_directory_content(const std::string& dir_path)
 {
@@ -25,13 +22,12 @@ std::vector<std::string> list_directory_content(const std::string& dir_path)
 	std::vector<std::string> path_entries;
 	while (1)
 	{
-		errno = 0;
+		errno                 = 0;
 		struct dirent* dirent = readdir(dirp);
 		if (!dirent)
 		{
 			if (!errno) break;
-			throw std::runtime_error("readdir() failed " +
-									 std::string(strerror(errno)));
+			throw std::runtime_error("readdir() failed " + std::string(strerror(errno)));
 		}
 		path_entries.push_back(dirent->d_name);
 	}
@@ -46,8 +42,7 @@ void build_get_static_file(HTTPResponse& res, const std::string& file_path)
 		res.body.copy_from(file_path);
 		res.status_code = SC_OK;
 		res.headers.push_back("Content-Length: " + num_to_str(res.body.size()));
-		res.headers.push_back("Content-Type: " +
-							  mime_detect_content_type(file_path));
+		res.headers.push_back("Content-Type: " + mime_detect_content_type(file_path));
 		res.headers.push_back("Connection: close");
 	}
 	catch (const std::runtime_error& e)
@@ -69,7 +64,7 @@ void build_auto_index(HTTPResponse& res, const std::string& dir_path, const std:
 		Logger::error() << e.what();
 		throw(HTTPError(SC_INTERNAL_SERVER_ERROR));
 	}
-	std::string base_uri = join_path(uri_path, "/");
+	std::string       base_uri = join_path(uri_path, "/");
 	std::stringstream ss;
 	ss << "<html>\n";
 	ss << "<head>\n";
@@ -78,9 +73,8 @@ void build_auto_index(HTTPResponse& res, const std::string& dir_path, const std:
 	ss << "</head>\n";
 	ss << "<body><h1>Index of " << base_uri << "</h1><hr>\n";
 	ss << "<pre><a href=\"../\">../</a>";
-	for (std::vector<std::string>::const_iterator it = contents.begin();
-		 it != contents.end(); ++it)
-		ss << "<a href=\"" << join_path(base_uri,*it) << "\">" << *it << "</a>\n";
+	for (std::vector<std::string>::const_iterator it = contents.begin(); it != contents.end(); ++it)
+		ss << "<a href=\"" << join_path(base_uri, *it) << "\">" << *it << "</a>\n";
 	ss << "</pre><hr></body></html>";
 	try
 	{
@@ -97,15 +91,10 @@ void build_auto_index(HTTPResponse& res, const std::string& dir_path, const std:
 	return;
 }
 
-std::string detect_index_file_path(const std::string& dir_path,
-								   const LocationConf& location)
-{
-	return join_path(dir_path, location.index());
-}
+std::string detect_index_file_path(const std::string& dir_path, const LocationConf& location) { return join_path(dir_path, location.index()); }
 }  // namespace
 
-std::string detect_root_path(std::string const& path,
-							 LocationConf const& location);
+std::string detect_root_path(std::string const& path, LocationConf const& location);
 
 void HTTPResponseBuilder::get_handler(HTTPRequest const& req)
 {

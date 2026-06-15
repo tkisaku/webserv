@@ -1,6 +1,5 @@
 #include <cerrno>
 #include <cstring>
-
 #include <iostream>
 #include <string>
 
@@ -10,8 +9,7 @@ int main(int argc, char* argv[])
 {
 	if (argc != 2)
 	{
-		std::cerr << "Usage: " << std::string(argv[0]) << " <config file path>"
-				  << std::endl;
+		std::cerr << "Usage: " << std::string(argv[0]) << " <config file path>" << std::endl;
 		return (1);
 	}
 	try
@@ -20,7 +18,7 @@ int main(int argc, char* argv[])
 	}
 	catch (...)
 	{
-		std::cerr << "Unknown Error"<< std::endl;
+		std::cerr << "Unknown Error" << std::endl;
 		return (1);
 	}
 }

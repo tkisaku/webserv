@@ -47,8 +47,7 @@ void init_log_output_from_env(void)
 				Logger::set_output_stream(file_stream);
 			else
 			{
-				std::cerr << "Failed to open log file: " << out_str
-						  << ", fallback to stdout.\n";
+				std::cerr << "Failed to open log file: " << out_str << ", fallback to stdout.\n";
 				Logger::set_output_stream(std::cerr);
 			}
 		}

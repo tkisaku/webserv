@@ -4,7 +4,7 @@
 namespace
 {
 typedef std::vector<LocationConf> LocVec;
-typedef LocVec::const_iterator LocationIt;
+typedef LocVec::const_iterator    LocationIt;
 }  // namespace
 
 const LocationConf* detect_location(const ServerConf& server_conf, std::string const& req_path)

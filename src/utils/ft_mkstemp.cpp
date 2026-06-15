@@ -1,8 +1,9 @@
 // INFO: ft_mkstemp implementation is refered to
 // https://github.com/ikawamuk/ft_mkstemp.git
 #include <fcntl.h>
-#include <cstddef>
 #include <unistd.h>
+
+#include <cstddef>
 
 #include "utils.hpp"
 
@@ -23,7 +24,7 @@ char *ft_strchr(const char *s, int c)
 	int len;
 
 	len = ft_strlen(s);
-	i = 0;
+	i   = 0;
 	while (i < len + 1)
 	{
 		if (s[i] == (char)c) return ((char *)(s + i));
@@ -45,9 +46,8 @@ void *ft_memcpy(void *dest, const void *src, size_t n)
 
 int binary_to_string(char *buf, size_t len)
 {
-	const char charset[] =
-		"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-	size_t i;
+	const char charset[] = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+	size_t     i;
 
 	i = 0;
 	while (i < len)
@@ -61,7 +61,7 @@ int binary_to_string(char *buf, size_t len)
 int fill_random_str(char *ptr, size_t len)
 {
 	const int rand_fd = open("/dev/urandom", O_RDONLY);
-	char buf[256];
+	char      buf[256];
 
 	if (rand_fd == -1) return (-1);
 	if (read(rand_fd, buf, len) < 0)
@@ -77,7 +77,7 @@ int fill_random_str(char *ptr, size_t len)
 
 int try_create_tmpfile(char *template_str)
 {
-	char *x;
+	char * x;
 	size_t len;
 
 	x = ft_strchr(template_str, 'X');
@@ -92,7 +92,7 @@ int try_create_tmpfile(char *template_str)
 
 int ft_mkstemp(char *template_str)
 {
-	int fd;
+	int    fd;
 	size_t i;
 
 	i = 0;

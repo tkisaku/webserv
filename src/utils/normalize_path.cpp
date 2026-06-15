@@ -9,7 +9,7 @@ namespace
 {
 void path_to_parts(std::vector<std::string> &parts, const std::string &path)
 {
-	std::string token;
+	std::string       token;
 	std::stringstream ss(path);
 
 	while (std::getline(ss, token, '/'))
@@ -20,8 +20,7 @@ void path_to_parts(std::vector<std::string> &parts, const std::string &path)
 		{
 			if (parts.empty())
 			{
-				throw std::invalid_argument(
-					"normalize_path: given path is invalid");
+				throw std::invalid_argument("normalize_path: given path is invalid");
 			}
 			parts.pop_back();
 			continue;
@@ -31,8 +30,7 @@ void path_to_parts(std::vector<std::string> &parts, const std::string &path)
 	}
 }
 
-std::string parts_to_path(const std::vector<std::string> &parts,
-						  bool is_absolute, bool has_trailing_slash)
+std::string parts_to_path(const std::vector<std::string> &parts, bool is_absolute, bool has_trailing_slash)
 {
 	std::string result;
 	if (is_absolute)
@@ -55,8 +53,8 @@ std::string parts_to_path(const std::vector<std::string> &parts,
 std::string normalize_path(std::string const &path)
 {
 	std::vector<std::string> parts;
-	bool is_absolute = !path.empty() && path[0] == '/';
-	bool is_trailing_slash = !path.empty() && path.at(path.size() - 1) == '/';
+	bool                     is_absolute       = !path.empty() && path[0] == '/';
+	bool                     is_trailing_slash = !path.empty() && path.at(path.size() - 1) == '/';
 
 	path_to_parts(parts, path);
 	return parts_to_path(parts, is_absolute, is_trailing_slash);

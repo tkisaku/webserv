@@ -1,6 +1,3 @@
 #include <string>
 
-std::basic_string<char>::const_reference last(const std::string& str)
-{
-	return str.at(str.size() - 1);
-}
+std::basic_string<char>::const_reference last(const std::string& str) { return str.at(str.size() - 1); }

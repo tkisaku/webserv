@@ -9,26 +9,22 @@
 
 namespace
 {
-
 enum
 {
-	READ = 0,
+	READ  = 0,
 	WRITE = 1
 };
 
 char** to_envp(std::vector<std::string>& env_str)
 {
 	char** envp = new char*[env_str.size() + 1];
-	size_t i = 0;
-	for (std::vector<std::string>::iterator it = env_str.begin();
-		 it != env_str.end(); ++it)
-		envp[i++] = const_cast<char*>(it->c_str());
+	size_t i    = 0;
+	for (std::vector<std::string>::iterator it = env_str.begin(); it != env_str.end(); ++it) envp[i++] = const_cast<char*>(it->c_str());
 	envp[i] = NULL;
 	return envp;
 }
 
-void create_env(Connection const& conn, std::vector<std::string>& env_str,
-				std::string const& file_path)
+void create_env(Connection const& conn, std::vector<std::string>& env_str, std::string const& file_path)
 {
 	HTTPRequest const& req = conn.req;
 	env_str.clear();
@@ -50,7 +46,7 @@ void create_env(Connection const& conn, std::vector<std::string>& env_str,
 	StrMap::const_iterator host_it = req.headers.find("host");
 	if (host_it != req.headers.end())
 	{
-		std::string host = host_it->second;
+		std::string            host  = host_it->second;
 		std::string::size_type colon = host.find(':');
 		if (colon != std::string::npos) host = host.substr(0, colon);
 		env_str.push_back("SERVER_NAME=" + host);
@@ -64,21 +60,17 @@ void create_env(Connection const& conn, std::vector<std::string>& env_str,
 	env_str.push_back("SERVER_SOFTWARE=webserv/1.0");
 	env_str.push_back("REDIRECT_STATUS=200");
 	env_str.push_back("SCRIPT_FILENAME=" + file_path);
-	for (StrMap::const_iterator it = req.headers.begin();
-		 it != req.headers.end(); ++it)
+	for (StrMap::const_iterator it = req.headers.begin(); it != req.headers.end(); ++it)
 	{
-		if (it->first == "content-type" || it->first == "content-length")
-			continue;
+		if (it->first == "content-type" || it->first == "content-length") continue;
 		std::string key = "HTTP_";
-		for (size_t i = 0; i < it->first.size(); i++)
-			key += (it->first[i] == '-') ? '_' : std::toupper(it->first[i]);
+		for (size_t i = 0; i < it->first.size(); i++) key += (it->first[i] == '-') ? '_' : std::toupper(it->first[i]);
 		env_str.push_back(key + "=" + it->second);
 	}
 }
 }  // namespace
 
-void CgiProcess::launch(Connection* conn, std::string const& interp,
-						std::string const& file_path)
+void CgiProcess::launch(Connection* conn, std::string const& interp, std::string const& file_path)
 {
 	int stdoutPipe[2];
 
@@ -111,7 +103,7 @@ void CgiProcess::launch(Connection* conn, std::string const& interp,
 		if (dup2(stdoutPipe[WRITE], STDOUT_FILENO) < 0) std::exit(1);
 		close(stdoutPipe[WRITE]);
 
-		std::string dir = file_path.substr(0, file_path.rfind('/'));
+		std::string dir  = file_path.substr(0, file_path.rfind('/'));
 		std::string base = file_path.substr(file_path.rfind('/') + 1);
 		if (!dir.empty() && chdir(dir.c_str()) < 0) std::exit(1);
 

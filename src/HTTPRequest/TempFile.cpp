@@ -11,18 +11,13 @@
 #include "Logger.hpp"
 #include "utils.hpp"
 
-TempFile::TempFile()
-{
-	file_path_ = webserv_mkstemp("/tmp/webserv_XXXXXX");
-}
+TempFile::TempFile() { file_path_ = webserv_mkstemp("/tmp/webserv_XXXXXX"); }
 
 TempFile::~TempFile()
 {
 	if (file_path_.empty()) return;
-	if (std::remove(file_path_.c_str()) != 0)
-		Logger::error() << file_path_ << " couldn't be removed on destructor";
+	if (std::remove(file_path_.c_str()) != 0) Logger::error() << file_path_ << " couldn't be removed on destructor";
 }
-
 
 void TempFile::copy_from(const std::string &src_filename)
 {
@@ -40,25 +35,18 @@ void TempFile::append(std::ifstream &src)
 void TempFile::append(const char *s, std::streamsize n)
 {
 	std::ofstream dst(file_path_.c_str(), std::ios::app | std::ios::binary);
-	if (!dst)
-		throw std::runtime_error("TempFile::append: Failed to open tmp file");
+	if (!dst) throw std::runtime_error("TempFile::append: Failed to open tmp file");
 	dst.write(s, n);
-	if (!dst)
-		throw std::runtime_error(
-			"TempFile::append: Failed to write to tmp file");
+	if (!dst) throw std::runtime_error("TempFile::append: Failed to write to tmp file");
 }
 
-void TempFile::append(const std::string &str)
-{
-	append(str.c_str(), str.size());
-}
+void TempFile::append(const std::string &str) { append(str.c_str(), str.size()); }
 
 const std::string &TempFile::file_path() const { return file_path_; }
 
 size_t TempFile::size() const
 {
 	struct stat st;
-	if (stat(file_path_.c_str(), &st) == -1)
-		throw std::runtime_error("TempFile::size got error somehow");
+	if (stat(file_path_.c_str(), &st) == -1) throw std::runtime_error("TempFile::size got error somehow");
 	return st.st_size;
 }

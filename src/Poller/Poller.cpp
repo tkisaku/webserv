@@ -1,31 +1,30 @@
 #include "Poller.hpp"
-#include "ServerExcept.hpp"
-#include "Logger.hpp"
 
 #include <sys/epoll.h>
 #include <unistd.h>
-#include <cerrno>
 
+#include <cerrno>
 #include <cstring>
 #include <stdexcept>
+
+#include "Logger.hpp"
+#include "ServerExcept.hpp"
 
 Poller::Poller(void)
 {
 	epoll_fd_ = epoll_create(1);
-	if (epoll_fd_ == -1)
-		throw SystemError("epoll_create() failed");
+	if (epoll_fd_ == -1) throw SystemError("epoll_create() failed");
 }
 
 Poller::~Poller() { close(epoll_fd_); }
 
-void	Poller::add(int fd, Event event)
+void Poller::add(int fd, Event event)
 {
 	struct epoll_event ev;
 	std::memset(&ev, 0, sizeof(ev));
-	ev.events = event_to_flag_(event);
+	ev.events  = event_to_flag_(event);
 	ev.data.fd = fd;
-	if (epoll_ctl(epoll_fd_, EPOLL_CTL_ADD, fd, &ev) == -1)
-		throw SystemError(std::string("epoll_ctl() failed"));
+	if (epoll_ctl(epoll_fd_, EPOLL_CTL_ADD, fd, &ev) == -1) throw SystemError(std::string("epoll_ctl() failed"));
 }
 
 uint32_t Poller::event_to_flag_(Event event)
@@ -43,27 +42,25 @@ uint32_t Poller::event_to_flag_(Event event)
 
 void Poller::remove(int fd)
 {
-	if (epoll_ctl(epoll_fd_, EPOLL_CTL_DEL, fd, NULL) == -1)
-		throw SystemError("epoll_ctl() failed");
+	if (epoll_ctl(epoll_fd_, EPOLL_CTL_DEL, fd, NULL) == -1) throw SystemError("epoll_ctl() failed");
 }
 
 void Poller::modify(int fd, Event event)
 {
 	struct epoll_event ev;
 	std::memset(&ev, 0, sizeof(ev));
-	ev.events = event_to_flag_(event);
+	ev.events  = event_to_flag_(event);
 	ev.data.fd = fd;
-	if (epoll_ctl(epoll_fd_, EPOLL_CTL_MOD, fd, &ev) == -1)
-		throw SystemError("epoll_ctl() failed");
+	if (epoll_ctl(epoll_fd_, EPOLL_CTL_MOD, fd, &ev) == -1) throw SystemError("epoll_ctl() failed");
 }
 
 std::vector<int> Poller::poll(int timeout_sec)
 {
-	std::vector<int> fired_fds;
-	static const int MAX_EVENTS = 100;
+	std::vector<int>   fired_fds;
+	static const int   MAX_EVENTS = 100;
 	struct epoll_event events[MAX_EVENTS];
-	int timeout_ms = timeout_sec < 0 ? -1 : timeout_sec * 1000;
-	int num_fd = epoll_wait(epoll_fd_, events, MAX_EVENTS, timeout_ms);
+	int                timeout_ms = timeout_sec < 0 ? -1 : timeout_sec * 1000;
+	int                num_fd     = epoll_wait(epoll_fd_, events, MAX_EVENTS, timeout_ms);
 	if (num_fd == -1)
 	{
 		if (errno == EINTR)
@@ -73,9 +70,7 @@ std::vector<int> Poller::poll(int timeout_sec)
 		}
 		throw SystemError("epoll_wait() failed");
 	}
-	if (num_fd <= 0)
-		return (std::vector<int>());
-	for (int i = 0; i < num_fd; ++i)
-		fired_fds.push_back(events[i].data.fd);
+	if (num_fd <= 0) return (std::vector<int>());
+	for (int i = 0; i < num_fd; ++i) fired_fds.push_back(events[i].data.fd);
 	return (fired_fds);
 }

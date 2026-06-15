@@ -33,8 +33,7 @@ std::string get_file_name(const StrMap& headers)
 	return extract_file_name(it->second);
 }
 
-std::string prepare_copy_dst_file_path(const std::string& dir_path,
-									   const StrMap& headers)
+std::string prepare_copy_dst_file_path(const std::string& dir_path, const StrMap& headers)
 {
 	std::string file_name = get_file_name(headers);
 	if (!file_name.empty()) return join_path(dir_path, file_name);
@@ -45,14 +44,11 @@ std::string prepare_copy_dst_file_path(const std::string& dir_path,
 // Below header is going to give builder filename because filename value is
 // arrounded by double quote
 //  ex) Content-Dispotion: filename="test.txt"
-void build_upload_file(HTTPResponse& res, std::string const& dir_path,
-					   std::string const& req_body_path,
-					   StrMap const& req_headers)
+void build_upload_file(HTTPResponse& res, std::string const& dir_path, std::string const& req_body_path, StrMap const& req_headers)
 {
 	try
 	{
-		std::string copy_dst_file_path =
-			prepare_copy_dst_file_path(dir_path, req_headers);
+		std::string copy_dst_file_path = prepare_copy_dst_file_path(dir_path, req_headers);
 		copy_file_with_overwrite(copy_dst_file_path, req_body_path);
 	}
 	catch (...)
@@ -64,10 +60,8 @@ void build_upload_file(HTTPResponse& res, std::string const& dir_path,
 }
 }  // namespace
 
-std::string detect_root_path(std::string const& path,
-							 LocationConf const& location);
-std::string detect_upload_path(std::string const& path,
-							   LocationConf const& location);
+std::string detect_root_path(std::string const& path, LocationConf const& location);
+std::string detect_upload_path(std::string const& path, LocationConf const& location);
 
 void HTTPResponseBuilder::post_handler(HTTPRequest const& req)
 {

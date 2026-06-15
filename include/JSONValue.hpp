@@ -8,12 +8,12 @@
 
 class IJSONValue
 {
-	public:
+public:
 	IJSONValue(void) {}
 	virtual ~IJSONValue() {}
 	virtual void print(std::ostream& os) const = 0;
 
-	private:
+private:
 	IJSONValue(const IJSONValue&);
 	IJSONValue& operator=(const IJSONValue&);
 };
@@ -21,20 +21,20 @@ class IJSONValue
 template <typename T>
 class JSONValue : public IJSONValue
 {
-	public:
+public:
 	~JSONValue() {}
 	const T& data(void) const { return (data_); }
 
-	protected:
+protected:
 	JSONValue(T data) : data_(data) {}
 
-	private:
+private:
 	T data_;
 };
 
 class JSONNull : public JSONValue<void*>
 {
-	public:
+public:
 	JSONNull(void);
 	~JSONNull();
 	void print(std::ostream& os) const;
@@ -42,7 +42,7 @@ class JSONNull : public JSONValue<void*>
 
 class JSONBoolean : public JSONValue<bool>
 {
-	public:
+public:
 	JSONBoolean(bool value);
 	~JSONBoolean();
 	void print(std::ostream& os) const;
@@ -50,7 +50,7 @@ class JSONBoolean : public JSONValue<bool>
 
 class JSONNumber : public JSONValue<double>
 {
-	public:
+public:
 	JSONNumber(double number);
 	~JSONNumber();
 	void print(std::ostream& os) const;
@@ -58,7 +58,7 @@ class JSONNumber : public JSONValue<double>
 
 class JSONString : public JSONValue<std::string>
 {
-	public:
+public:
 	JSONString(const std::string& string);
 	~JSONString();
 	void print(std::ostream& os) const;
@@ -67,26 +67,26 @@ class JSONString : public JSONValue<std::string>
 
 class JSONArray : public JSONValue<std::vector<IJSONValue*> >
 {
-	public:
+public:
 	JSONArray(void);
 	JSONArray(const std::vector<IJSONValue*>& array);
 	~JSONArray();
 	void print(std::ostream& os) const;
 
-	private:
+private:
 	JSONArray(const JSONArray&);
 	JSONArray& operator=(const JSONArray&);
 };
 
 class JSONObject : public JSONValue<std::map<std::string, IJSONValue*> >
 {
-	public:
+public:
 	JSONObject(void);
 	JSONObject(const std::map<std::string, IJSONValue*>& object);
 	~JSONObject();
 	void print(std::ostream& os) const;
 
-	private:
+private:
 	JSONObject(const JSONObject&);
 	JSONObject& operator=(const JSONObject&);
 };

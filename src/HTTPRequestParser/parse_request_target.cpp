@@ -8,7 +8,6 @@
 
 namespace
 {
-
 bool is_query_str(const std::string& queryStr)
 {
 	std::string::const_iterator it = queryStr.begin();
@@ -33,25 +32,24 @@ void HTTPRequestParser::parse_request_target_and_space_()
 {
 	if (phase_ != PS_REQUEST_TARGET_AND_SP)
 		throw std::logic_error(
-			"HTTPRequestParser::parse_request_target_and_sp_: state has to be "
-			"PS_REQUEST_TARGET_AND_SP");
+		    "HTTPRequestParser::parse_request_target_and_sp_: state has to be "
+		    "PS_REQUEST_TARGET_AND_SP");
 	std::string::size_type sp_pos = tmp_token_.find(' ');
 	if (sp_pos == std::string::npos) return;
 	if (sp_pos > CLIENT_MAX_URI_SIZE) throw HTTPError(SC_URI_TOO_LONG);
 
 	std::string req_target = tmp_token_.substr(0, sp_pos);
 
-	std::string path, query_str;
+	std::string            path, query_str;
 	std::string::size_type question_pos = req_target.find('?');
 	if (question_pos == std::string::npos)
 		path = req_target;
 	else
 	{
-		path = req_target.substr(0, question_pos);
+		path      = req_target.substr(0, question_pos);
 		query_str = req_target.substr(question_pos + 1);
 	}
-	if (!is_absolute_path(path) || !is_query_str(query_str))
-		throw HTTPError(SC_BAD_REQUEST);
+	if (!is_absolute_path(path) || !is_query_str(query_str)) throw HTTPError(SC_BAD_REQUEST);
 
 	tmp_token_.erase(0, sp_pos + 1);
 	try
@@ -63,7 +61,7 @@ void HTTPRequestParser::parse_request_target_and_space_()
 		throw HTTPError(SC_BAD_REQUEST);
 	}
 	req_.query_str = query_str;
-	phase_ = PS_HTTP_VERSION_AND_CRLF;
+	phase_         = PS_HTTP_VERSION_AND_CRLF;
 
 	location_conf_ = detect_location(server_config_, req_.path);
 	if (location_conf_ == NULL) throw HTTPError(SC_NOT_FOUND);

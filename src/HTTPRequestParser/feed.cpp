@@ -34,7 +34,7 @@ HTTPRequestParser::PhaseState HTTPRequestParser::feed(const std::string& data)
 			case PS_FIELD_LINE_VALUE_AND_CRLF:
 				parse_field_line_value_crlf_();
 				break;
-			case PS_BODY_START:	 // phase that judge no body or not
+			case PS_BODY_START:  // phase that judge no body or not
 				parse_body_start_();
 				break;
 			case PS_BODY:

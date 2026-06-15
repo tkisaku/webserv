@@ -14,8 +14,7 @@ namespace
 void delete_file(std::string const& file_path)
 {
 	if (std::remove(file_path.c_str()) == 0) return;
-	Logger::error() << "HTTPResponseBuilder::delete_handler: " << file_path
-					<< " couldn't be removed";
+	Logger::error() << "HTTPResponseBuilder::delete_handler: " << file_path << " couldn't be removed";
 	throw std::runtime_error(strerror(errno));
 }
 
@@ -34,8 +33,7 @@ void build_delete_file(HTTPResponse& res, std::string const& file_path)
 }
 }  // namespace
 
-std::string detect_root_path(std::string const& path,
-							 LocationConf const& location);
+std::string detect_root_path(std::string const& path, LocationConf const& location);
 
 void HTTPResponseBuilder::delete_handler(HTTPRequest const& req)
 {

@@ -9,11 +9,10 @@ bool HTTPResponseBuilder::detect_cgi_(std::string const& file_path)
 	if (cgi_table.empty()) return false;
 
 	std::string extention;
-	std::size_t dot_pos = file_path.rfind('.');
+	std::size_t dot_pos   = file_path.rfind('.');
 	std::size_t slash_pos = file_path.rfind('/');
 
-	if (dot_pos != std::string::npos &&
-		(slash_pos == std::string::npos || dot_pos > slash_pos))
+	if (dot_pos != std::string::npos && (slash_pos == std::string::npos || dot_pos > slash_pos))
 		extention = file_path.substr(dot_pos);
 	else
 		return false;
@@ -21,6 +20,6 @@ bool HTTPResponseBuilder::detect_cgi_(std::string const& file_path)
 	StrMap::iterator it = cgi_table.find(extention);
 	if (it == cgi_table.end()) return false;
 	cgi_path_ = file_path;
-	interp_ = it->second;
+	interp_   = it->second;
 	return true;
 }

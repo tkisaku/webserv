@@ -51,7 +51,7 @@ void HTTPRequestParser::parse_body_()
 {
 	if (phase_ != PS_BODY) throw std::logic_error("HTTPRequestParser::parse_body_: state has to be PS_BODY");
 
-	size_t to_write_size     = std::min(tmp_token_.size(), (content_length_ - written_body_size_));
+	size_t to_write_size = std::min(tmp_token_.size(), (content_length_ - written_body_size_));
 	Logger::debug() << "to_write_size: " << to_write_size;
 
 	try

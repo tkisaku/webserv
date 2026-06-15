@@ -2,29 +2,28 @@
 
 #include <string>
 
+#include "HTTPResponseBuilder.hpp"
 #include "Logger.hpp"
 #include "Server.hpp"
 #include "ServerExcept.hpp"
 #include "utils.hpp"
-#include "HTTPResponseBuilder.hpp"
 
 namespace
 {
-	std::string recieve(int fd)
+std::string recieve(int fd)
+{
+	static const std::size_t RECIEVE_BUF_SIZE = 1000;
+	char                     recieveBuffer[RECIEVE_BUF_SIZE];
+	ssize_t                  recieve_size;
+	recieve_size = recv(fd, recieveBuffer, RECIEVE_BUF_SIZE, 0);
+	if (recieve_size < 0)
 	{
-		static const std::size_t RECIEVE_BUF_SIZE = 1000;
-		char recieveBuffer[RECIEVE_BUF_SIZE];
-		ssize_t recieve_size;
-		recieve_size = recv(fd, recieveBuffer, RECIEVE_BUF_SIZE, 0);
-		if (recieve_size < 0)
-		{
-			if (errno == EAGAIN || errno == EWOULDBLOCK)
-				return (std::string(""));
-			throw(ConnectionError("recv() failed or connection closed prematurely"));
-		}
-		return (std::string(recieveBuffer, static_cast<std::size_t>(recieve_size)));
+		if (errno == EAGAIN || errno == EWOULDBLOCK) return (std::string(""));
+		throw(ConnectionError("recv() failed or connection closed prematurely"));
 	}
+	return (std::string(recieveBuffer, static_cast<std::size_t>(recieve_size)));
 }
+}  // namespace
 
 void Server::process_state_(Connection* conn, int fired_fd)
 {
@@ -43,14 +42,14 @@ void Server::process_state_(Connection* conn, int fired_fd)
 			{
 				Logger::debug() << "reading cgi";
 				process_reading_cgi_(conn);
-				break ;
+				break;
 			}
 			else if (conn->sock_fd == fired_fd)
 			{
 				// catch either of (EPOLLERR | EPOLLHUP | EPOLLRDHUP) nothing to do. just send a CGI response then close connection.
 				std::string message = recieve(fired_fd);
 				Logger::debug() << "unexpected message from socket fd while CGI: " << escape_crlf(message);
-				break ;
+				break;
 			}
 			throw std::logic_error("event from unexpect fd");
 		case (Connection::SENDING_RESPONSE):
@@ -68,47 +67,32 @@ void Server::process_state_(Connection* conn, int fired_fd)
 
 namespace
 {
-	void parse_request(HTTPRequestParser& parser, const std::string& message)
-	{
-		parser.feed(message);
-	}
+void parse_request(HTTPRequestParser& parser, const std::string& message) { parser.feed(message); }
 
-	void build_response(HTTPResponseBuilder& builder, const HTTPRequest& req)
-	{
-		builder.build(req);
-	}
+void build_response(HTTPResponseBuilder& builder, const HTTPRequest& req) { builder.build(req); }
 
-	void build_error_response(Connection* conn, const ProtcolError& e)
-	{
-		conn->res_builder.build_error(e);
-	}
+void build_error_response(Connection* conn, const ProtcolError& e) { conn->res_builder.build_error(e); }
 
-	void launch_cgi(Connection* conn, ConnectionsTable& table)
-	{
-		conn->res_builder.launch_cgi(conn);
-		Logger::debug() << "launched cgi process";
-		table.add(conn, conn->cgi_read, Poller::READ);
-		Logger::debug() << "add cgi pipefd: R:" << conn->cgi_read;
-	}
+void launch_cgi(Connection* conn, ConnectionsTable& table)
+{
+	conn->res_builder.launch_cgi(conn);
+	Logger::debug() << "launched cgi process";
+	table.add(conn, conn->cgi_read, Poller::READ);
+	Logger::debug() << "add cgi pipefd: R:" << conn->cgi_read;
+}
 
-	bool is_parse_complete(Connection* conn)
-	{
-		return (conn->req_parser.is_completed());
-	}
+bool is_parse_complete(Connection* conn) { return (conn->req_parser.is_completed()); }
 
-	bool is_cgi(Connection* conn)
-	{
-		return (conn->res_builder.step() == HTTPResponseBuilder::BI_REQUEST_CGI);
-	}
+bool is_cgi(Connection* conn) { return (conn->res_builder.step() == HTTPResponseBuilder::BI_REQUEST_CGI); }
 
-	void process_to_SENDING_RESPONSE(Connection* conn, Poller& poller)
-	{
-		conn->state = Connection::SENDING_RESPONSE;
-		Logger::debug() << "state processed to SENDING_RESPONCE";
-		poller.modify(conn->sock_fd, Poller::WRITE);
-		conn->sending_buf = "";
-		conn->sending_offset = 0;
-	}
+void process_to_SENDING_RESPONSE(Connection* conn, Poller& poller)
+{
+	conn->state = Connection::SENDING_RESPONSE;
+	Logger::debug() << "state processed to SENDING_RESPONCE";
+	poller.modify(conn->sock_fd, Poller::WRITE);
+	conn->sending_buf    = "";
+	conn->sending_offset = 0;
+}
 }  // namespace
 
 void Server::process_recieving_request_(Connection* conn)
@@ -116,7 +100,7 @@ void Server::process_recieving_request_(Connection* conn)
 	try
 	{
 		Logger::Indent indent;
-		std::string message = recieve(conn->sock_fd);
+		std::string    message = recieve(conn->sock_fd);
 		Logger::debug() << "recieved message:" << escape_crlf(message);
 		parse_request(conn->req_parser, message);
 		if (!is_parse_complete(conn)) return;
@@ -125,8 +109,7 @@ void Server::process_recieving_request_(Connection* conn)
 			const HTTPRequest& r = conn->req;
 			Logger::debug() << "  method: " << r.method;
 			Logger::debug() << "  path: " << r.path;
-			if (!r.query_str.empty())
-				Logger::debug() << "  query: " << r.query_str;
+			if (!r.query_str.empty()) Logger::debug() << "  query: " << r.query_str;
 			Logger::debug() << "  version: " << r.http_version;
 			for (StrMap::const_iterator it = r.headers.begin(); it != r.headers.end(); ++it)
 				Logger::debug() << "  header: " << it->first << ": " << it->second;
@@ -153,29 +136,28 @@ void Server::process_recieving_request_(Connection* conn)
 
 namespace
 {
-	void	close_cgi(ConnectionsTable& connections_table, Connection* conn)
-	{
-		connections_table.remove(conn->cgi_read);
-		conn->res_builder.kill_cgi(conn);
-		Logger::debug() << "killed CGI process";
-	}
+void close_cgi(ConnectionsTable& connections_table, Connection* conn)
+{
+	connections_table.remove(conn->cgi_read);
+	conn->res_builder.kill_cgi(conn);
+	Logger::debug() << "killed CGI process";
 }
+}  // namespace
 
 namespace
 {
-	void	build_cgi_response(HTTPResponseBuilder& builder, HTTPResponse& res)
-	{
-		Logger::debug() << "build CGI response";
-		builder.build_cgi(&res);
-	}
+void build_cgi_response(HTTPResponseBuilder& builder, HTTPResponse& res)
+{
+	Logger::debug() << "build CGI response";
+	builder.build_cgi(&res);
 }
+}  // namespace
 
 void Server::process_reading_cgi_(Connection* conn)
 {
 	try
 	{
-		if (!conn->res_builder.read_cgi(conn))
-			return;
+		if (!conn->res_builder.read_cgi(conn)) return;
 		Logger::debug() << "reading CGI done";
 		close_cgi(connections_table_, conn);
 		build_cgi_response(conn->res_builder, conn->res);
@@ -191,18 +173,16 @@ void Server::process_reading_cgi_(Connection* conn)
 
 namespace
 {
-	std::size_t send(int fd, const std::string& message)
+std::size_t send(int fd, const std::string& message)
+{
+	ssize_t sent_bytes = ::send(fd, message.c_str(), message.length(), MSG_NOSIGNAL);
+	if (sent_bytes < 0)
 	{
-		ssize_t sent_bytes =
-			::send(fd, message.c_str(), message.length(), MSG_NOSIGNAL);
-		if (sent_bytes < 0)
-		{
-			if (errno == EAGAIN || errno == EWOULDBLOCK)
-				return (0);
-			throw(ConnectionError("failed to send()"));
-		}
-		return (sent_bytes);
+		if (errno == EAGAIN || errno == EWOULDBLOCK) return (0);
+		throw(ConnectionError("failed to send()"));
 	}
+	return (sent_bytes);
+}
 
 }  // namespace
 
@@ -211,13 +191,13 @@ void Server::process_sending_response_(Connection* conn)
 	Logger::Indent indent;
 	if (conn->sending_buf.size() == conn->sending_offset)
 	{
-		conn->sending_buf = conn->res.get_next_buffer();
+		conn->sending_buf    = conn->res.get_next_buffer();
 		conn->sending_offset = 0;
 		if (conn->sending_buf.empty())
 		{
 			Logger::info() << "Successfully sent response to fd:" << conn->sock_fd;
 			connections_table_.remove(conn->sock_fd);
-			return ;
+			return;
 		}
 	}
 	Logger::debug() << "sending_buf:" << escape_crlf(conn->sending_buf) << " sending_offset:" << conn->sending_offset;
@@ -227,17 +207,18 @@ void Server::process_sending_response_(Connection* conn)
 
 namespace
 {
-	bool	is_timeout(Connection* conn, double timeout_sec)
-	{
-		time_t	now = std::time(NULL);
-		return (std::difftime(now, conn->last_fired_time) > timeout_sec);
-	}
-}
-
-void	Server::process_timeout_connections_(void)
+bool is_timeout(Connection* conn, double timeout_sec)
 {
-	std::vector<int>	delete_list;
-	for (std::map<int, Connection*>::const_iterator it = connections_table_.connections_map().begin(); it != connections_table_.connections_map().end(); ++it)
+	time_t now = std::time(NULL);
+	return (std::difftime(now, conn->last_fired_time) > timeout_sec);
+}
+}  // namespace
+
+void Server::process_timeout_connections_(void)
+{
+	std::vector<int> delete_list;
+	for (std::map<int, Connection*>::const_iterator it = connections_table_.connections_map().begin();
+	     it != connections_table_.connections_map().end(); ++it)
 	{
 		if (is_timeout(it->second, static_cast<double>(TIMEOUT_SEC)))
 		{
@@ -245,11 +226,10 @@ void	Server::process_timeout_connections_(void)
 			handle_timeout_connection_(it->second, delete_list);
 		}
 	}
-	for (std::vector<int>::iterator it = delete_list.begin(); it != delete_list.end(); ++it)
-		connections_table_.remove(*it);
+	for (std::vector<int>::iterator it = delete_list.begin(); it != delete_list.end(); ++it) connections_table_.remove(*it);
 }
 
-void	Server::handle_timeout_connection_(Connection* timeout_conn, std::vector<int>& delete_list)
+void Server::handle_timeout_connection_(Connection* timeout_conn, std::vector<int>& delete_list)
 {
 	switch (timeout_conn->state)
 	{
@@ -258,7 +238,7 @@ void	Server::handle_timeout_connection_(Connection* timeout_conn, std::vector<in
 			build_error_response(timeout_conn, ClientTimeoutError(TIMEOUT_SEC));
 			process_to_SENDING_RESPONSE(timeout_conn, poller_);
 			timeout_conn->last_fired_time = std::time(NULL);
-			break ;
+			break;
 		case (Connection::READING_CGI):
 			Logger::debug() << "timeout state is READING_CGI";
 			delete_list.push_back(timeout_conn->cgi_read);
@@ -267,11 +247,11 @@ void	Server::handle_timeout_connection_(Connection* timeout_conn, std::vector<in
 			build_error_response(timeout_conn, ServerTimeoutError(TIMEOUT_SEC));
 			process_to_SENDING_RESPONSE(timeout_conn, poller_);
 			timeout_conn->last_fired_time = std::time(NULL);
-			break ;
+			break;
 		case (Connection::SENDING_RESPONSE):
 			Logger::debug() << "timeout state is SENDING_RESPONSE";
 			Logger::info() << "connection closed by peer on fd:" << timeout_conn->sock_fd;
 			delete_list.push_back(timeout_conn->sock_fd);
-			break ;
+			break;
 	}
 }

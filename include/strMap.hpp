@@ -1,5 +1,5 @@
 #ifndef STRMAP_HPP
-# define STRMAP_HPP
+#define STRMAP_HPP
 
 #include <map>
 #include <string>

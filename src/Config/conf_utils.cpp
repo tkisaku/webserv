@@ -3,8 +3,7 @@
 #include "Config.hpp"
 IJSONValue* find_key(const JSONObject& obj, const std::string& key)
 {
-	std::map<std::string, IJSONValue*>::const_iterator it =
-		obj.data().find(key);
+	std::map<std::string, IJSONValue*>::const_iterator it = obj.data().find(key);
 	if (it == obj.data().end()) return (NULL);
 	return (it->second);
 }

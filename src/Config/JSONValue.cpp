@@ -1,9 +1,9 @@
 #include "JSONValue.hpp"
 
+#include <iostream>
+#include <map>
 #include <string>
 #include <vector>
-#include <map>
-#include <iostream>
 
 std::ostream& operator<<(std::ostream& os, const IJSONValue& json_value)
 {
@@ -37,14 +37,13 @@ void JSONString::print(std::ostream& os) const { os << '"' << data() << '"'; }
 
 bool JSONString::operator<(const JSONString& rhs) const { return (data() < rhs.data()); }
 
-JSONArray::JSONArray(void): JSONValue<std::vector<IJSONValue*> >(std::vector<IJSONValue*>()) {}
+JSONArray::JSONArray(void) : JSONValue<std::vector<IJSONValue*> >(std::vector<IJSONValue*>()) {}
 
-JSONArray::JSONArray(const std::vector<IJSONValue*>& array): JSONValue<std::vector<IJSONValue*> >(array) {}
+JSONArray::JSONArray(const std::vector<IJSONValue*>& array) : JSONValue<std::vector<IJSONValue*> >(array) {}
 
 JSONArray::~JSONArray()
 {
-	for (std::vector<IJSONValue*>::const_iterator it = data().begin(); it != data().end(); ++it)
-		delete *it;
+	for (std::vector<IJSONValue*>::const_iterator it = data().begin(); it != data().end(); ++it) delete *it;
 }
 
 void JSONArray::print(std::ostream& os) const
@@ -52,16 +51,15 @@ void JSONArray::print(std::ostream& os) const
 	os << "[";
 	for (std::vector<IJSONValue*>::const_iterator it = data().begin(); it != data().end(); ++it)
 	{
-		if (it != data().begin())
-			os << ", ";
+		if (it != data().begin()) os << ", ";
 		(*it)->print(os);
 	}
 	os << "]";
 }
 
-JSONObject::JSONObject(void): JSONValue<std::map<std::string, IJSONValue*> >(std::map<std::string, IJSONValue*>()) {}
+JSONObject::JSONObject(void) : JSONValue<std::map<std::string, IJSONValue*> >(std::map<std::string, IJSONValue*>()) {}
 
-JSONObject::JSONObject(const std::map<std::string, IJSONValue*> &object): JSONValue<std::map<std::string, IJSONValue*> >(object) {}
+JSONObject::JSONObject(const std::map<std::string, IJSONValue*>& object) : JSONValue<std::map<std::string, IJSONValue*> >(object) {}
 
 JSONObject::~JSONObject()
 {
@@ -76,8 +74,7 @@ void JSONObject::print(std::ostream& os) const
 	os << "{";
 	for (std::map<std::string, IJSONValue*>::const_iterator it = data().begin(); it != data().end(); ++it)
 	{
-		if (it != data().begin())
-			os << ", ";
+		if (it != data().begin()) os << ", ";
 		os << '"' << it->first << '"';
 		os << ":";
 		it->second->print(os);

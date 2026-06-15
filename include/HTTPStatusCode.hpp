@@ -11,17 +11,17 @@ enum HTTPStatusCode
 	// SC_SWITCHING_PROTOCOLS = 101,
 
 	// 2xx Successful
-	SC_OK = 200,
-	SC_CREATED             = 201,
+	SC_OK      = 200,
+	SC_CREATED = 201,
 	// SC_ACCEPTED            = 202,
 	// SC_NON_AUTHORITATIVE   = 203,
-	SC_NO_CONTENT          = 204,
+	SC_NO_CONTENT = 204,
 	// SC_RESET_CONTENT       = 205,
 	// SC_PARTIAL_CONTENT     = 206,
 
 	// 3xx Redirection
 	// SC_MULTIPLE_CHOICES    = 300,
-	 SC_MOVED_PERMANENTLY   = 301,
+	SC_MOVED_PERMANENTLY = 301,
 	// SC_FOUND               = 302,
 	// SC_SEE_OTHER           = 303,
 	// SC_NOT_MODIFIED        = 304,
@@ -30,21 +30,21 @@ enum HTTPStatusCode
 	// SC_PERMANENT_REDIRECT  = 308,
 
 	// 4xx Client Error
-	SC_BAD_REQUEST         = 400,
+	SC_BAD_REQUEST = 400,
 	// SC_UNAUTHORIZED        = 401,
 	// SC_PAYMENT_REQUIRED    = 402,
-	SC_FORBIDDEN           = 403,
-	SC_NOT_FOUND = 404,
-	SC_METHOD_NOT_ALLOWED  = 405,
+	SC_FORBIDDEN          = 403,
+	SC_NOT_FOUND          = 404,
+	SC_METHOD_NOT_ALLOWED = 405,
 	// SC_NOT_ACCEPTABLE      = 406,
 	// SC_PROXY_AUTH_REQUIRED = 407,
-	SC_REQUEST_TIMEOUT     = 408,
-	SC_CONFLICT            = 409,
+	SC_REQUEST_TIMEOUT = 408,
+	SC_CONFLICT        = 409,
 	// SC_GONE                = 410,
 	// SC_LENGTH_REQUIRED     = 411,
 	// SC_PRECOND_FAILED      = 412,
-	SC_CONTENT_TOO_LARGE   = 413,
-	SC_URI_TOO_LONG = 414,
+	SC_CONTENT_TOO_LARGE = 413,
+	SC_URI_TOO_LONG      = 414,
 	// SC_UNSUPPORTED_MEDIA   = 415,
 	// SC_RANGE_NOT_SATIS     = 416,
 	// SC_EXPECTATION_FAILED  = 417,
@@ -62,6 +62,6 @@ enum HTTPStatusCode
 };
 
 const char* getStatusMessage(HTTPStatusCode code);
-int getStatusCode(HTTPStatusCode code);
+int         getStatusCode(HTTPStatusCode code);
 
 #endif

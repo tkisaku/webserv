@@ -6,16 +6,14 @@
 
 namespace
 {
-void parse_cgi_output(TempFile const& cgi_output, HTTPResponse* res,
-					  StrMap& cgi_headers,
-					  std::vector<std::string>& cgi_cookie_headers)
+void parse_cgi_output(TempFile const& cgi_output, HTTPResponse* res, StrMap& cgi_headers, std::vector<std::string>& cgi_cookie_headers)
 {
 	std::ifstream fs(cgi_output.file_path().c_str());
 	if (!fs) throw HTTPError(SC_BAD_GATEWAY);
-	std::string line;
-	StrMap tmp_headers;
+	std::string              line;
+	StrMap                   tmp_headers;
 	std::vector<std::string> tmp_cookie_headers;
-	size_t cgi_content_length = 0;
+	size_t                   cgi_content_length = 0;
 	Logger::debug() << "CGI Body";
 	Logger::Indent indent;
 	while (std::getline(fs, line))
@@ -29,7 +27,7 @@ void parse_cgi_output(TempFile const& cgi_output, HTTPResponse* res,
 				Logger::error() << "NO content-type in CGI RES";
 				throw HTTPError(SC_BAD_GATEWAY);
 			}
-			cgi_headers = tmp_headers;
+			cgi_headers        = tmp_headers;
 			cgi_cookie_headers = tmp_cookie_headers;
 			try
 			{
@@ -40,9 +38,7 @@ void parse_cgi_output(TempFile const& cgi_output, HTTPResponse* res,
 				Logger::error() << "Failed to add body to CGI: " << e.what();
 				throw HTTPError(SC_BAD_GATEWAY);
 			}
-			if (tmp_headers.count("content-length") &&
-				res->body.size() != cgi_content_length)
-				throw HTTPError(SC_BAD_GATEWAY);
+			if (tmp_headers.count("content-length") && res->body.size() != cgi_content_length) throw HTTPError(SC_BAD_GATEWAY);
 			return;
 		}
 		size_t colon = line.find(':');
@@ -51,7 +47,7 @@ void parse_cgi_output(TempFile const& cgi_output, HTTPResponse* res,
 			std::string name = line.substr(0, colon);
 			remove_prefix(name, is_ows);
 			remove_suffix(name, is_ows);
-			name = toLower(name);
+			name              = toLower(name);
 			std::string value = line.substr(colon + 1);
 			remove_prefix(value, is_ows);
 			remove_suffix(value, is_ows);
@@ -64,8 +60,7 @@ void parse_cgi_output(TempFile const& cgi_output, HTTPResponse* res,
 			{
 				try
 				{
-					set_content_length(tmp_headers, cgi_content_length, name,
-									   value);
+					set_content_length(tmp_headers, cgi_content_length, name, value);
 				}
 				catch (const HTTPError& e)
 				{
@@ -85,17 +80,11 @@ void parse_cgi_output(TempFile const& cgi_output, HTTPResponse* res,
 	throw HTTPError(SC_BAD_GATEWAY);
 }
 
-void set_cgi_headers(HTTPResponse* res, StrMap& cgi_headers,
-					 std::vector<std::string>& cgi_cookie_headers)
+void set_cgi_headers(HTTPResponse* res, StrMap& cgi_headers, std::vector<std::string>& cgi_cookie_headers)
 {
-	if (!cgi_headers.count("content-length"))
-		cgi_headers["content-length"] = num_to_str(res->body.size());
-	for (StrMap::iterator it = cgi_headers.begin(); it != cgi_headers.end();
-		 ++it)
-		res->headers.push_back(it->first + ": " + it->second);
-	for (std::vector<std::string>::iterator it = cgi_cookie_headers.begin();
-		 it != cgi_cookie_headers.end(); ++it)
-		res->headers.push_back(*it);
+	if (!cgi_headers.count("content-length")) cgi_headers["content-length"] = num_to_str(res->body.size());
+	for (StrMap::iterator it = cgi_headers.begin(); it != cgi_headers.end(); ++it) res->headers.push_back(it->first + ": " + it->second);
+	for (std::vector<std::string>::iterator it = cgi_cookie_headers.begin(); it != cgi_cookie_headers.end(); ++it) res->headers.push_back(*it);
 	res->headers.push_back("Connection: close");
 }
 }  // namespace

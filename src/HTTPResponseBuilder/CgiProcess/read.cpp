@@ -21,8 +21,7 @@ bool CgiProcess::read(Connection* conn)
 				throw HTTPError(SC_BAD_GATEWAY);
 			}
 			cgi_rd_size_ += n;
-			if (cgi_rd_size_ > MAX_CLIENT_MAX_BODY_SIZE)
-				throw HTTPError(SC_BAD_GATEWAY);
+			if (cgi_rd_size_ > MAX_CLIENT_MAX_BODY_SIZE) throw HTTPError(SC_BAD_GATEWAY);
 			continue;
 		}
 		if (n == 0) return true;

@@ -6,17 +6,9 @@
 
 namespace
 {
+bool is_redirect(const LocationConf& location) { return (location.redirect().is_set()); }
 
-bool is_redirect(const LocationConf& location)
-{
-	return (location.redirect().is_set());
-}
-
-bool is_method_allowed(std::set<std::string> const& allowed_methods,
-					   std::string const& method)
-{
-	return allowed_methods.count(method);
-}
+bool is_method_allowed(std::set<std::string> const& allowed_methods, std::string const& method) { return allowed_methods.count(method); }
 
 void build_redirect(HTTPResponse& res, const LocationConf& location)
 {
@@ -29,8 +21,7 @@ void build_redirect(HTTPResponse& res, const LocationConf& location)
 void HTTPResponseBuilder::build(HTTPRequest const& req)
 {
 	location_ = detect_location(server_config_, req.path);
-	if (!location_)
-		throw HTTPError(SC_NOT_FOUND);
+	if (!location_) throw HTTPError(SC_NOT_FOUND);
 	// TODO: check whether location_ is NULL or not
 	if (is_redirect(*location_))
 	{
@@ -39,8 +30,7 @@ void HTTPResponseBuilder::build(HTTPRequest const& req)
 		return;
 	}
 
-	if (!is_method_allowed(location_->methods(), req.method))
-		throw HTTPError(SC_METHOD_NOT_ALLOWED);
+	if (!is_method_allowed(location_->methods(), req.method)) throw HTTPError(SC_METHOD_NOT_ALLOWED);
 
 	if (req.method == "GET") return get_handler(req);
 	if (req.method == "POST") return post_handler(req);

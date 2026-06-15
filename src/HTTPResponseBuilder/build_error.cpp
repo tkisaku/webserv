@@ -18,15 +18,13 @@ void handle_timeout_error(HTTPResponse& res, const TimeoutError& e)
 	return;
 }
 
-void build_http_error(HTTPResponse& res,
-					  const std::map<int, std::string>& error_pages)
+void build_http_error(HTTPResponse& res, const std::map<int, std::string>& error_pages)
 {
 	static const std::string default_webserv_err_msg =
-		": HTTPprotcol something went wrong \r\n webserv by "
-		"Protocoholl.com \r\n";
+	    ": HTTPprotcol something went wrong \r\n webserv by "
+	    "Protocoholl.com \r\n";
 	res.headers.push_back("Connection: close");
-	std::map<int, std::string>::const_iterator it =
-		error_pages.find(res.status_code);
+	std::map<int, std::string>::const_iterator it = error_pages.find(res.status_code);
 
 	try
 	{
@@ -38,15 +36,16 @@ void build_http_error(HTTPResponse& res,
 	catch (const std::runtime_error& e)
 	{
 		Logger::error() << e.what();
-		try {
-					res.body.append(num_to_str(res.status_code) + default_webserv_err_msg);
-		}catch(...)
+		try
+		{
+			res.body.append(num_to_str(res.status_code) + default_webserv_err_msg);
+		}
+		catch (...)
 		{
 			throw ConnectionError("Cannot modify tmp file for making response message");
 		}
 	}
-	res.headers.push_back("Content-Length: " +
-						  num_to_str<std::size_t>(res.body.size()));
+	res.headers.push_back("Content-Length: " + num_to_str<std::size_t>(res.body.size()));
 	return;
 }
 }  // namespace

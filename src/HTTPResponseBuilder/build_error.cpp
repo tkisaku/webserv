@@ -18,11 +18,10 @@ void handle_timeout_error(HTTPResponse& res, const TimeoutError& e)
 	return;
 }
 
-void build_http_error(HTTPResponse& res, const std::map<int, std::string>& error_pages)
+void build_http_error(HTTPResponse& res, const std::map<int, std::string>& error_pages, const std::string&	host_name)
 {
 	static const std::string default_webserv_err_msg =
-	    ": HTTPprotcol something went wrong \r\n webserv by "
-	    "Protocoholl.com \r\n";
+	    " : HTTPprotcol something went wrong \r\n" + host_name + "\r\n";
 	res.headers.push_back("Connection: close");
 	std::map<int, std::string>::const_iterator it = error_pages.find(res.status_code);
 
@@ -38,7 +37,7 @@ void build_http_error(HTTPResponse& res, const std::map<int, std::string>& error
 		Logger::error() << e.what();
 		try
 		{
-			res.body.append(num_to_str(res.status_code) + default_webserv_err_msg);
+			res.body.append(num_to_str(res.status_code) + getStatusMessage(res.status_code) + default_webserv_err_msg);
 		}
 		catch (...)
 		{
@@ -58,5 +57,5 @@ void HTTPResponseBuilder::build_error(const ProtcolError& e)
 		res_.status_code = dynamic_cast<const HTTPError&>(e).status_code();
 	else
 		throw std::logic_error("unknown Protcol Error throwed");
-	build_http_error(res_, server_config_.error_pages());
+	build_http_error(res_, server_config_.error_pages(), server_config_.server_name());
 }

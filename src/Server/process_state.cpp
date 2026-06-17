@@ -191,7 +191,7 @@ void Server::process_sending_response_(Connection* conn)
 	Logger::Indent indent;
 	if (conn->sending_buf.size() == conn->sending_offset)
 	{
-		conn->sending_buf    = conn->res.get_next_buffer();
+		conn->sending_buf = conn->res.get_next_buffer();
 		conn->sending_offset = 0;
 		if (conn->sending_buf.empty())
 		{

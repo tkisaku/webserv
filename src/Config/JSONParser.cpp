@@ -82,6 +82,7 @@ IJSONValue* ArrayParser::operator()(Iter& cur, const Iter& end) const
 		skipWS(cur, end);
 		if (expect(cur, end, ",")) continue;
 		if (expect(cur, end, "]")) break;
+		cleanup(elements);
 		throw std::runtime_error("syntax error: expected ','");
 	}
 	return (new JSONArray(elements));
@@ -122,6 +123,7 @@ IJSONValue* ObjectParser::operator()(Iter& cur, const Iter& end) const
 		skipWS(cur, end);
 		if (expect(cur, end, ",")) continue;
 		if (expect(cur, end, "}")) break;
+		cleanup(members);
 		throw std::runtime_error("syntax error: expected ','");
 	}
 	return (new JSONObject(members));

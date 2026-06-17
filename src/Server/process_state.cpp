@@ -173,9 +173,9 @@ void Server::process_reading_cgi_(Connection* conn)
 
 namespace
 {
-std::size_t send(int fd, const std::string& message)
+std::size_t send(int fd, const char *message, std::size_t length)
 {
-	ssize_t sent_bytes = ::send(fd, message.c_str(), message.length(), MSG_NOSIGNAL);
+	ssize_t sent_bytes = ::send(fd, message, length, MSG_NOSIGNAL);
 	if (sent_bytes < 0)
 	{
 		if (errno == EAGAIN || errno == EWOULDBLOCK) return (0);
@@ -189,6 +189,7 @@ std::size_t send(int fd, const std::string& message)
 void Server::process_sending_response_(Connection* conn)
 {
 	Logger::Indent indent;
+	Logger::debug() << "sending buf size:" << conn->sending_buf.size() << " sending offset:" << conn->sending_offset;
 	if (conn->sending_buf.size() == conn->sending_offset)
 	{
 		conn->sending_buf = conn->res.get_next_buffer();
@@ -201,7 +202,7 @@ void Server::process_sending_response_(Connection* conn)
 		}
 	}
 	Logger::debug() << "sending_buf:" << escape_crlf(conn->sending_buf) << " sending_offset:" << conn->sending_offset;
-	ssize_t sent_bytes = send(conn->sock_fd, conn->sending_buf.c_str() + conn->sending_offset);
+	ssize_t sent_bytes = send(conn->sock_fd, conn->sending_buf.c_str() + conn->sending_offset, conn->sending_buf.size() - conn->sending_offset);
 	conn->sending_offset += sent_bytes;
 }
 

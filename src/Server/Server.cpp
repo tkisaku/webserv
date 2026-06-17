@@ -6,6 +6,7 @@
 #include <sys/socket.h>
 #include <sys/types.h>
 #include <unistd.h>
+#include <signal.h>
 
 #include <cstring>
 #include <iostream>
@@ -153,6 +154,23 @@ Connection* accept_new_connection(int listen_fd, const std::string& sokcet_addre
 }
 }  // namespace
 
+namespace
+{
+	volatile sig_atomic_t	g_sig;
+	void	webserv_sig_handler(int sig)
+	{
+		g_sig = sig;
+	}
+
+	void	set_signal_handler(void)
+	{
+		std::cout << "HERE\n";
+		signal(SIGINT, webserv_sig_handler);
+		signal(SIGTERM, webserv_sig_handler);
+		signal(SIGQUIT, webserv_sig_handler);
+	}
+}
+
 void Server::run(void)
 {
 	Logger::info() << "server has started";
@@ -164,13 +182,34 @@ void Server::run(void)
 			Logger::info() << "fd " << it->first << " : port number " << it->second;
 		}
 	}
+	set_signal_handler();
 	try
 	{
-		while (1)
+		g_sig = 0;
+		bool	is_running = true;
+		bool	requested_graceful_shutdown = false;
+		while (is_running)
 		{
 			std::vector<int> fired_fd_arr = poller_.poll(0);
 			for (std::vector<int>::iterator it = fired_fd_arr.begin(); it != fired_fd_arr.end(); it++) handle_fired_fd_(*it);
 			process_timeout_connections_();
+			if (g_sig == SIGTERM || g_sig == SIGINT)
+			{
+				Logger::info() << "signal recieved: fast shutdown...";
+				is_running = false;
+			}
+			else if (g_sig == SIGQUIT)
+			{
+				Logger::info() << "signal recieved: graceful shutdown";
+				requested_graceful_shutdown = true;
+				for (std::map<int, std::string>::iterator it = listen_fd_port_map_.begin(); it != listen_fd_port_map_.end(); ++it)
+					poller_.remove(it->first);
+			}
+			if (requested_graceful_shutdown && connections_table_.connections_map().empty())
+			{
+				Logger::info() << "all client proceessed shutdown...";
+				is_running = false;
+			}
 		}
 	}
 	catch (const SystemError& e)

@@ -25,6 +25,7 @@ private:
 	void                       process_recieving_request_(Connection* fd);
 	void                       process_sending_response_(Connection* fd);
 	void                       process_reading_cgi_(Connection* fd);
+	void						clean_listen_sockets_(void);
 	Poller                     poller_;
 	ConnectionsTable           connections_table_;
 	const Config&              config_;

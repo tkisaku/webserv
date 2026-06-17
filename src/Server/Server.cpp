@@ -164,7 +164,6 @@ namespace
 
 	void	set_signal_handler(void)
 	{
-		std::cout << "HERE\n";
 		signal(SIGINT, webserv_sig_handler);
 		signal(SIGTERM, webserv_sig_handler);
 		signal(SIGQUIT, webserv_sig_handler);

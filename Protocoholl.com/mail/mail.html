@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <title>★ 管理人へメール ★ — Protocoholl.com</title>
+  <link rel="icon" href="/favicon.png" type="image/png">
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    #fixed-top { position:fixed; top:0; left:0; right:0; z-index:200; }
+
+    #mail-content {
+      position: relative;
+      z-index: 1;
+      margin: 8px;
+      display: flex;
+      justify-content: center;
+      padding-bottom: 40px;
+    }
+
+    .mail-wrap {
+      width: 100%;
+      max-width: 560px;
+      background: rgba(0,0,40,0.88);
+      border: 3px double #ff99ff;
+      padding: 24px 28px;
+    }
+
+    .mail-title {
+      text-align: center;
+      font-size: 20px;
+      font-weight: bold;
+      color: #ffff00;
+      text-shadow: 0 0 10px #ffff00;
+      letter-spacing: 4px;
+      margin-bottom: 6px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #333399;
+    }
+
+    .mail-desc {
+      text-align: center;
+      font-size: 12px;
+      color: #9999cc;
+      margin-bottom: 20px;
+    }
+
+    .mail-form {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-field label {
+      font-size: 13px;
+      color: #00ffff;
+      letter-spacing: 1px;
+    }
+
+    .form-field input,
+    .form-field textarea {
+      background: #000033;
+      border: 1px solid #333399;
+      color: #ffffff;
+      padding: 8px 12px;
+      font-family: 'MS Gothic', monospace;
+      font-size: 14px;
+      outline: none;
+      width: 100%;
+      box-sizing: border-box;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .form-field input:focus {
+      border-color: #00ffff;
+      box-shadow: 0 0 6px #00ffff;
+    }
+
+    .form-field textarea {
+      resize: vertical;
+      height: 180px;
+    }
+
+    .form-field textarea:focus {
+      border-color: #ff99ff;
+      box-shadow: 0 0 6px #ff99ff;
+    }
+
+    .submit-row {
+      display: flex;
+      justify-content: center;
+      margin-top: 6px;
+    }
+
+    .mail-btn {
+      padding: 10px 36px;
+      background: linear-gradient(135deg, #220044, #000066);
+      border: 2px solid #ff00ff;
+      color: #ffff00;
+      font-family: 'MS Gothic', monospace;
+      font-size: 15px;
+      font-weight: bold;
+      letter-spacing: 3px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .mail-btn:hover {
+      background: linear-gradient(135deg, #440088, #0000aa);
+      box-shadow: 0 0 14px #ff00ff, 0 0 28px #00ffff;
+      transform: scale(1.05);
+      color: #ffffff;
+    }
+
+    .mail-note {
+      text-align: center;
+      font-size: 11px;
+      color: #555588;
+      margin-top: 14px;
+      line-height: 1.8;
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="starCanvas" style="position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;"></canvas>
+
+<!-- ===== 固定ヘッダ ===== -->
+<div id="fixed-top">
+  <div id="header">
+    <div id="header-inner">
+      <div id="title-main">プロトコル飲酒.com</div>
+      <div id="subtitle">〜 管理人へメール 〜</div>
+      <a href="/" style="display:inline-block;margin-top:8px;padding:4px 14px;
+        background:#000033;border:2px solid #00ffff;color:#00ffff;
+        text-decoration:none;font-size:13px;font-weight:bold;
+        letter-spacing:2px;transition:all 0.1s;">★ ホームへ戻る ★</a>
+    </div>
+  </div>
+  <div id="marquee-wrap">
+    <span class="marquee-text">
+      ★ お気軽にメッセージをどうぞ！！ ★
+      &nbsp;&nbsp;&nbsp;&nbsp;
+      ☆ 相互リンクのご依頼もこちらから ☆
+      &nbsp;&nbsp;&nbsp;&nbsp;
+      ★ できるだけ早くお返事します ★
+      &nbsp;&nbsp;&nbsp;&nbsp;
+    </span>
+  </div>
+</div>
+
+<!-- ===== メールフォーム ===== -->
+<div id="mail-content">
+  <div class="mail-wrap">
+    <div class="mail-title">✉ 管理人へメール ✉</div>
+    <div class="mail-desc">
+      ご質問・ご意見・相互リンクのご依頼など、お気軽にどうぞ。
+    </div>
+
+    <form class="mail-form" id="mail-form">
+      <div class="form-field">
+        <label for="mail-from">★ メールアドレス</label>
+        <input
+          type="email"
+          id="mail-from"
+          name="from"
+          placeholder="your@example.com"
+          required
+          maxlength="256"
+        >
+      </div>
+
+      <div class="form-field">
+        <label for="mail-body">★ 本文</label>
+        <textarea
+          id="mail-body"
+          name="body"
+          placeholder="メッセージを入力してください..."
+          required
+          maxlength="2000"
+        ></textarea>
+      </div>
+
+      <div class="submit-row">
+        <button type="submit" class="mail-btn">★ 送信する ★</button>
+      </div>
+    </form>
+
+    <div class="mail-note">
+      ※ 返信はご入力いただいたメールアドレス宛にお送りします。<br>
+      ※ 営業・スパム目的のメールはご遠慮ください。
+    </div>
+  </div>
+</div>
+
+<!-- ===== フッター ===== -->
+<div id="footer">
+  <div>Copyright &copy; 2001-2026 Protocoholl.com All Rights Reserved.</div>
+  <div style="margin-top:4px;">
+    <a href="/">★ ホームへ戻る ★</a>
+    &nbsp;&nbsp;|&nbsp;&nbsp;
+    当サイトへのリンクはフリーです。相互リンク大歓迎！
+  </div>
+</div>
+
+<script>
+// 固定ヘッダ高さ補正
+(function () {
+  function adjust() {
+    var ft = document.getElementById('fixed-top');
+    var mc = document.getElementById('mail-content');
+    if (ft && mc) mc.style.paddingTop = (ft.offsetHeight + 20) + 'px';
+  }
+  adjust();
+  window.addEventListener('resize', adjust);
+  setTimeout(adjust, 300);
+})();
+
+// 星パーティクル
+(function () {
+  var canvas = document.getElementById('starCanvas');
+  var ctx = canvas.getContext('2d');
+  var stars = [];
+  function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+  resize();
+  window.addEventListener('resize', resize);
+  for (var i = 0; i < 120; i++) {
+    stars.push({ x:Math.random()*window.innerWidth, y:Math.random()*window.innerHeight,
+      r:Math.random()*1.5+0.3, a:Math.random()*Math.PI*2, sp:Math.random()*0.003+0.001 });
+  }
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    stars.forEach(function(s) {
+      s.a += s.sp;
+      var alpha = (Math.sin(s.a)+1)/2*0.8+0.1;
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+      ctx.fillStyle = 'rgba(200,200,255,'+alpha+')'; ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ★ ポインタトレイル
+(function () {
+  document.addEventListener('mousemove', function (e) {
+    var el = document.createElement('span');
+    el.textContent = '★';
+    el.style.cssText = 'position:fixed;pointer-events:none;z-index:9999;left:'+(e.clientX-8)+'px;top:'+(e.clientY-8)+'px;font-size:16px;color:#ff99ff;text-shadow:0 0 6px #ff00ff;transition:opacity 0.6s,transform 0.6s;opacity:1';
+    document.body.appendChild(el);
+    setTimeout(function() { el.style.opacity='0'; el.style.transform='translateY(-20px) scale(0.5)'; }, 50);
+    setTimeout(function() { el.parentNode && el.parentNode.removeChild(el); }, 650);
+  });
+})();
+
+// フォーム送信：平文テキストを直接 POST（upload_store がファイル保存）
+document.getElementById('mail-form').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var from = document.getElementById('mail-from').value.trim();
+  var body = document.getElementById('mail-body').value.trim();
+  var btn  = this.querySelector('.mail-btn');
+
+  if (!from || !body) return;
+  btn.disabled = true;
+  btn.textContent = '送信中…';
+
+  // ヘッダ指定なし・平文テキストをそのままボディに
+  var text = 'From: ' + from + '\n' + new Date().toLocaleString('ja-JP') + '\n'
+           + '----------------------------------------\n' + body + '\n';
+
+  fetch('/admin/mail', { method: 'POST', body: text })
+    .then(function () {
+      // 確認ページに差し替え
+      document.getElementById('mail-content').innerHTML =
+        '<div class="mail-wrap" style="text-align:center;">' +
+          '<div style="font-size:48px;margin-bottom:16px;">✉️</div>' +
+          '<div class="mail-title" style="color:#ffff00;">送信しました！！</div>' +
+          '<div style="color:#aaaacc;font-size:13px;line-height:1.9;margin:16px 0 24px;">' +
+            'メッセージを受け付けました。<br>' +
+            '<strong style="color:#00ffff;">' + from + '</strong> 宛に<br>' +
+            'できるだけ早くお返事いたします。<br><br>' +
+            'ご連絡ありがとうございました！！' +
+          '</div>' +
+          '<a href="/" style="display:inline-block;padding:10px 28px;' +
+            'background:linear-gradient(135deg,#220044,#000066);' +
+            'border:2px solid #ff00ff;color:#ffff00;text-decoration:none;' +
+            'font-size:14px;font-weight:bold;letter-spacing:2px;">★ ホームへ戻る ★</a>' +
+        '</div>';
+      var ft = document.getElementById('fixed-top');
+      var mc = document.getElementById('mail-content');
+      if (ft && mc) mc.style.paddingTop = (ft.offsetHeight + 20) + 'px';
+    })
+    .catch(function (err) {
+      btn.disabled = false;
+      btn.textContent = '★ 送信する ★';
+      alert('送信エラー: ' + err.message);
+    });
+});
+</script>
+</body>
+</html>

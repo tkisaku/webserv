@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>502 Bad Gateway — Protocoholl.com</title>
+  <link rel="icon" href="/favicon.png" type="image/png">
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    @keyframes glitch {
+      0%,100% { text-shadow: 2px 0 #ff0000, -2px 0 #00ffff; transform: translate(0); }
+      20%      { text-shadow: -2px 0 #ff0000,  2px 0 #00ffff; transform: translate(-2px, 1px); }
+      40%      { text-shadow:  4px 0 #ff0000, -4px 0 #00ffff; transform: translate(2px, -1px); }
+      60%      { text-shadow: -2px 0 #ff0000,  2px 0 #00ffff; transform: translate(0); }
+      80%      { text-shadow:  2px 0 #ff0000, -2px 0 #00ffff; transform: translate(1px, 2px); }
+    }
+    @keyframes scanline {
+      0%   { background-position: 0 0; }
+      100% { background-position: 0 100px; }
+    }
+    #error-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 70vh;
+      text-align: center;
+      padding: 40px 20px;
+    }
+    .err-code {
+      font-size: 96px;
+      font-weight: bold;
+      color: #ff6666;
+      letter-spacing: 8px;
+      animation: glitch 1.5s infinite;
+      line-height: 1;
+    }
+    .err-deco {
+      color: #ff6600;
+      font-size: 20px;
+      letter-spacing: 4px;
+      margin: 12px 0;
+      animation: blink 0.6s step-end infinite;
+    }
+    .err-title {
+      font-size: 22px;
+      color: #ff9900;
+      text-shadow: 0 0 10px #ff6600;
+      letter-spacing: 3px;
+      margin: 8px 0 20px;
+    }
+    .err-msg {
+      color: #9999cc;
+      font-size: 14px;
+      line-height: 2;
+      margin-bottom: 28px;
+    }
+    .err-box {
+      background: rgba(40,0,0,0.85);
+      border: 3px double #ff6600;
+      padding: 28px 40px;
+      max-width: 500px;
+      box-shadow: 0 0 24px rgba(255,100,0,0.3);
+      position: relative;
+      overflow: hidden;
+    }
+    .err-box::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 3px,
+        rgba(0,0,0,0.08) 3px,
+        rgba(0,0,0,0.08) 4px
+      );
+      pointer-events: none;
+      animation: scanline 2s linear infinite;
+    }
+    .err-status {
+      font-size: 11px;
+      color: #ff4400;
+      font-family: monospace;
+      background: rgba(255,50,0,0.1);
+      border: 1px solid #ff4400;
+      padding: 6px 12px;
+      margin-bottom: 16px;
+      letter-spacing: 1px;
+      animation: blink 1.2s step-end infinite;
+    }
+    .err-home {
+      display: inline-block;
+      padding: 10px 28px;
+      background: linear-gradient(135deg, #440000, #660000);
+      border: 2px solid #ff6600;
+      color: #ffff00;
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: bold;
+      letter-spacing: 2px;
+      transition: all 0.2s;
+    }
+    .err-home:hover {
+      box-shadow: 0 0 14px #ff6600, 0 0 28px #ff0000;
+      transform: scale(1.05);
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="starCanvas" style="position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;"></canvas>
+
+<div id="header">
+  <div id="header-inner">
+    <div id="title-main">プロトコル飲酒.com</div>
+    <div id="subtitle">〜 インターネットの果てへようこそ 〜</div>
+  </div>
+</div>
+
+<div id="marquee-wrap">
+  <span class="marquee-text">
+    ★ サーバーエラーが発生しました ★
+    &nbsp;&nbsp;&nbsp;&nbsp;
+    ☆ しばらく経ってから再度お試しください ☆
+    &nbsp;&nbsp;&nbsp;&nbsp;
+    ★ ご不便をおかけして申し訳ありません ★
+    &nbsp;&nbsp;&nbsp;&nbsp;
+  </span>
+</div>
+
+<div id="error-wrap">
+  <div class="err-box">
+    <div class="err-status">[ SYSTEM ERROR DETECTED ]</div>
+    <div class="err-code">502</div>
+    <div class="err-deco">！ ！ ！ ！ ！ ！ ！ ！ ！</div>
+    <div class="err-title">Bad Gateway</div>
+    <div class="err-msg">
+      サーバーとの通信に失敗しました。<br>
+      CGIスクリプトが正常に応答していない可能性があります。<br>
+      しばらく経ってから再度お試しください。
+    </div>
+    <a href="/" class="err-home">★ ホームへ戻る ★</a>
+  </div>
+</div>
+
+<div id="footer">
+  <div>Copyright &copy; 2001-2026 Protocoholl.com All Rights Reserved.</div>
+</div>
+
+<script>
+(function () {
+  var canvas = document.getElementById('starCanvas');
+  var ctx = canvas.getContext('2d');
+  var stars = [];
+  function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+  resize();
+  window.addEventListener('resize', resize);
+  for (var i = 0; i < 120; i++) {
+    stars.push({ x: Math.random()*window.innerWidth, y: Math.random()*window.innerHeight,
+      r: Math.random()*1.5+0.3, a: Math.random()*Math.PI*2, sp: Math.random()*0.003+0.001 });
+  }
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    stars.forEach(function(s) {
+      s.a += s.sp;
+      var alpha = (Math.sin(s.a)+1)/2*0.8+0.1;
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+      ctx.fillStyle = 'rgba(255,180,150,'+alpha+')'; ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+</script>
+</body>
+</html>

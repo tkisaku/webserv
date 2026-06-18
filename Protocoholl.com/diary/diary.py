@@ -6,7 +6,7 @@ import html as html_mod
 
 sys.stdout.reconfigure(encoding='utf-8')
 
-DIARY_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'diary.txt')
+DIARY_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../admin/diary/diary.txt')
 h = html_mod.escape
 
 print("Content-Type: text/html; charset=utf-8")

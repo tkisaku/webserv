@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <title>★ 掲示板 ★ — Protocoholl.com</title>
+  <link rel="icon" href="/favicon.png" type="image/png">
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    /* ── 固定ヘッダ ── */
+    #fixed-top {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 200;
+    }
+
+    /* ── コンテンツ上部余白（JSで動的に設定） ── */
+    #bbs-content {
+      position: relative;
+      z-index: 1;
+      margin: 8px;
+      min-height: 60vh;
+    }
+
+    /* ── ローディング ── */
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: #00ffff;
+      font-size: 20px;
+      animation: blink 0.8s step-end infinite;
+    }
+
+    /* ── BBS共通 ── */
+    .bbs-view, .board-view {
+      background: rgba(0,0,40,0.85);
+      border: 3px double #00ffff;
+      padding: 16px;
+    }
+
+    .bbs-section-title, .box-title {
+      text-align: center;
+      font-size: 20px;
+      font-weight: bold;
+      color: #ffff00;
+      text-shadow: 0 0 8px #ffff00;
+      letter-spacing: 4px;
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #333399;
+    }
+
+    /* ── スレッド一覧 ── */
+    .thread-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .thread-item {
+      background: linear-gradient(135deg, #110011, #000033);
+      border: 2px solid #00ffff;
+      padding: 12px 16px;
+      cursor: pointer;
+      transition: all 0.1s;
+      position: relative;
+      overflow: hidden;
+    }
+    .thread-item:hover {
+      border-color: #ffff00;
+      background: linear-gradient(135deg, #220022, #000055);
+      box-shadow: 0 0 12px #ff00ff, 0 0 24px #00ffff;
+      transform: translateX(4px);
+    }
+
+    .thread-item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .thread-name {
+      font-size: 16px;
+      font-weight: bold;
+      color: #00ffff;
+      text-shadow: 0 0 6px #00ffff;
+    }
+
+    .thread-count {
+      font-size: 12px;
+      color: #ff99ff;
+      border: 1px solid #ff00ff;
+      padding: 1px 6px;
+    }
+
+    .thread-meta-info {
+      font-size: 11px;
+      color: #666699;
+      margin-bottom: 2px;
+    }
+
+    .thread-preview {
+      font-size: 12px;
+      color: #9999cc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .no-content {
+      text-align: center;
+      padding: 30px;
+      color: #666699;
+      font-size: 14px;
+    }
+
+    /* ── 新スレ作成フォーム ── */
+    .new-thread-box, .post-form-box {
+      background: rgba(0,0,60,0.6);
+      border: 2px solid #ff00ff;
+      padding: 16px;
+      margin-top: 16px;
+    }
+
+    .bbs-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bbs-input, .bbs-textarea {
+      background: #000033;
+      border: 1px solid #333399;
+      color: #ffffff;
+      padding: 8px 12px;
+      font-family: 'MS Gothic', monospace;
+      font-size: 14px;
+      width: 100%;
+      box-sizing: border-box;
+      outline: none;
+    }
+    .bbs-input:focus, .bbs-textarea:focus {
+      border-color: #00ffff;
+      box-shadow: 0 0 6px #00ffff;
+    }
+    .bbs-textarea { resize: vertical; }
+
+    .new-thread-box .bbs-form {
+      flex-direction: row;
+      align-items: center;
+    }
+    .new-thread-box .bbs-input { flex: 1; }
+
+    .bbs-btn {
+      background: linear-gradient(135deg, #330033, #000066);
+      border: 2px solid #ff00ff;
+      color: #ffff00;
+      font-family: 'MS Gothic', monospace;
+      font-size: 14px;
+      font-weight: bold;
+      padding: 8px 18px;
+      cursor: pointer;
+      letter-spacing: 2px;
+      transition: all 0.1s;
+      white-space: nowrap;
+    }
+    .bbs-btn:hover {
+      background: linear-gradient(135deg, #550055, #0000aa);
+      box-shadow: 0 0 10px #ff00ff, 0 0 20px #00ffff;
+      transform: scale(1.05);
+    }
+    .bbs-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .form-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .form-label {
+      color: #00ffff;
+      font-size: 13px;
+      width: 70px;
+      flex-shrink: 0;
+      padding-top: 8px;
+    }
+
+    .form-msg {
+      font-size: 13px;
+      color: #ff6666;
+      margin-left: 8px;
+    }
+    .form-msg.ok { color: #00ff99; }
+
+    /* ── 板ビュー ── */
+    .board-header-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #333399;
+      flex-wrap: wrap;
+    }
+
+    .back-link {
+      color: #00ffff;
+      text-decoration: none;
+      font-size: 13px;
+      border: 1px solid #00ffff;
+      padding: 3px 10px;
+      transition: all 0.1s;
+    }
+    .back-link:hover { color: #ffff00; border-color: #ffff00; }
+
+    .board-title {
+      font-size: 20px;
+      font-weight: bold;
+      color: #ffff00;
+      text-shadow: 0 0 8px #ffff00;
+      flex: 1;
+    }
+
+    .board-count {
+      font-size: 12px;
+      color: #ff99ff;
+    }
+
+    .board-info {
+      margin-bottom: 12px;
+      padding: 6px 10px;
+      background: rgba(0,0,30,0.6);
+      border-left: 3px solid #333399;
+      font-size: 12px;
+    }
+
+    .board-created {
+      color: #666699;
+    }
+
+    /* ── 投稿 ── */
+    .posts-container {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .post-item {
+      background: linear-gradient(135deg, #050518, #00001a);
+      border: 1px solid #222266;
+      border-left: 4px solid #00ffff;
+      padding: 10px 14px;
+    }
+    .post-item:nth-child(even) { border-left-color: #ff00ff; }
+
+    .post-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 6px;
+      font-size: 12px;
+    }
+
+    .post-num {
+      color: #ff99ff;
+      font-weight: bold;
+    }
+
+    .post-name {
+      color: #ffff00;
+      font-weight: bold;
+      text-shadow: 0 0 4px #ffff00;
+    }
+
+    .post-ts {
+      color: #666699;
+    }
+
+    .post-body {
+      color: #ddddff;
+      font-size: 14px;
+      line-height: 1.7;
+      word-break: break-all;
+    }
+
+    .post-form-box { margin-top: 16px; }
+
+    .post-form .form-row:last-child {
+      justify-content: flex-end;
+      align-items: center;
+    }
+
+    /* ── エラー ── */
+    .error-msg {
+      text-align: center;
+      padding: 30px;
+      color: #ff6666;
+      font-size: 16px;
+    }
+
+    /* ── フロートボタン ── */
+    #float-btns {
+      position: fixed;
+      right: 16px;
+      bottom: 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 300;
+    }
+
+    .float-btn {
+      width: 44px;
+      height: 44px;
+      background: linear-gradient(135deg, #330033, #000066);
+      border: 2px solid #ff00ff;
+      color: #ffff00;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.1s;
+      box-shadow: 0 0 8px #ff00ff;
+    }
+    .float-btn:hover {
+      box-shadow: 0 0 16px #ff00ff, 0 0 32px #00ffff;
+      transform: scale(1.15);
+    }
+  </style>
+</head>
+<body>
+
+<!-- ===== 星パーティクル canvas ===== -->
+<canvas id="starCanvas" style="position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;"></canvas>
+
+<!-- ===== 固定ヘッダ ===== -->
+<div id="fixed-top">
+  <div id="header">
+    <div id="header-inner">
+      <div id="title-main">プロトコル飲酒.com</div>
+      <div id="subtitle">〜 掲示板 〜</div>
+      <a id="home-link" href="/" style="
+        display:inline-block;margin-top:8px;padding:4px 14px;
+        background:#000033;border:2px solid #00ffff;color:#00ffff;
+        text-decoration:none;font-size:13px;font-weight:bold;
+        letter-spacing:2px;transition:all 0.1s;
+      ">★ ホームへ戻る ★</a>
+    </div>
+  </div>
+  <div id="marquee-wrap">
+    <span class="marquee-text">
+      ★ 掲示板へようこそ！！ ★
+      &nbsp;&nbsp;&nbsp;&nbsp;
+      ☆ スレッドを選んで書き込もう ☆
+      &nbsp;&nbsp;&nbsp;&nbsp;
+      ★ 荒らし・誹謗中傷は禁止です！！ ★
+      &nbsp;&nbsp;&nbsp;&nbsp;
+      ☆ 楽しく使いましょう ☆
+      &nbsp;&nbsp;&nbsp;&nbsp;
+    </span>
+  </div>
+</div>
+
+<!-- ===== BBS コンテンツ ===== -->
+<div id="bbs-content">
+  <div class="loading">読み込み中…</div>
+</div>
+
+<!-- ===== フッター ===== -->
+<div id="footer">
+  <div>Copyright &copy; 2001-2026 Protocoholl.com All Rights Reserved.</div>
+  <div style="margin-top:4px;">
+    <a href="/">★ ホームへ戻る ★</a>
+    &nbsp;&nbsp;|&nbsp;&nbsp;
+    当サイトへのリンクはフリーです。相互リンク大歓迎！
+  </div>
+</div>
+
+<!-- ===== フロートボタン ===== -->
+<div id="float-btns">
+  <button class="float-btn" id="btn-top"    title="最上部へ">↑</button>
+  <button class="float-btn" id="btn-bottom" title="最下部へ">↓</button>
+</div>
+
+<!-- ===== JavaScript ===== -->
+<script>
+// ────── 固定ヘッダの高さ分だけコンテンツをずらす ──────
+(function adjustPadding() {
+  function update() {
+    var ft = document.getElementById('fixed-top');
+    var bc = document.getElementById('bbs-content');
+    if (ft && bc) bc.style.paddingTop = (ft.offsetHeight + 12) + 'px';
+  }
+  update();
+  window.addEventListener('resize', update);
+  // DOM変化に追従（フォント読み込み後など）
+  setTimeout(update, 300);
+})();
+
+// ────── Cookie ユーティリティ ──────
+function getCookie(name) {
+  var m = document.cookie.match(new RegExp('(?:^|;\\s*)' + name + '=([^;]*)'));
+  return m ? decodeURIComponent(m[1]) : null;
+}
+function setCookie(name, val) {
+  document.cookie = name + '=' + encodeURIComponent(val) + '; path=/';
+}
+function clearCookie(name) {
+  document.cookie = name + '=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+}
+
+// ────── コンテンツ読み込み ──────
+function loadContent(url) {
+  var content = document.getElementById('bbs-content');
+  content.innerHTML = '<div class="loading">読み込み中…</div>';
+  fetch(url, { credentials: 'same-origin' })
+    .then(function(r) { return r.text(); })
+    .then(function(html) {
+      content.innerHTML = html;
+      adjustPadding();
+    })
+    .catch(function() {
+      content.innerHTML = '<div class="error-msg">読み込みに失敗しました。</div>';
+    });
+}
+
+function adjustPadding() {
+  var ft = document.getElementById('fixed-top');
+  var bc = document.getElementById('bbs-content');
+  if (ft && bc) bc.style.paddingTop = (ft.offsetHeight + 12) + 'px';
+}
+
+function showIndex() {
+  clearCookie('thread');
+  loadContent('/bbs/index.py');
+}
+
+function showBoard() {
+  loadContent('/bbs/board.py');
+}
+
+function openThread(threadFile) {
+  setCookie('thread', threadFile);
+  showBoard();
+}
+
+// ────── スレッド新規作成（upload方式） ──────
+// タイムスタンプをファイル名（ASCII）、タイトルをJSONボディとして送信
+// webserv の upload_store がボディをそのままファイルに保存するため
+// ファイルの1行目がメタデータ JSON になる
+async function createThread(title) {
+  title = title.trim();
+  if (!title) return;
+  var btn = document.querySelector('#new-thread-form .bbs-btn');
+  var msg = document.getElementById('new-thread-msg');
+  if (btn) btn.disabled = true;
+  if (msg) { msg.textContent = ''; msg.className = 'form-msg'; }
+
+  // タイムスタンプをASCIIファイル名として生成
+  var now = new Date();
+  function pad(n) { return ('0' + n).slice(-2); }
+  var ts = now.getFullYear().toString()
+           + pad(now.getMonth() + 1) + pad(now.getDate())
+           + '_' + pad(now.getHours()) + pad(now.getMinutes()) + pad(now.getSeconds());
+  var filename = ts + '.txt';
+  var created  = now.getFullYear() + '-' + pad(now.getMonth()+1) + '-' + pad(now.getDate())
+                 + ' ' + pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds());
+
+  // ボディはJSONメタデータ（ファイルの1行目になる）
+  var meta = JSON.stringify({ title: title, created: created }) + '\n';
+  var bodyBytes = new TextEncoder().encode(meta);
+
+  try {
+    var res = await fetch('/bbs/threads/', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: {
+        'Content-Disposition': 'attachment; filename="' + filename + '"',
+        'Content-Length': String(bodyBytes.length)
+      },
+      body: meta
+    });
+    if (res.status === 201 || res.ok) {
+      openThread(filename);
+    } else {
+      if (msg) { msg.textContent = '作成に失敗しました (HTTP ' + res.status + ')'; }
+    }
+  } catch (e) {
+    if (msg) { msg.textContent = '通信エラー: ' + e.message; }
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+// ────── 投稿送信 ──────
+async function submitPost(form) {
+  var nameEl    = form.elements['name'];
+  var commentEl = form.elements['comment'];
+  var btn       = form.querySelector('.bbs-btn');
+  var msg       = document.getElementById('post-msg');
+  var name      = nameEl ? nameEl.value : '';
+  var comment   = commentEl ? commentEl.value.trim() : '';
+  if (!comment) { if (msg) { msg.textContent = 'コメントを入力してください'; msg.className = 'form-msg'; } return; }
+  if (btn) btn.disabled = true;
+  if (msg) { msg.textContent = '送信中…'; msg.className = 'form-msg'; }
+  try {
+    var body = 'name=' + encodeURIComponent(name) + '&comment=' + encodeURIComponent(comment);
+    var res = await fetch('/bbs/post.py', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        'Content-Length': String(new TextEncoder().encode(body).length)
+      },
+      body: body
+    });
+    var data = await res.json();
+    if (data.status === 'ok') {
+      showBoard();
+      setTimeout(function() {
+        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+      }, 300);
+    } else {
+      if (msg) { msg.textContent = data.message || '投稿に失敗しました'; msg.className = 'form-msg'; }
+    }
+  } catch (e) {
+    if (msg) { msg.textContent = '通信エラー: ' + e.message; msg.className = 'form-msg'; }
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+// ────── イベント委譲（#bbs-content 全体で処理） ──────
+document.getElementById('bbs-content').addEventListener('click', function(e) {
+  // スレッドアイテムをクリック
+  var threadItem = e.target.closest('.thread-item');
+  if (threadItem) {
+    openThread(threadItem.dataset.thread);
+    return;
+  }
+  // スレ一覧に戻る
+  if (e.target.closest('#back-to-index')) {
+    e.preventDefault();
+    showIndex();
+    return;
+  }
+});
+
+document.getElementById('bbs-content').addEventListener('submit', function(e) {
+  e.preventDefault();
+  var form = e.target;
+  if (form.id === 'new-thread-form') {
+    createThread(form.elements['title'].value);
+  }
+  if (form.id === 'post-form') {
+    submitPost(form);
+  }
+});
+
+// ────── フロートボタン ──────
+document.getElementById('btn-top').addEventListener('click', function() {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+document.getElementById('btn-bottom').addEventListener('click', function() {
+  window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+});
+
+// ────── 初期表示（cookie に応じて切り替え） ──────
+(function init() {
+  if (getCookie('thread')) {
+    showBoard();
+  } else {
+    showIndex();
+  }
+})();
+
+
+// ────── 星パーティクル ──────
+(function() {
+  var canvas = document.getElementById('starCanvas');
+  var ctx    = canvas.getContext('2d');
+  function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+  resize();
+  window.addEventListener('resize', resize);
+  var colors = ['#ff0000','#ff7700','#ffff00','#00ff00','#00ffff','#0000ff','#ff00ff','#ffffff'];
+  var stars  = [];
+  for (var i = 0; i < 120; i++) {
+    stars.push({
+      x: Math.random() * window.innerWidth, y: Math.random() * window.innerHeight,
+      r: Math.random() * 2 + 0.5, vx: (Math.random() - 0.5) * 0.6, vy: (Math.random() - 0.5) * 0.6,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      alpha: Math.random() * 0.7 + 0.3, phase: Math.random() * Math.PI * 2
+    });
+  }
+  var t = 0;
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    t += 0.02;
+    for (var i = 0; i < stars.length; i++) {
+      var s = stars[i];
+      s.x += s.vx; s.y += s.vy;
+      if (s.x < 0) s.x = canvas.width;  if (s.x > canvas.width)  s.x = 0;
+      if (s.y < 0) s.y = canvas.height; if (s.y > canvas.height) s.y = 0;
+      var a = s.alpha * (0.5 + 0.5 * Math.sin(t + s.phase));
+      ctx.save();
+      ctx.globalAlpha = a; ctx.fillStyle = s.color;
+      ctx.shadowColor = s.color; ctx.shadowBlur = 6;
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ────── ★ ポインタトレイル ──────
+(function() {
+  var TRAIL = 12, trail = [];
+  var colors = ['#ff0000','#ff7700','#ffff00','#00ff00','#00ffff','#ff00ff'];
+  for (var i = 0; i < TRAIL; i++) {
+    var el = document.createElement('div');
+    el.style.cssText = 'position:fixed;pointer-events:none;z-index:9999;width:10px;height:10px;font-size:12px;line-height:10px;text-align:center;user-select:none;color:' + colors[i % colors.length];
+    el.textContent = '★';
+    document.body.appendChild(el);
+    trail.push({ el: el, x: -100, y: -100 });
+  }
+  var mx = -100, my = -100;
+  document.addEventListener('mousemove', function(e) { mx = e.clientX; my = e.clientY; });
+  function tick() {
+    trail[0].x = mx; trail[0].y = my;
+    for (var i = 1; i < TRAIL; i++) {
+      trail[i].x += (trail[i-1].x - trail[i].x) * 0.4;
+      trail[i].y += (trail[i-1].y - trail[i].y) * 0.4;
+    }
+    for (var j = 0; j < TRAIL; j++) {
+      trail[j].el.style.left    = (trail[j].x - 5) + 'px';
+      trail[j].el.style.top     = (trail[j].y - 5) + 'px';
+      trail[j].el.style.opacity = 1 - j / TRAIL;
+    }
+    requestAnimationFrame(tick);
+  }
+  tick();
+})();
+
+// ────── フローティング★ ──────
+(function() {
+  var emojis = ['★','☆','♪','♡','◆'];
+  function spawn() {
+    var el = document.createElement('div');
+    el.className = 'float-star';
+    el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    el.style.left  = (Math.random() * 100) + 'vw';
+    el.style.color = ['#ff0000','#ffff00','#00ff00','#00ffff','#ff00ff'][Math.floor(Math.random() * 5)];
+    var dur = 4 + Math.random() * 6;
+    el.style.animationDuration = dur + 's';
+    el.style.animationDelay   = (Math.random() * dur) + 's';
+    el.style.fontSize = (12 + Math.random() * 16) + 'px';
+    document.body.appendChild(el);
+    setTimeout(function() { if (el.parentNode) el.parentNode.removeChild(el); }, (dur + 2) * 1000);
+  }
+  setInterval(spawn, 600);
+})();
+</script>
+
+</body>
+</html>

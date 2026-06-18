@@ -345,3 +345,101 @@ body {
   animation: gradientShift 1.5s linear infinite;
   font-weight: bold;
 }
+
+/* ============ DOWNLOAD SECTION ============ */
+@keyframes dlGlow {
+  0%, 100% { box-shadow: 0 0 8px #6666ff, 0 0 20px #3333cc, inset 0 0 8px rgba(100,100,255,0.1); border-color: #6666ff; }
+  50%       { box-shadow: 0 0 16px #ff66ff, 0 0 40px #cc00cc, inset 0 0 16px rgba(255,100,255,0.15); border-color: #ff66ff; }
+}
+@keyframes dlArrow {
+  0%, 100% { transform: translateY(0); opacity: 1; }
+  50%       { transform: translateY(5px); opacity: 0.5; }
+}
+@keyframes dlTitleRainbow {
+  0%   { color: #ff6666; }
+  16%  { color: #ffcc66; }
+  33%  { color: #66ff66; }
+  50%  { color: #66ffff; }
+  66%  { color: #6699ff; }
+  83%  { color: #ff66ff; }
+  100% { color: #ff6666; }
+}
+@keyframes dlBlink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0.3; }
+}
+
+#download-section {
+  text-align: center;
+  padding: 20px 0;
+  font-size: 14px;
+}
+
+.dl-deco-top {
+  color: #9999ff;
+  font-size: 12px;
+  letter-spacing: 2px;
+  margin: 6px 0;
+  opacity: 0.8;
+}
+
+.dl-box {
+  display: inline-block;
+  margin: 10px auto;
+  padding: 20px 32px;
+  border: 2px solid #6666ff;
+  background: linear-gradient(135deg, rgba(0,0,60,0.9) 0%, rgba(20,0,60,0.9) 50%, rgba(0,0,60,0.9) 100%);
+  animation: dlGlow 3s ease-in-out infinite;
+  min-width: 320px;
+}
+
+.dl-title {
+  font-size: 18px;
+  font-weight: bold;
+  letter-spacing: 3px;
+  margin-bottom: 12px;
+  animation: dlTitleRainbow 2s linear infinite;
+}
+
+.dl-desc {
+  color: #ccccff;
+  font-size: 12px;
+  line-height: 1.8;
+  margin-bottom: 16px;
+}
+
+.dl-link {
+  display: inline-block;
+  padding: 10px 24px;
+  background: linear-gradient(90deg, #220044, #440088, #220044);
+  background-size: 200%;
+  border: 1px solid #ff66ff;
+  color: #ffff66;
+  text-decoration: none;
+  font-size: 16px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  transition: all 0.3s;
+  animation: gradientShift 2s linear infinite;
+}
+
+.dl-link:hover {
+  background: linear-gradient(90deg, #550099, #9900cc, #550099);
+  color: #ffffff;
+  text-shadow: 0 0 12px #ff99ff, 0 0 24px #ff00ff;
+  box-shadow: 0 0 16px #ff66ff;
+  transform: scale(1.04);
+}
+
+.dl-arrow {
+  display: inline-block;
+  animation: dlArrow 1s ease-in-out infinite;
+  color: #ff99ff;
+}
+
+.dl-note {
+  color: #9999cc;
+  font-size: 11px;
+  margin-top: 12px;
+  animation: dlBlink 2s step-end infinite;
+}

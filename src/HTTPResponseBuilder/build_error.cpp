@@ -18,10 +18,9 @@ void handle_timeout_error(HTTPResponse& res, const TimeoutError& e)
 	return;
 }
 
-void build_http_error(HTTPResponse& res, const std::map<int, std::string>& error_pages, const std::string&	host_name)
+void build_http_error(HTTPResponse& res, const std::map<int, std::string>& error_pages, const std::string& host_name)
 {
-	static const std::string default_webserv_err_msg =
-	    " : HTTPprotcol something went wrong \r\n" + host_name + "\r\n";
+	static const std::string default_webserv_err_msg = " : HTTPprotcol something went wrong \r\n" + host_name + "\r\n";
 	res.headers.push_back("Connection: close");
 	std::map<int, std::string>::const_iterator it = error_pages.find(res.status_code);
 

@@ -80,9 +80,9 @@ public:
 		PS_FIELD_LINE_START,  // phase that judge no field line or not
 		PS_FIELD_LINE_NAME_AND_COLON,
 		PS_FIELD_LINE_VALUE_AND_CRLF,
-		PS_BODY_START,  // phase that judge no body or not
-		PS_BODY,        // count until Content-Length to determine body is fed
-		          // sufficiently.
+		PS_BODY_START,    // phase that judge no body or not
+		PS_BODY,          // count until Content-Length to determine body is fed
+		                  // sufficiently.
 		PS_CHUNKED_BODY,  // count until Content-Length to determine body is fed
 		// sufficiently.
 		PS_COMPLETE

@@ -3,10 +3,10 @@
 #include <arpa/inet.h>
 #include <fcntl.h>
 #include <netinet/in.h>
+#include <signal.h>
 #include <sys/socket.h>
 #include <sys/types.h>
 #include <unistd.h>
-#include <signal.h>
 
 #include <cstring>
 #include <iostream>
@@ -156,19 +156,16 @@ Connection* accept_new_connection(int listen_fd, const std::string& sokcet_addre
 
 namespace
 {
-	volatile sig_atomic_t	g_sig;
-	void	webserv_sig_handler(int sig)
-	{
-		g_sig = sig;
-	}
+volatile sig_atomic_t g_sig;
+void                  webserv_sig_handler(int sig) { g_sig = sig; }
 
-	void	set_signal_handler(void)
-	{
-		signal(SIGINT, webserv_sig_handler);
-		signal(SIGTERM, webserv_sig_handler);
-		signal(SIGQUIT, webserv_sig_handler);
-	}
+void set_signal_handler(void)
+{
+	signal(SIGINT, webserv_sig_handler);
+	signal(SIGTERM, webserv_sig_handler);
+	signal(SIGQUIT, webserv_sig_handler);
 }
+}  // namespace
 
 void Server::run(void)
 {
@@ -184,9 +181,9 @@ void Server::run(void)
 	set_signal_handler();
 	try
 	{
-		g_sig = 0;
-		bool	is_running = true;
-		bool	requested_graceful_shutdown = false;
+		g_sig                            = 0;
+		bool is_running                  = true;
+		bool requested_graceful_shutdown = false;
 		while (is_running)
 		{
 			std::vector<int> fired_fd_arr = poller_.poll(0);

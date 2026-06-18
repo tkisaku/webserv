@@ -173,7 +173,7 @@ void Server::process_reading_cgi_(Connection* conn)
 
 namespace
 {
-std::size_t send(int fd, const char *message, std::size_t length)
+std::size_t send(int fd, const char* message, std::size_t length)
 {
 	ssize_t sent_bytes = ::send(fd, message, length, MSG_NOSIGNAL);
 	if (sent_bytes < 0)
@@ -192,7 +192,7 @@ void Server::process_sending_response_(Connection* conn)
 	Logger::debug() << "sending buf size:" << conn->sending_buf.size() << " sending offset:" << conn->sending_offset;
 	if (conn->sending_buf.size() == conn->sending_offset)
 	{
-		conn->sending_buf = conn->res.get_next_buffer();
+		conn->sending_buf    = conn->res.get_next_buffer();
 		conn->sending_offset = 0;
 		if (conn->sending_buf.empty())
 		{

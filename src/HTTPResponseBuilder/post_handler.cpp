@@ -74,7 +74,7 @@ void HTTPResponseBuilder::post_handler(HTTPRequest const& req)
 	}
 
 	std::string upload_path = detect_upload_path(req.path, *location_);
-	Logger::debug() << "upload_path: "<< upload_path;
+	Logger::debug() << "upload_path: " << upload_path;
 	if (!upload_path.empty() && expect_directory(upload_path))
 	{
 		Logger::debug() << "path is upload";

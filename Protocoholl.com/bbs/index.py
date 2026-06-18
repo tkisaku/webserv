@@ -11,6 +11,7 @@ THREADS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'threads'
 def read_threads():
     threads = []
     if not os.path.isdir(THREADS_DIR):
+        os.makedirs(THREADS_DIR)
         return threads
     entries = []
     for fname in os.listdir(THREADS_DIR):
@@ -61,7 +62,11 @@ if threads:
         print('    <div class="thread-item" data-thread="%s">' % h(t['file']))
         print('      <div class="thread-item-header">')
         print('        <span class="thread-name">【%s】</span>' % h(t['title']))
-        print('        <span class="thread-count">%d件</span>' % t['count'])
+        print('        <div class="thread-item-actions">')
+        print('          <span class="thread-count">%d件</span>' % t['count'])
+        print('          <button class="thread-delete-btn" data-file="%s">削除</button>' % h(t['file']))
+        print('          <span class="thread-delete-msg"></span>')
+        print('        </div>')
         print('      </div>')
         print('      <div class="thread-meta-info">%s</div>' % h(t['created']))
         print('      <div class="thread-preview">%s</div>' % preview)

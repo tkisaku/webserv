@@ -299,6 +299,35 @@
       align-items: center;
     }
 
+    /* ── 削除ボタン ── */
+    .thread-item-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .thread-delete-btn {
+      background: linear-gradient(135deg, #330000, #660000);
+      border: 1px solid #ff3333;
+      color: #ff6666;
+      font-family: 'MS Gothic', monospace;
+      font-size: 11px;
+      padding: 2px 8px;
+      cursor: pointer;
+      transition: all 0.1s;
+    }
+    .thread-delete-btn:hover {
+      background: linear-gradient(135deg, #660000, #990000);
+      border-color: #ff0000;
+      color: #ffffff;
+      box-shadow: 0 0 6px #ff0000;
+    }
+
+    .thread-delete-msg {
+      font-size: 11px;
+      color: #ff6666;
+    }
+
     /* ── エラー ── */
     .error-msg {
       text-align: center;
@@ -502,6 +531,31 @@ async function createThread(title) {
   }
 }
 
+// ────── スレッド削除 ──────
+async function deleteThread(filename, btn) {
+  var msgEl = btn.parentNode.querySelector('.thread-delete-msg');
+  btn.disabled = true;
+  if (msgEl) msgEl.textContent = '削除中…';
+  try {
+    var res = await fetch('/bbs/threads/' + encodeURIComponent(filename), {
+      method: 'DELETE',
+      credentials: 'same-origin'
+    });
+    if (res.status === 405) {
+      if (msgEl) msgEl.textContent = '削除権限がありません';
+      btn.disabled = false;
+    } else if (res.ok || res.status === 204) {
+      showIndex();
+    } else {
+      if (msgEl) msgEl.textContent = '削除に失敗しました (HTTP ' + res.status + ')';
+      btn.disabled = false;
+    }
+  } catch (e) {
+    if (msgEl) msgEl.textContent = '通信エラー: ' + e.message;
+    btn.disabled = false;
+  }
+}
+
 // ────── 投稿送信 ──────
 async function submitPost(form) {
   var nameEl    = form.elements['name'];
@@ -542,6 +596,13 @@ async function submitPost(form) {
 
 // ────── イベント委譲（#bbs-content 全体で処理） ──────
 document.getElementById('bbs-content').addEventListener('click', function(e) {
+  // 削除ボタンをクリック
+  var deleteBtn = e.target.closest('.thread-delete-btn');
+  if (deleteBtn) {
+    e.stopPropagation();
+    deleteThread(deleteBtn.dataset.file, deleteBtn);
+    return;
+  }
   // スレッドアイテムをクリック
   var threadItem = e.target.closest('.thread-item');
   if (threadItem) {

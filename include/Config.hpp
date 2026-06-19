@@ -20,7 +20,8 @@ public:
 	bool           is_set(void) const { return (300 <= code_ && code_ <= 399); }
 	HTTPStatusCode code(void) const { return (code_); }
 	std::string    url(void) const { return (url_); }
-	private:
+
+private:
 	HTTPStatusCode code_;
 	std::string    url_;
 };

@@ -12,7 +12,7 @@ HTTPRequestParser::PhaseState HTTPRequestParser::feed(const std::string& data)
 	HTTPRequestParser::PhaseState prev_phase;
 	while (phase_ != HTTPRequestParser::PS_COMPLETE)
 	{
-		Logger::debug() << PhaseStateString[phase_];
+		Logger::debug() << HTTPRequestParser::PHASE_STATE_STRING[phase_];
 		prev_phase = phase_;
 		switch (phase_)
 		{

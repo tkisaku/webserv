@@ -19,7 +19,7 @@ void ChunkedBodyParser::feed(const std::string &data)
 	PhaseState prev_phase;
 	while (phase_ != PS_COMPLETE)
 	{
-		Logger::debug() << ChunkedPhaseStateString[phase_];
+		Logger::debug() << ChunkedBodyParser::PHASE_STATE_STRING[phase_];
 		prev_phase = phase_;
 		switch (phase_)
 		{

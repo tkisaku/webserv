@@ -2,6 +2,17 @@
 #include <cstring>
 
 #include "HTTPRequestParser.hpp"
+const std::string ChunkedBodyParser::PHASE_STATE_STRING[] = {"PS_CHUNK_SIZE_AND_CRLF", "PS_CHUNK_DATA_AND_CRLF", "PS_TRAILER_START",
+                                                             "PS_TRAILER_AND_CRLF", "PS_COMPLETE"};
+const std::string HTTPRequestParser::PHASE_STATE_STRING[] = {"PS_METHOD_AND_SP",
+                                                             "PS_REQUEST_TARGET_AND_SP",
+                                                             "PS_HTTP_VERSION_AND_CRLF",
+                                                             "PS_FIELD_LINE_START",
+                                                             "PS_FIELD_LINE_NAME_AND_COLON",
+                                                             "PS_FIELD_LINE_VALUE_AND_CRLF",
+                                                             "PS_BODY_START",
+                                                             "PS_BODY",
+                                                             "PS_COMPLETE"};
 
 HTTPRequestParser::ConsumeResult HTTPRequestParser::consume_token_(const std::string &prefix)
 {

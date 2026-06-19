@@ -14,12 +14,11 @@ const size_t      CLIENT_MAX_URI_SIZE    = 8 * 1024;  // 8KB
 const size_t      CLIENT_MAX_HEADER_SIZE = 8 * 1024;  // 8KB
 const std::string CRLF                   = "\r\n";
 
-static const std::string ChunkedPhaseStateString[] = {"PS_CHUNK_SIZE_AND_CRLF", "PS_CHUNK_DATA_AND_CRLF", "PS_TRAILER_START", "PS_TRAILER_AND_CRLF",
-                                                      "PS_COMPLETE"};
-
 class ChunkedBodyParser
 {
 public:
+	static const std::string PHASE_STATE_STRING[];
+
 	ChunkedBodyParser(TempFile &unchunked_body)
 	    : unchunked_body_(unchunked_body),
 	      location_conf_(NULL),
@@ -59,19 +58,10 @@ private:
 	size_t        written_unchunked_body_size_;
 };
 
-static const std::string PhaseStateString[] = {"PS_METHOD_AND_SP",
-                                               "PS_REQUEST_TARGET_AND_SP",
-                                               "PS_HTTP_VERSION_AND_CRLF",
-                                               "PS_FIELD_LINE_START",
-                                               "PS_FIELD_LINE_NAME_AND_COLON",
-                                               "PS_FIELD_LINE_VALUE_AND_CRLF",
-                                               "PS_BODY_START",
-                                               "PS_BODY",
-                                               "PS_COMPLETE"};
-
 class HTTPRequestParser
 {
 public:
+	static const std::string PHASE_STATE_STRING[];
 	enum PhaseState
 	{
 		PS_METHOD_AND_SP,

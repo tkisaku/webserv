@@ -1,5 +1,5 @@
-#ifndef JSONVALUE_HPP_
-#define JSONVALUE_HPP_
+#ifndef JSONVALUE_HPP
+#define JSONVALUE_HPP
 
 #include <iostream>
 #include <map>

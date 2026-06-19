@@ -13,12 +13,12 @@ namespace
 {
 std::string extract_file_name(const std::string& str)
 {
-	const std::string key = "filename=\"";
+	const std::string KEY = "filename=\"";
 
-	std::string::size_type begin = str.find(key);
+	std::string::size_type begin = str.find(KEY);
 	if (begin == std::string::npos) return "";
 
-	begin += key.size();
+	begin += KEY.size();
 
 	std::string::size_type end = str.find('"', begin);
 	if (end == std::string::npos) return "";

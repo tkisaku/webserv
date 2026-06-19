@@ -72,20 +72,20 @@ void create_env(Connection const& conn, std::vector<std::string>& env_str, std::
 
 void CgiProcess::launch(Connection* conn, std::string const& interp, std::string const& file_path)
 {
-	int stdoutPipe[2];
+	int stdout_pipe[2];
 
-	if (pipe(stdoutPipe) < 0) throw HTTPError(SC_INTERNAL_SERVER_ERROR);
+	if (pipe(stdout_pipe) < 0) throw HTTPError(SC_INTERNAL_SERVER_ERROR);
 
 	conn->cgi_pid = fork();
 	if (conn->cgi_pid < 0)
 	{
-		close(stdoutPipe[READ]);
-		close(stdoutPipe[WRITE]);
+		close(stdout_pipe[READ]);
+		close(stdout_pipe[WRITE]);
 		throw HTTPError(SC_SERVICE_UNAVAILABLE);
 	}
 	if (conn->cgi_pid == 0)
 	{
-		close(stdoutPipe[READ]);
+		close(stdout_pipe[READ]);
 		if (conn->req.method == "POST")
 		{
 			int fd = open(conn->req.body.file_path().c_str(), O_RDONLY);
@@ -100,8 +100,8 @@ void CgiProcess::launch(Connection* conn, std::string const& interp, std::string
 			if (dup2(fd, STDIN_FILENO) < 0) std::exit(1);
 			close(fd);
 		}
-		if (dup2(stdoutPipe[WRITE], STDOUT_FILENO) < 0) std::exit(1);
-		close(stdoutPipe[WRITE]);
+		if (dup2(stdout_pipe[WRITE], STDOUT_FILENO) < 0) std::exit(1);
+		close(stdout_pipe[WRITE]);
 
 		std::string dir  = file_path.substr(0, file_path.rfind('/'));
 		std::string base = file_path.substr(file_path.rfind('/') + 1);
@@ -118,8 +118,8 @@ void CgiProcess::launch(Connection* conn, std::string const& interp, std::string
 		Logger::error() << "execve is failed because interprinter is not found!!";
 		std::exit(1);
 	}
-	close(stdoutPipe[WRITE]);
+	close(stdout_pipe[WRITE]);
 
-	conn->cgi_read = stdoutPipe[READ];
+	conn->cgi_read = stdout_pipe[READ];
 	fcntl(conn->cgi_read, F_SETFL, O_NONBLOCK);
 }

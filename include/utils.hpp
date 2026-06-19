@@ -7,7 +7,7 @@
 #include "HTTPStatusCode.hpp"
 #include "strMap.hpp"
 
-std::string toLower(const std::string& input);
+std::string to_lower(const std::string& input);
 bool        all_of(const std::string& s, bool (*pred)(unsigned char));
 std::string escape_crlf(const std::string& str);
 
@@ -30,7 +30,7 @@ void remove_suffix(std::string& s, Pred target);
 bool start_with(const std::string& str, const std::string& old_prefix);
 
 template <typename T>
-std::string num_to_str(T Number);
+std::string num_to_str(T number);
 
 #include "num_to_str.tpp"
 #include "trim.tpp"

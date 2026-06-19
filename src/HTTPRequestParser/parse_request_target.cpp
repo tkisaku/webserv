@@ -8,10 +8,10 @@
 
 namespace
 {
-bool is_query_str(const std::string& queryStr)
+bool is_query_str(const std::string& query_str)
 {
-	std::string::const_iterator it = queryStr.begin();
-	while (it != queryStr.end())
+	std::string::const_iterator it = query_str.begin();
+	while (it != query_str.end())
 	{
 		if (*it == '/' || *it == '?')
 		{
@@ -19,7 +19,7 @@ bool is_query_str(const std::string& queryStr)
 			continue;
 		}
 
-		int consumed = match_path_char(it, queryStr.end());
+		int consumed = match_path_char(it, query_str.end());
 		if (consumed == 0) return false;
 		it += consumed;
 	}

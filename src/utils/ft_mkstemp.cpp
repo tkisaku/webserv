@@ -46,13 +46,13 @@ void *ft_memcpy(void *dest, const void *src, size_t n)
 
 int binary_to_string(char *buf, size_t len)
 {
-	const char charset[] = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+	const char CHARSET[] = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
 	size_t     i;
 
 	i = 0;
 	while (i < len)
 	{
-		buf[i] = charset[(unsigned char)buf[i] % 62];
+		buf[i] = CHARSET[(unsigned char)buf[i] % 62];
 		i++;
 	}
 	return (0);
@@ -60,16 +60,16 @@ int binary_to_string(char *buf, size_t len)
 
 int fill_random_str(char *ptr, size_t len)
 {
-	const int rand_fd = open("/dev/urandom", O_RDONLY);
+	const int RAND_FD = open("/dev/urandom", O_RDONLY);
 	char      buf[256];
 
-	if (rand_fd == -1) return (-1);
-	if (read(rand_fd, buf, len) < 0)
+	if (RAND_FD == -1) return (-1);
+	if (read(RAND_FD, buf, len) < 0)
 	{
-		close(rand_fd);
+		close(RAND_FD);
 		return (-1);
 	}
-	close(rand_fd);
+	close(RAND_FD);
 	binary_to_string(buf, len);
 	ft_memcpy(ptr, buf, len);
 	return (0);

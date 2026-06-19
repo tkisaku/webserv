@@ -9,11 +9,11 @@ HTTPRequestParser::PhaseState HTTPRequestParser::feed(const std::string& data)
 	if (data.empty() && phase_ != PS_COMPLETE) throw HTTPError(SC_BAD_REQUEST);
 	tmp_token_ += data;
 
-	HTTPRequestParser::PhaseState prevPhase;
+	HTTPRequestParser::PhaseState prev_phase;
 	while (phase_ != HTTPRequestParser::PS_COMPLETE)
 	{
 		Logger::debug() << PhaseStateString[phase_];
-		prevPhase = phase_;
+		prev_phase = phase_;
 		switch (phase_)
 		{
 			case PS_METHOD_AND_SP:
@@ -46,7 +46,7 @@ HTTPRequestParser::PhaseState HTTPRequestParser::feed(const std::string& data)
 			case PS_COMPLETE:
 				break;
 		}
-		if (phase_ == prevPhase) break;
+		if (phase_ == prev_phase) break;
 	}
 	return phase_;
 }

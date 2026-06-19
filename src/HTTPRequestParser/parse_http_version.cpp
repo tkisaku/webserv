@@ -1,7 +1,7 @@
 #include "HTTPError.hpp"
 #include "HTTPRequestParser.hpp"
 
-static const char* VERSIONS[]     = {"HTTP/1.0", "HTTP/1.1"};
+static const char* versions[]     = {"HTTP/1.0", "HTTP/1.1"};
 static const int   VERSIONS_COUNT = 2;
 
 void HTTPRequestParser::parse_http_version_and_crlf_()
@@ -12,10 +12,10 @@ void HTTPRequestParser::parse_http_version_and_crlf_()
 
 	for (size_t i = 0; i < VERSIONS_COUNT; ++i)
 	{
-		switch (consume_token_(std::string(VERSIONS[i]) + CRLF))
+		switch (consume_token_(std::string(versions[i]) + CRLF))
 		{
 			case MACTCHED:
-				req_.http_version = VERSIONS[0];
+				req_.http_version = versions[0];
 				phase_            = PS_FIELD_LINE_START;
 				return;
 			case NEED_MORE:

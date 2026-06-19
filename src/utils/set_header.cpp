@@ -29,7 +29,7 @@ void set_set_cookie_header(std::vector<std::string>& cookie_headers, const std::
 
 namespace
 {
-size_t myStrtoul(const std::string& dst)
+size_t my_strtoul(const std::string& dst)
 {
 	if (dst.empty()) return 0;
 	if (dst.size() > 1 && dst[0] == '0') throw HTTPError(SC_BAD_REQUEST);
@@ -56,13 +56,13 @@ void set_content_length(StrMap& headers, size_t& content_length, const std::stri
 		if (headers.at(name) != value) throw HTTPError(SC_BAD_REQUEST);
 		return;
 	}
-	content_length = myStrtoul(value);
+	content_length = my_strtoul(value);
 	headers[name]  = value;
 }
 
 void set_status(HTTPStatusCode& status_code, const std::string& value)
 {
-	size_t code = myStrtoul(value.substr(0, value.find(' ')));
+	size_t code = my_strtoul(value.substr(0, value.find(' ')));
 	if (code < 100 || code > 599) throw HTTPError(SC_BAD_GATEWAY);
 	status_code = static_cast<HTTPStatusCode>(code);
 }

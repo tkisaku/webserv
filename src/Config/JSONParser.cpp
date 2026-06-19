@@ -5,7 +5,7 @@
 
 namespace
 {
-void skipWS(Iter& cur, const Iter& end)
+void skip_ws(Iter& cur, const Iter& end)
 {
 	while (cur != end && std::isspace(static_cast<unsigned char>(*cur))) ++cur;
 }
@@ -23,14 +23,14 @@ bool expect(Iter& cur, const Iter& end, const std::string& target)
 
 IJSONValue* NullParser::operator()(Iter& cur, const Iter& end) const
 {
-	skipWS(cur, end);
+	skip_ws(cur, end);
 	if (expect(cur, end, "null")) return (new JSONNull());
 	throw std::runtime_error("syntax error: expected 'null'");
 }
 
 IJSONValue* BooleanParser::operator()(Iter& cur, const Iter& end) const
 {
-	skipWS(cur, end);
+	skip_ws(cur, end);
 	if (expect(cur, end, "true")) return (new JSONBoolean(true));
 	if (expect(cur, end, "false")) return (new JSONBoolean(false));
 	throw std::runtime_error("syntax error: expected 'true' or 'false'");
@@ -38,7 +38,7 @@ IJSONValue* BooleanParser::operator()(Iter& cur, const Iter& end) const
 
 IJSONValue* StringParser::operator()(Iter& cur, const Iter& end) const
 {
-	skipWS(cur, end);
+	skip_ws(cur, end);
 	expect(cur, end, "\"");
 	Iter closing_quote = std::find(cur, end, '"');
 	if (closing_quote == end) throw std::runtime_error("syntax error: unclosed double quote");
@@ -49,7 +49,7 @@ IJSONValue* StringParser::operator()(Iter& cur, const Iter& end) const
 
 IJSONValue* NumberParser::operator()(Iter& cur, const Iter& end) const
 {
-	skipWS(cur, end);
+	skip_ws(cur, end);
 	Iter num_end = cur;
 	while (num_end != end && (std::isdigit(*num_end) || std::strchr("-eE.", *num_end))) ++num_end;
 	std::string s(cur, num_end);
@@ -63,7 +63,7 @@ IJSONValue* NumberParser::operator()(Iter& cur, const Iter& end) const
 
 IJSONValue* ArrayParser::operator()(Iter& cur, const Iter& end) const
 {
-	skipWS(cur, end);
+	skip_ws(cur, end);
 	expect(cur, end, "[");
 	if (expect(cur, end, "]")) return (new JSONArray());
 	std::vector<IJSONValue*> elements;
@@ -79,7 +79,7 @@ IJSONValue* ArrayParser::operator()(Iter& cur, const Iter& end) const
 			cleanup(elements);
 			throw;
 		}
-		skipWS(cur, end);
+		skip_ws(cur, end);
 		if (expect(cur, end, ",")) continue;
 		if (expect(cur, end, "]")) break;
 		cleanup(elements);
@@ -96,7 +96,7 @@ void ArrayParser::cleanup(std::vector<IJSONValue*>& v) const
 
 IJSONValue* ObjectParser::operator()(Iter& cur, const Iter& end) const
 {
-	skipWS(cur, end);
+	skip_ws(cur, end);
 	expect(cur, end, "{");
 	if (expect(cur, end, "}")) return (new JSONObject);
 	std::map<std::string, IJSONValue*> members;
@@ -120,7 +120,7 @@ IJSONValue* ObjectParser::operator()(Iter& cur, const Iter& end) const
 			cleanup(members);
 			throw;
 		}
-		skipWS(cur, end);
+		skip_ws(cur, end);
 		if (expect(cur, end, ",")) continue;
 		if (expect(cur, end, "}")) break;
 		cleanup(members);
@@ -141,7 +141,7 @@ ValueParser::ValueParser(void)
 
 IJSONValue* ValueParser::operator()(Iter& cur, const Iter& end) const
 {
-	skipWS(cur, end);
+	skip_ws(cur, end);
 	if (*cur == 'n') return ((*nullP)(cur, end));
 	if (*cur == 't' || *cur == 'f') return ((*boolP)(cur, end));
 	if (*cur == '"') return ((*stringP)(cur, end));

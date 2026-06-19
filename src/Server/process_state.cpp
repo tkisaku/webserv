@@ -13,15 +13,15 @@ namespace
 std::string recieve(int fd)
 {
 	static const std::size_t RECIEVE_BUF_SIZE = 1000;
-	char                     recieveBuffer[RECIEVE_BUF_SIZE];
+	char                     recieve_buffer[RECIEVE_BUF_SIZE];
 	ssize_t                  recieve_size;
-	recieve_size = recv(fd, recieveBuffer, RECIEVE_BUF_SIZE, 0);
+	recieve_size = recv(fd, recieve_buffer, RECIEVE_BUF_SIZE, 0);
 	if (recieve_size < 0)
 	{
 		if (errno == EAGAIN || errno == EWOULDBLOCK) return (std::string(""));
 		throw(ConnectionError("recv() failed or connection closed prematurely"));
 	}
-	return (std::string(recieveBuffer, static_cast<std::size_t>(recieve_size)));
+	return (std::string(recieve_buffer, static_cast<std::size_t>(recieve_size)));
 }
 }  // namespace
 
@@ -85,7 +85,7 @@ bool is_parse_complete(Connection* conn) { return (conn->req_parser.is_completed
 
 bool is_cgi(Connection* conn) { return (conn->res_builder.step() == HTTPResponseBuilder::BI_REQUEST_CGI); }
 
-void process_to_SENDING_RESPONSE(Connection* conn, Poller& poller)
+void process_to_sending_response(Connection* conn, Poller& poller)
 {
 	conn->state = Connection::SENDING_RESPONSE;
 	Logger::debug() << "state processed to SENDING_RESPONCE";
@@ -131,7 +131,7 @@ void Server::process_recieving_request_(Connection* conn)
 		Logger::error() << e.what();
 		build_error_response(conn, e);
 	}
-	process_to_SENDING_RESPONSE(conn, poller_);
+	process_to_sending_response(conn, poller_);
 }
 
 namespace
@@ -168,7 +168,7 @@ void Server::process_reading_cgi_(Connection* conn)
 		close_cgi(connections_table_, conn);
 		build_error_response(conn, e);
 	}
-	process_to_SENDING_RESPONSE(conn, poller_);
+	process_to_sending_response(conn, poller_);
 }
 
 namespace
@@ -237,7 +237,7 @@ void Server::handle_timeout_connection_(Connection* timeout_conn, std::vector<in
 		case (Connection::RECIEVING_REQUEST):
 			Logger::debug() << "timeout state is RECIEVING_REQUEST";
 			build_error_response(timeout_conn, ClientTimeoutError(TIMEOUT_SEC));
-			process_to_SENDING_RESPONSE(timeout_conn, poller_);
+			process_to_sending_response(timeout_conn, poller_);
 			timeout_conn->last_fired_time = std::time(NULL);
 			break;
 		case (Connection::READING_CGI):
@@ -246,7 +246,7 @@ void Server::handle_timeout_connection_(Connection* timeout_conn, std::vector<in
 			timeout_conn->res_builder.kill_cgi(timeout_conn);
 			Logger::debug() << "killed CGI process";
 			build_error_response(timeout_conn, ServerTimeoutError(TIMEOUT_SEC));
-			process_to_SENDING_RESPONSE(timeout_conn, poller_);
+			process_to_sending_response(timeout_conn, poller_);
 			timeout_conn->last_fired_time = std::time(NULL);
 			break;
 		case (Connection::SENDING_RESPONSE):

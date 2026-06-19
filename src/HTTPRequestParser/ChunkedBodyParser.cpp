@@ -16,11 +16,11 @@ void ChunkedBodyParser::feed(const std::string &data)
 	if (data.empty() && phase_ != PS_COMPLETE) throw HTTPError(SC_BAD_REQUEST);
 	tmp_token_ += data;
 
-	PhaseState prevPhase;
+	PhaseState prev_phase;
 	while (phase_ != PS_COMPLETE)
 	{
 		Logger::debug() << ChunkedPhaseStateString[phase_];
-		prevPhase = phase_;
+		prev_phase = phase_;
 		switch (phase_)
 		{
 			case PS_CHUNK_SIZE_AND_CRLF:
@@ -38,7 +38,7 @@ void ChunkedBodyParser::feed(const std::string &data)
 			case PS_COMPLETE:
 				break;
 		}
-		if (phase_ == prevPhase) break;
+		if (phase_ == prev_phase) break;
 	}
 }
 

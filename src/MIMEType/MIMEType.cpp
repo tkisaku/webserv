@@ -10,7 +10,7 @@ struct MIMEEntry
 	const char* type_name;
 };
 
-static const MIMEEntry mime_table[] = {
+static const MIMEEntry MIME_TABLE[] = {
     {"html", "text/html"},        {"htm", "text/html"},    {"css", "text/css"},        {"js", "application/javascript"},
     {"json", "application/json"}, {"xml", "text/xml"},     {"txt", "text/plain"},      {"csv", "text/csv"},
     {"png", "image/png"},         {"jpg", "image/jpeg"},   {"jpeg", "image/jpeg"},     {"gif", "image/gif"},
@@ -29,7 +29,7 @@ std::string mime_detect_content_type(const std::string& file_path)
 	std::string ext = file_path.substr(dot_pos + 1);
 	ext             = toLower(ext);
 
-	for (const MIMEEntry* it = mime_table; it->extension != NULL; ++it)
+	for (const MIMEEntry* it = MIME_TABLE; it->extension != NULL; ++it)
 	{
 		if (ext == it->extension) return it->type_name;
 	}

@@ -1,5 +1,5 @@
-#ifndef HTTPERROR_HPP_
-#define HTTPERROR_HPP_
+#ifndef HTTPERROR_HPP
+#define HTTPERROR_HPP
 
 #include "HTTPStatusCode.hpp"
 #include "ServerExcept.hpp"

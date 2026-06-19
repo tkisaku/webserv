@@ -1,5 +1,5 @@
-#ifndef POLLER_HPP_
-#define POLLER_HPP_
+#ifndef POLLER_HPP
+#define POLLER_HPP
 
 #include <sys/epoll.h>
 

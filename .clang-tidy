@@ -47,7 +47,10 @@ CheckOptions:
   # Function parameters: lower_snake_case
   - key: readability-identifier-naming.ParameterCase
     value: lower_case
-
+  # Static Variables: lower_snake_case
+  - key: readability-identifier-naming.StaticVariableCase
+    value: lower_case
+    
   # ========== Private members ==========
   # Private member variables: lower_snake_case with trailing underscore
   - key: readability-identifier-naming.PrivateMemberCase

@@ -1,46 +1,47 @@
-#ifndef LOGGER_HPP_
-#define LOGGER_HPP_
-
+#ifndef LOGGER_HPP
+#define LOGGER_HPP
 #include <iostream>
-
-enum LogLevel
-{
-	DEBUG_LEVEL,
-	INFO_LEVEL,
-	WARNING_LEVEL,
-	ERROR_LEVEL,
-	OFF_LEVEL
-};
 
 class Logger
 {
 public:
+	enum Level
+	{
+		DEBUG_LEVEL,
+		INFO_LEVEL,
+		WARNING_LEVEL,
+		ERROR_LEVEL,
+		OFF_LEVEL
+	};
 	class Indent
 	{
 	public:
-		Indent() { ++indent_level_; }
+		Indent() { ++level; }
 		~Indent()
 		{
-			if (indent_level_ > 0) --indent_level_;
+			if (level > 0) --level;
 		}
-	};
+		static int get_level() { return level; }
 
-	class LogStream
+	private:
+		static int level;
+	};
+	class Stream
 	{
 	public:
-		LogStream(std::ostream& os, const char* level, bool active) : os_(os), active_(active)
+		Stream(std::ostream& os, const char* level, bool active) : os_(os), active_(active)
 		{
 			if (!active_) return;
 			os_ << "[" << level << "] ";
-			os_ << std::string(indent_level_ * 2, ' ');
+			os_ << std::string(Indent::get_level() * 2, ' ');
 		}
-		~LogStream()
+		~Stream()
 		{
 			if (!active_) return;
 			os_ << std::endl;
 		}
 		template <typename T>
-		LogStream& operator<<(const T& msg)
+		Stream& operator<<(const T& msg)
 		{
 			if (!active_) return (*this);
 			os_ << msg;
@@ -51,17 +52,15 @@ public:
 		std::ostream& os_;
 		bool          active_;
 	};
-	static LogStream debug();
-	static LogStream info();
-	static LogStream warn();
-	static LogStream error();
-	static void      set_level(LogLevel level) { current_level_ = level; }
-	static void      set_output_stream(std::ostream& os) { os_ptr_ = &os; }
+	static Stream debug();
+	static Stream info();
+	static Stream warn();
+	static Stream error();
+	static void   set_level(Level level) { current_level = level; }
+	static void   set_output_stream(std::ostream& os) { os_ptr = &os; }
 
 private:
-	static LogLevel      current_level_;
-	static std::ostream* os_ptr_;
-	static int           indent_level_;
+	static Level         current_level;
+	static std::ostream* os_ptr;
 };
-
 #endif

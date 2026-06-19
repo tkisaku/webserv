@@ -16,19 +16,19 @@ void init_log_level_from_env(void)
 	{
 		std::string level_str(env_level);
 		if (level_str == "DEBUG")
-			Logger::set_level(DEBUG_LEVEL);
+			Logger::set_level(Logger::DEBUG_LEVEL);
 		else if (level_str == "INFO")
-			Logger::set_level(INFO_LEVEL);
+			Logger::set_level(Logger::INFO_LEVEL);
 		else if (level_str == "WARN")
-			Logger::set_level(WARNING_LEVEL);
+			Logger::set_level(Logger::WARNING_LEVEL);
 		else if (level_str == "ERROR")
-			Logger::set_level(ERROR_LEVEL);
+			Logger::set_level(Logger::ERROR_LEVEL);
 		else if (level_str == "OFF")
-			Logger::set_level(OFF_LEVEL);
+			Logger::set_level(Logger::OFF_LEVEL);
 		std::cout << "level:" << level_str << std::endl;
 	}
 	else
-		Logger::set_level(INFO_LEVEL);
+		Logger::set_level(Logger::INFO_LEVEL);
 }
 
 void init_log_output_from_env(void)

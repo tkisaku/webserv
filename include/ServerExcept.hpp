@@ -1,5 +1,5 @@
-#ifndef SERVEREXTENTION_HPP_
-#define SERVEREXTENTION_HPP_
+#ifndef SERVEREXTENTION_HPP
+#define SERVEREXTENTION_HPP
 
 #include <stdexcept>
 

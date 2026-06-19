@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>メール管理 — Admin</title>
+  <link rel="icon" href="/favicon.png" type="image/png">
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    body { padding: 0 0 60px; }
+
+    #admin-header {
+      background: rgba(0,0,50,0.95);
+      border-bottom: 2px solid #ff00ff;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    #admin-header .admin-title {
+      font-size: 16px;
+      font-weight: bold;
+      color: #ff99ff;
+      letter-spacing: 2px;
+      flex: 1;
+    }
+    #admin-header a {
+      color: #00ffff;
+      font-size: 12px;
+      text-decoration: none;
+      border: 1px solid #00ffff;
+      padding: 3px 10px;
+    }
+    #admin-header a:hover { background: rgba(0,255,255,0.1); }
+
+    #mail-wrap {
+      max-width: 760px;
+      margin: 20px auto;
+      padding: 0 16px;
+    }
+
+    .count-label { font-size: 12px; color: #555588; margin-bottom: 10px; }
+    .empty-msg   { text-align: center; padding: 40px; color: #555588; font-size: 14px; }
+    .error-msg   { text-align: center; padding: 40px; color: #ff6666; font-size: 14px; }
+
+    #mail-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .mail-card {
+      background: linear-gradient(135deg, #080818, #00001a);
+      border: 1px solid #222255;
+      border-left: 4px solid #00aaff;
+    }
+    .mail-card:nth-child(even) { border-left-color: #ff66ff; }
+
+    .mail-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 12px;
+      background: rgba(0,20,40,0.5);
+      border-bottom: 1px solid #1a1a44;
+      font-size: 12px;
+      flex-wrap: wrap;
+    }
+    .mail-from { color: #66ccff; flex: 1; word-break: break-all; }
+    .mail-date { color: #666699; white-space: nowrap; }
+    .mail-file { color: #333366; font-size: 10px; font-family: monospace; }
+
+    .mail-acts { display: flex; gap: 6px; align-items: center; }
+
+    .mail-body {
+      padding: 10px 14px;
+      color: #ddddff;
+      font-size: 14px;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    .btn {
+      padding: 4px 14px;
+      font-family: 'MS Gothic', monospace;
+      font-size: 12px;
+      font-weight: bold;
+      border: 1px solid;
+      background: transparent;
+      cursor: pointer;
+      letter-spacing: 1px;
+      transition: all 0.1s;
+    }
+    .btn-delete { color: #ff6666; border-color: #ff6666; }
+    .btn-delete:hover { background: rgba(255,100,100,0.15); box-shadow: 0 0 8px #ff6666; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
+
+    .del-msg { font-size: 11px; color: #ff6666; }
+  </style>
+</head>
+<body>
+
+<div id="admin-header">
+  <span class="admin-title">✉ メール管理</span>
+  <a href="/">← ホームへ</a>
+</div>
+
+<div id="mail-wrap">
+  <div class="count-label" id="count-label"></div>
+  <div id="mail-list"><div class="empty-msg">読み込み中…</div></div>
+</div>
+
+<script>
+function esc(s) {
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+async function deleteMail(filename, btn, msgEl) {
+  btn.disabled = true;
+  msgEl.textContent = '削除中…';
+  try {
+    var res = await fetch('/mail/' + encodeURIComponent(filename), {
+      method: 'DELETE',
+      credentials: 'same-origin'
+    });
+    if (res.status === 405) {
+      msgEl.textContent = '削除権限がありません';
+      btn.disabled = false;
+    } else if (res.ok || res.status === 204) {
+      loadList();
+    } else {
+      msgEl.textContent = '削除に失敗 (HTTP ' + res.status + ')';
+      btn.disabled = false;
+    }
+  } catch (e) {
+    msgEl.textContent = '通信エラー: ' + e.message;
+    btn.disabled = false;
+  }
+}
+
+function renderMail(m) {
+  var card = document.createElement('div');
+  card.className = 'mail-card';
+
+  var meta = document.createElement('div');
+  meta.className = 'mail-meta';
+  meta.innerHTML =
+    '<span class="mail-from">From: ' + esc(m['from']) + '</span>' +
+    '<span class="mail-date">' + esc(m.date) + '</span>' +
+    '<span class="mail-file">' + esc(m.file) + '</span>' +
+    '<span class="mail-acts">' +
+      '<button class="btn btn-delete">削除</button>' +
+      '<span class="del-msg"></span>' +
+    '</span>';
+
+  var body = document.createElement('div');
+  body.className = 'mail-body';
+  body.textContent = m.body;
+
+  card.appendChild(meta);
+  card.appendChild(body);
+
+  var btn   = meta.querySelector('.btn-delete');
+  var msgEl = meta.querySelector('.del-msg');
+  btn.addEventListener('click', function() {
+    if (!confirm(esc(m['from']) + ' からのメールを削除しますか？')) return;
+    deleteMail(m.file, btn, msgEl);
+  });
+
+  return card;
+}
+
+function loadList() {
+  var list  = document.getElementById('mail-list');
+  var label = document.getElementById('count-label');
+  list.innerHTML = '<div class="empty-msg">読み込み中…</div>';
+
+  fetch('/mail/list.py', { credentials: 'same-origin' })
+    .then(function(r) { return r.json(); })
+    .then(function(res) {
+      list.innerHTML = '';
+      if (res.status !== 'ok') {
+        list.innerHTML = '<div class="error-msg">読み込みエラー: ' + esc(res.message || '') + '</div>';
+        return;
+      }
+      var mails = res.mails;
+      label.textContent = mails.length + ' 件のメール';
+      if (mails.length === 0) {
+        list.innerHTML = '<div class="empty-msg">メールはありません。</div>';
+        return;
+      }
+      mails.forEach(function(m) {
+        list.appendChild(renderMail(m));
+      });
+    })
+    .catch(function(e) {
+      list.innerHTML = '<div class="error-msg">読み込みに失敗しました: ' + esc(e.message) + '</div>';
+    });
+}
+
+loadList();
+</script>
+</body>
+</html>

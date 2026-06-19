@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>日記管理 — Admin</title>
+  <link rel="icon" href="/favicon.png" type="image/png">
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    body { padding: 0 0 60px; }
+
+    #admin-header {
+      background: rgba(0,0,50,0.95);
+      border-bottom: 2px solid #ff00ff;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    #admin-header .admin-title {
+      font-size: 16px;
+      font-weight: bold;
+      color: #ff99ff;
+      letter-spacing: 2px;
+      flex: 1;
+    }
+    #admin-header a {
+      color: #00ffff;
+      font-size: 12px;
+      text-decoration: none;
+      border: 1px solid #00ffff;
+      padding: 3px 10px;
+    }
+    #admin-header a:hover { background: rgba(0,255,255,0.1); }
+
+    #diary-wrap {
+      max-width: 720px;
+      margin: 20px auto;
+      padding: 0 16px;
+    }
+
+    /* 追加フォーム */
+    #add-box {
+      background: rgba(0,0,40,0.85);
+      border: 2px solid #ff00ff;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+    }
+    #add-box .box-label {
+      font-size: 13px;
+      color: #ff99ff;
+      letter-spacing: 2px;
+      margin-bottom: 8px;
+    }
+    #add-box textarea {
+      width: 100%;
+      box-sizing: border-box;
+      background: #000033;
+      border: 1px solid #333399;
+      color: #ffffff;
+      padding: 8px 10px;
+      font-family: 'MS Gothic', monospace;
+      font-size: 13px;
+      resize: vertical;
+      height: 80px;
+      outline: none;
+    }
+    #add-box textarea:focus { border-color: #ff99ff; box-shadow: 0 0 4px #ff99ff; }
+
+    .btn-row { display: flex; gap: 8px; margin-top: 8px; align-items: center; }
+
+    .btn {
+      padding: 6px 18px;
+      font-family: 'MS Gothic', monospace;
+      font-size: 13px;
+      font-weight: bold;
+      border: 2px solid;
+      background: transparent;
+      cursor: pointer;
+      letter-spacing: 1px;
+      transition: all 0.1s;
+    }
+    .btn-add    { color: #66ff99; border-color: #66ff99; }
+    .btn-add:hover    { background: rgba(100,255,150,0.15); box-shadow: 0 0 8px #66ff99; }
+    .btn-save   { color: #66ffff; border-color: #66ffff; }
+    .btn-save:hover   { background: rgba(100,255,255,0.15); box-shadow: 0 0 8px #66ffff; }
+    .btn-cancel { color: #999999; border-color: #555555; }
+    .btn-cancel:hover { background: rgba(150,150,150,0.1); }
+    .btn-delete { color: #ff6666; border-color: #ff6666; }
+    .btn-delete:hover { background: rgba(255,100,100,0.15); box-shadow: 0 0 8px #ff6666; }
+    .btn-edit   { color: #ffcc66; border-color: #ffcc66; }
+    .btn-edit:hover   { background: rgba(255,200,100,0.15); box-shadow: 0 0 8px #ffcc66; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    .msg { font-size: 12px; color: #ff6666; }
+    .msg.ok { color: #66ff99; }
+
+    /* エントリー */
+    #entry-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .entry-card {
+      background: linear-gradient(135deg, #080818, #00001a);
+      border: 1px solid #222255;
+      border-left: 4px solid #6666ff;
+    }
+    .entry-card:nth-child(even) { border-left-color: #ff66ff; }
+
+    .entry-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 12px;
+      background: rgba(20,0,40,0.4);
+      border-bottom: 1px solid #1a1a44;
+      font-size: 12px;
+    }
+    .entry-idx { color: #555588; font-family: monospace; }
+    .entry-ts  { color: #666699; flex: 1; }
+    .entry-acts { display: flex; gap: 6px; }
+
+    .entry-body {
+      padding: 10px 14px;
+      color: #ddddff;
+      font-size: 14px;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    /* インライン編集 */
+    .edit-area { padding: 10px 14px; }
+    .edit-area textarea {
+      width: 100%;
+      box-sizing: border-box;
+      background: #000033;
+      border: 1px solid #333399;
+      color: #ffffff;
+      padding: 8px 10px;
+      font-family: 'MS Gothic', monospace;
+      font-size: 13px;
+      resize: vertical;
+      height: 100px;
+      outline: none;
+    }
+    .edit-area textarea:focus { border-color: #66ffff; box-shadow: 0 0 4px #66ffff; }
+
+    .count-label { font-size: 12px; color: #555588; margin-bottom: 10px; }
+    .empty-msg   { text-align: center; padding: 40px; color: #555588; font-size: 14px; }
+  </style>
+</head>
+<body>
+
+<div id="admin-header">
+  <span class="admin-title">★ 日記管理</span>
+  <a href="/">← ホームへ</a>
+</div>
+
+<div id="diary-wrap">
+
+  <div id="add-box">
+    <div class="box-label">☆ 新しい投稿を追加</div>
+    <textarea id="add-comment" placeholder="内容を入力..."></textarea>
+    <div class="btn-row">
+      <button class="btn btn-add" id="add-btn">★ 追加</button>
+      <span class="msg" id="add-msg"></span>
+    </div>
+  </div>
+
+  <div class="count-label" id="count-label"></div>
+  <div id="entry-list"><div class="empty-msg">読み込み中…</div></div>
+
+</div>
+
+<script>
+var API = '/diary/diary_api.py';
+
+function apiGet() {
+  return fetch(API).then(function(r) { return r.json(); });
+}
+
+function apiPost(params) {
+  var body = Object.keys(params).map(function(k) {
+    return encodeURIComponent(k) + '=' + encodeURIComponent(params[k]);
+  }).join('&');
+  return fetch(API, {
+    method: 'POST',
+    headers: { 'Content-Length': String(new TextEncoder().encode(body).length) },
+    body: body
+  }).then(function(r) { return r.json(); });
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function startEdit(card, e, idx) {
+  var body = card.querySelector('.entry-body');
+  body.style.display = 'none';
+  var editBtn = card.querySelector('.btn-edit');
+  editBtn.disabled = true;
+
+  var area = document.createElement('div');
+  area.className = 'edit-area';
+  area.innerHTML =
+    '<textarea>' + esc(e.comment) + '</textarea>' +
+    '<div class="btn-row">' +
+      '<button class="btn btn-save">保存</button>' +
+      '<button class="btn btn-cancel">キャンセル</button>' +
+      '<span class="msg" id="emsg-' + idx + '"></span>' +
+    '</div>';
+  card.appendChild(area);
+
+  area.querySelector('.btn-cancel').addEventListener('click', function() {
+    card.removeChild(area);
+    body.style.display = '';
+    editBtn.disabled = false;
+  });
+
+  area.querySelector('.btn-save').addEventListener('click', function() {
+    var comment = area.querySelector('textarea').value.trim();
+    if (!comment) return;
+    var btn = this;
+    btn.disabled = true;
+    apiPost({ action: 'edit', index: idx, comment: comment }).then(function(res) {
+      if (res.status === 'ok') {
+        loadList();
+      } else {
+        document.getElementById('emsg-' + idx).textContent = res.message;
+        btn.disabled = false;
+      }
+    });
+  });
+}
+
+function renderEntry(e, idx) {
+  var card = document.createElement('div');
+  card.className = 'entry-card';
+
+  var meta = document.createElement('div');
+  meta.className = 'entry-meta';
+  meta.innerHTML =
+    '<span class="entry-idx">No.' + (idx + 1) + '</span>' +
+    '<span class="entry-ts">' + esc(e.ts) + '</span>' +
+    '<span class="entry-acts">' +
+      '<button class="btn btn-edit">編集</button>' +
+      '<button class="btn btn-delete">削除</button>' +
+    '</span>';
+
+  var body = document.createElement('div');
+  body.className = 'entry-body';
+  body.textContent = e.comment;
+
+  card.appendChild(meta);
+  card.appendChild(body);
+
+  meta.querySelector('.btn-edit').addEventListener('click', function() {
+    startEdit(card, e, idx);
+  });
+
+  meta.querySelector('.btn-delete').addEventListener('click', function() {
+    if (!confirm('No.' + (idx + 1) + ' を削除しますか？')) return;
+    apiPost({ action: 'delete', index: idx }).then(function(res) {
+      if (res.status === 'ok') loadList();
+      else alert('エラー: ' + res.message);
+    });
+  });
+
+  return card;
+}
+
+function loadList() {
+  apiGet().then(function(res) {
+    var list  = document.getElementById('entry-list');
+    var label = document.getElementById('count-label');
+    if (res.status !== 'ok') {
+      list.innerHTML = '<div class="empty-msg" style="color:#ff6666;">読み込みエラー</div>';
+      return;
+    }
+    var entries = res.entries;
+    label.textContent = entries.length + ' 件の投稿';
+    list.innerHTML = '';
+    if (entries.length === 0) {
+      list.innerHTML = '<div class="empty-msg">まだ投稿がありません。</div>';
+      return;
+    }
+    // 新しい順（末尾が最新）
+    entries.slice().reverse().forEach(function(e, ri) {
+      list.appendChild(renderEntry(e, entries.length - 1 - ri));
+    });
+  });
+}
+
+document.getElementById('add-btn').addEventListener('click', function() {
+  var comment = document.getElementById('add-comment').value.trim();
+  var msg = document.getElementById('add-msg');
+  if (!comment) { msg.textContent = 'コメントを入力してください'; return; }
+  msg.textContent = '';
+  var btn = this;
+  btn.disabled = true;
+  apiPost({ action: 'add', comment: comment }).then(function(res) {
+    btn.disabled = false;
+    if (res.status === 'ok') {
+      document.getElementById('add-comment').value = '';
+      msg.className = 'msg ok';
+      msg.textContent = '追加しました';
+      setTimeout(function() { msg.textContent = ''; msg.className = 'msg'; }, 2000);
+      loadList();
+    } else {
+      msg.className = 'msg';
+      msg.textContent = res.message;
+    }
+  });
+});
+
+loadList();
+</script>
+</body>
+</html>

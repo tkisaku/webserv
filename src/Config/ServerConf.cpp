@@ -6,7 +6,7 @@
 
 ServerConf::ServerConf(const JSONObject& obj)
 {
-	set_server_name(obj);
+	set_server_name_(obj);
 	set_listens_(obj);
 	set_error_pages_(obj);
 	set_locations_(obj);
@@ -27,7 +27,7 @@ std::ostream& operator<<(std::ostream& os, const ServerConf& server_conf)
 	return (os);
 }
 
-void ServerConf::set_server_name(const JSONObject& obj)
+void ServerConf::set_server_name_(const JSONObject& obj)
 {
 	JSONString* server_name_string = dynamic_cast<JSONString*>(expect_key(obj, "server_name"));
 	if (!server_name_string || server_name_string->data().empty()) throw std::invalid_argument("invalid value in \"server_name\"");

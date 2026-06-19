@@ -58,6 +58,6 @@ void HTTPRequestParser::store_field_(const std::string &name, const std::string 
 	if (written_header_size_ > CLIENT_MAX_HEADER_SIZE) throw HTTPError(SC_REQUEST_HEADER_FIELDS_TOO_LARGE);
 	if (NORMALIZED_NAME == "content-length") return set_content_length(req_.headers, content_length_, NORMALIZED_NAME, value);
 	if (NORMALIZED_NAME == "cookie") return set_cookie_header(req_.headers, NORMALIZED_NAME, value);
-	if (NORMALIZED_NAME == "set-cookie") return set_set_cookie_header(req_.setCookieHeaders, NORMALIZED_NAME, value);
+	if (NORMALIZED_NAME == "set-cookie") return set_set_cookie_header(req_.set_cookie_headers, NORMALIZED_NAME, value);
 	set_normal_header(req_.headers, NORMALIZED_NAME, value);
 }

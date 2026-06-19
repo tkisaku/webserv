@@ -1,5 +1,5 @@
-#ifndef Server_HPP_
-#define Server_HPP_
+#ifndef SERVER_HPP
+#define SERVER_HPP
 
 #include <map>
 

@@ -1,5 +1,5 @@
-#ifndef CONFIG_HPP_
-#define CONFIG_HPP_
+#ifndef CONFIG_HPP
+#define CONFIG_HPP
 
 #include <map>
 #include <set>
@@ -20,6 +20,7 @@ public:
 	bool           is_set(void) const { return (300 <= code_ && code_ <= 399); }
 	HTTPStatusCode code(void) const { return (code_); }
 	std::string    url(void) const { return (url_); }
+	private:
 	HTTPStatusCode code_;
 	std::string    url_;
 };
@@ -68,7 +69,7 @@ public:
 	const std::vector<LocationConf>&  locations(void) const { return (locations_); }
 
 private:
-	void                       set_server_name(const JSONObject& obj);
+	void                       set_server_name_(const JSONObject& obj);
 	void                       set_listens_(const JSONObject& obj);
 	void                       set_error_pages_(const JSONObject& obj);
 	void                       set_locations_(const JSONObject& obj);

@@ -23,8 +23,8 @@ RedirectConf::RedirectConf(const JSONObject& obj)
 std::ostream& operator<<(std::ostream& os, const RedirectConf& redirect_conf)
 {
 	os << "{";
-	os << "code:" << redirect_conf.code_ << ", ";
-	os << "url:" << redirect_conf.url_ << " ";
+	os << "code:" << redirect_conf.code() << ", ";
+	os << "url:" << redirect_conf.url() << " ";
 	os << "}";
 	return (os);
 }

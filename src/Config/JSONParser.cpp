@@ -71,24 +71,24 @@ IJSONValue* ArrayParser::operator()(Iter& cur, const Iter& end) const
 	{
 		try
 		{
-			IJSONValue* val = (*valueP)(cur, end);
+			IJSONValue* val = (*value_p_)(cur, end);
 			elements.push_back(val);
 		}
 		catch (std::runtime_error& e)
 		{
-			cleanup(elements);
+			cleanup_(elements);
 			throw;
 		}
 		skip_ws(cur, end);
 		if (expect(cur, end, ",")) continue;
 		if (expect(cur, end, "]")) break;
-		cleanup(elements);
+		cleanup_(elements);
 		throw std::runtime_error("syntax error: expected ','");
 	}
 	return (new JSONArray(elements));
 }
 
-void ArrayParser::cleanup(std::vector<IJSONValue*>& v) const
+void ArrayParser::cleanup_(std::vector<IJSONValue*>& v) const
 {
 	for (std::vector<IJSONValue*>::iterator it = v.begin(); it != v.end(); ++it) delete *it;
 	v.clear();
@@ -105,25 +105,25 @@ IJSONValue* ObjectParser::operator()(Iter& cur, const Iter& end) const
 		JSONString* key = 0;
 		try
 		{
-			key = dynamic_cast<JSONString*>((*stringP)(cur, end));
+			key = dynamic_cast<JSONString*>((*string_p_)(cur, end));
 			if (!expect(cur, end, ":"))
 			{
 				throw std::runtime_error("syntax error: expected ':'");
 			}
-			IJSONValue* val      = (*valueP)(cur, end);
+			IJSONValue* val      = (*value_p_)(cur, end);
 			members[key->data()] = val;
 			delete (key);
 		}
 		catch (std::runtime_error& e)
 		{
 			delete (key);
-			cleanup(members);
+			cleanup_(members);
 			throw;
 		}
 		skip_ws(cur, end);
 		if (expect(cur, end, ",")) continue;
 		if (expect(cur, end, "}")) break;
-		cleanup(members);
+		cleanup_(members);
 		throw std::runtime_error("syntax error: expected ','");
 	}
 	return (new JSONObject(members));
@@ -131,23 +131,23 @@ IJSONValue* ObjectParser::operator()(Iter& cur, const Iter& end) const
 
 ValueParser::ValueParser(void)
 {
-	nullP   = new NullParser;
-	boolP   = new BooleanParser;
-	stringP = new StringParser;
-	numP    = new NumberParser;
-	arrayP  = new ArrayParser(this);
-	objectP = new ObjectParser(dynamic_cast<StringParser*>(stringP), this);
+	null_p_   = new NullParser;
+	bool_p_   = new BooleanParser;
+	string_p_ = new StringParser;
+	num_p_    = new NumberParser;
+	array_p_  = new ArrayParser(this);
+	object_p_ = new ObjectParser(dynamic_cast<StringParser*>(string_p_), this);
 }
 
 IJSONValue* ValueParser::operator()(Iter& cur, const Iter& end) const
 {
 	skip_ws(cur, end);
-	if (*cur == 'n') return ((*nullP)(cur, end));
-	if (*cur == 't' || *cur == 'f') return ((*boolP)(cur, end));
-	if (*cur == '"') return ((*stringP)(cur, end));
-	if (std::isdigit(*cur) || *cur == '-') return ((*numP)(cur, end));
-	if (*cur == '[') return (*arrayP)(cur, end);
-	if (*cur == '{') return (*objectP)(cur, end);
+	if (*cur == 'n') return ((*null_p_)(cur, end));
+	if (*cur == 't' || *cur == 'f') return ((*bool_p_)(cur, end));
+	if (*cur == '"') return ((*string_p_)(cur, end));
+	if (std::isdigit(*cur) || *cur == '-') return ((*num_p_)(cur, end));
+	if (*cur == '[') return (*array_p_)(cur, end);
+	if (*cur == '{') return (*object_p_)(cur, end);
 	throw std::runtime_error("syntax error: unexpected token");
 }
 

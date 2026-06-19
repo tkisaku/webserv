@@ -47,7 +47,7 @@ void parse_cgi_output(TempFile const& cgi_output, HTTPResponse* res, StrMap& cgi
 			std::string name = line.substr(0, colon);
 			remove_prefix(name, is_ows);
 			remove_suffix(name, is_ows);
-			name              = toLower(name);
+			name              = to_lower(name);
 			std::string value = line.substr(colon + 1);
 			remove_prefix(value, is_ows);
 			remove_suffix(value, is_ows);

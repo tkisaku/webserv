@@ -27,7 +27,7 @@ std::string mime_detect_content_type(const std::string& file_path)
 	if (slash_pos != std::string::npos && dot_pos < slash_pos) return "application/octet-stream";
 
 	std::string ext = file_path.substr(dot_pos + 1);
-	ext             = toLower(ext);
+	ext             = to_lower(ext);
 
 	for (const MIMEEntry* it = MIME_TABLE; it->extension != NULL; ++it)
 	{

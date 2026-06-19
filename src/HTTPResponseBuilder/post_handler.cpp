@@ -28,7 +28,7 @@ std::string extract_file_name(const std::string& str)
 
 std::string get_file_name(const StrMap& headers)
 {
-	StrMap::const_iterator it = headers.find(toLower("Content-Disposition"));
+	StrMap::const_iterator it = headers.find(to_lower("Content-Disposition"));
 	if (it == headers.end()) return "";
 	return extract_file_name(it->second);
 }

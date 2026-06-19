@@ -3,7 +3,7 @@
 
 #include "utils.hpp"
 
-std::string toLower(const std::string &input)
+std::string to_lower(const std::string &input)
 {
 	std::string result = input;
 

@@ -29,7 +29,7 @@ void HTTPRequestParser::parse_field_line_name_and_colon_()
 	if (colon_pos == std::string::npos) return;  // NEED_MORE
 	std::string name = tmp_token_.substr(0, colon_pos);
 	tmp_token_.erase(0, colon_pos + sizeof(':'));
-	tmp_name_ = toLower(name);
+	tmp_name_ = to_lower(name);
 	if (!all_of(tmp_name_, is_token_char)) throw HTTPError(SC_BAD_REQUEST);
 	phase_ = PS_FIELD_LINE_VALUE_AND_CRLF;
 }
@@ -52,7 +52,7 @@ void HTTPRequestParser::parse_field_line_value_crlf_()
 
 void HTTPRequestParser::store_field_(const std::string &name, const std::string &value)
 {
-	const std::string NORMALIZED_NAME = toLower(name);
+	const std::string NORMALIZED_NAME = to_lower(name);
 
 	written_header_size_ += NORMALIZED_NAME.size() + 2 + value.size() + 2;  // name: value\r\n
 	if (written_header_size_ > CLIENT_MAX_HEADER_SIZE) throw HTTPError(SC_REQUEST_HEADER_FIELDS_TOO_LARGE);

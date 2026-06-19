@@ -51,9 +51,9 @@ private:
 	const LocationConf* location_;
 	Step                step_;
 
-	void get_handler(HTTPRequest const& req);
-	void post_handler(HTTPRequest const& req);
-	void delete_handler(HTTPRequest const& req);
+	void get_handler_(HTTPRequest const& req);
+	void post_handler_(HTTPRequest const& req);
+	void delete_handler_(HTTPRequest const& req);
 
 	bool          detect_cgi_(std::string const& file_path);
 	CgiProcess*   cgi_;

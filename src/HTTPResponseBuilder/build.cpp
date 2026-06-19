@@ -32,9 +32,9 @@ void HTTPResponseBuilder::build(HTTPRequest const& req)
 
 	if (!is_method_allowed(location_->methods(), req.method)) throw HTTPError(SC_METHOD_NOT_ALLOWED);
 
-	if (req.method == "GET") return get_handler(req);
-	if (req.method == "POST") return post_handler(req);
-	if (req.method == "DELETE") return delete_handler(req);
+	if (req.method == "GET") return get_handler_(req);
+	if (req.method == "POST") return post_handler_(req);
+	if (req.method == "DELETE") return delete_handler_(req);
 
 	throw HTTPError(SC_NOT_IMPLEMENTED);
 }

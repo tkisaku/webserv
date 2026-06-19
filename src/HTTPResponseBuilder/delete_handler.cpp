@@ -35,7 +35,7 @@ void build_delete_file(HTTPResponse& res, std::string const& file_path)
 
 std::string detect_root_path(std::string const& path, LocationConf const& location);
 
-void HTTPResponseBuilder::delete_handler(HTTPRequest const& req)
+void HTTPResponseBuilder::delete_handler_(HTTPRequest const& req)
 {
 	std::string root_path = detect_root_path(req.path, *location_);
 	if (expect_directory(root_path)) throw HTTPError(SC_FORBIDDEN);

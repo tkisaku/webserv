@@ -63,7 +63,7 @@ void build_upload_file(HTTPResponse& res, std::string const& dir_path, std::stri
 std::string detect_root_path(std::string const& path, LocationConf const& location);
 std::string detect_upload_path(std::string const& path, LocationConf const& location);
 
-void HTTPResponseBuilder::post_handler(HTTPRequest const& req)
+void HTTPResponseBuilder::post_handler_(HTTPRequest const& req)
 {
 	std::string root_path = detect_root_path(req.path, *location_);
 	if (detect_cgi_(root_path))

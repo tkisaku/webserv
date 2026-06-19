@@ -96,7 +96,7 @@ std::string detect_index_file_path(const std::string& dir_path, const LocationCo
 
 std::string detect_root_path(std::string const& path, LocationConf const& location);
 
-void HTTPResponseBuilder::get_handler(HTTPRequest const& req)
+void HTTPResponseBuilder::get_handler_(HTTPRequest const& req)
 {
 	std::string root_path = detect_root_path(req.path, *location_);
 	if (expect_directory(root_path))

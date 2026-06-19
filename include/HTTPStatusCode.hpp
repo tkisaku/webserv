@@ -61,7 +61,7 @@ enum HTTPStatusCode
 	// SC_HTTP_VER_NOT_SUPP     = 505,
 };
 
-const char* getStatusMessage(HTTPStatusCode code);
-int         getStatusCode(HTTPStatusCode code);
+const char* get_status_message(HTTPStatusCode code);
+int         get_status_code(HTTPStatusCode code);
 
 #endif

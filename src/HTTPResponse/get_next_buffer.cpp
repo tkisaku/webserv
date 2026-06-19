@@ -10,7 +10,7 @@ static const std::string CRLF     = "\r\n";
 static const std::string HTTP_VER = "HTTP/1.0";
 std::string              generate_status_line(HTTPStatusCode code)
 {
-	return HTTP_VER + " " + num_to_str(getStatusCode(code)) + " " + getStatusMessage(code) + CRLF;
+	return HTTP_VER + " " + num_to_str(get_status_code(code)) + " " + get_status_message(code) + CRLF;
 }
 std::string generate_field_line(const std::vector<std::string>& headers)
 {

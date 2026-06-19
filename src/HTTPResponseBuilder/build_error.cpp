@@ -27,7 +27,7 @@ void build_http_error(HTTPResponse& res, const std::map<int, std::string>& error
 	try
 	{
 		if (it == error_pages.end())
-			res.body.append(num_to_str(res.status_code) + getStatusMessage(res.status_code) + DEFAULT_WEBSERV_ERR_MSG);
+			res.body.append(num_to_str(res.status_code) + get_status_message(res.status_code) + DEFAULT_WEBSERV_ERR_MSG);
 		else
 			res.body.copy_from(it->second);
 	}
@@ -36,7 +36,7 @@ void build_http_error(HTTPResponse& res, const std::map<int, std::string>& error
 		Logger::error() << e.what();
 		try
 		{
-			res.body.append(num_to_str(res.status_code) + getStatusMessage(res.status_code) + DEFAULT_WEBSERV_ERR_MSG);
+			res.body.append(num_to_str(res.status_code) + get_status_message(res.status_code) + DEFAULT_WEBSERV_ERR_MSG);
 		}
 		catch (...)
 		{

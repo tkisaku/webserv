@@ -64,7 +64,7 @@ static const HTTPStatusCodeSet STATUS_TABLE[] = {
 
 static const int TABLE_SIZE = sizeof(STATUS_TABLE) / sizeof(STATUS_TABLE[0]);
 
-const char* getStatusMessage(HTTPStatusCode code)
+const char* get_status_message(HTTPStatusCode code)
 {
 	for (int i = 0; i < TABLE_SIZE; ++i)
 	{
@@ -73,4 +73,4 @@ const char* getStatusMessage(HTTPStatusCode code)
 	return "Unknown";
 }
 
-int getStatusCode(HTTPStatusCode code) { return static_cast<int>(code); }
+int get_status_code(HTTPStatusCode code) { return static_cast<int>(code); }

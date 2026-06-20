@@ -201,7 +201,7 @@ std::size_t send(int fd, const char* message, std::size_t length)
 	if (sent_bytes < 0)
 	{
 		if (errno == EAGAIN || errno == EWOULDBLOCK) return (0);
-		throw(ConnectionError("failed to send()"));
+		throw(ConnectionError("failed to send(): " + std::string(strerror(errno))));
 	}
 	return (sent_bytes);
 }

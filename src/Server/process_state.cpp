@@ -10,18 +10,18 @@
 
 namespace
 {
-std::string recieve(int fd)
+std::string receive(int fd)
 {
-	static const std::size_t RECIEVE_BUF_SIZE = 1000;
-	char                     recieve_buffer[RECIEVE_BUF_SIZE];
-	ssize_t                  recieve_size;
-	recieve_size = recv(fd, recieve_buffer, RECIEVE_BUF_SIZE, 0);
-	if (recieve_size < 0)
+	static const std::size_t RECEIVE_BUF_SIZE = 1000;
+	char                     receive_buffer[RECEIVE_BUF_SIZE];
+	ssize_t                  receive_size;
+	receive_size = recv(fd, receive_buffer, RECEIVE_BUF_SIZE, 0);
+	if (receive_size < 0)
 	{
 		if (errno == EAGAIN || errno == EWOULDBLOCK) return (std::string(""));
 		throw(ConnectionError("recv() failed or connection closed prematurely"));
 	}
-	return (std::string(recieve_buffer, static_cast<std::size_t>(recieve_size)));
+	return (std::string(receive_buffer, static_cast<std::size_t>(receive_size)));
 }
 }  // namespace
 
@@ -47,7 +47,7 @@ void Server::process_state_(Connection* conn, int fired_fd)
 			else if (conn->sock_fd == fired_fd)
 			{
 				// catch either of (EPOLLERR | EPOLLHUP | EPOLLRDHUP) nothing to do. just send a CGI response then close connection.
-				std::string message = recieve(fired_fd);
+				std::string message = receive(fired_fd);
 				Logger::debug() << "unexpected message from socket fd while CGI: " << escape_crlf(message);
 				break;
 			}
@@ -100,8 +100,8 @@ void Server::process_recieving_request_(Connection* conn)
 	try
 	{
 		Logger::Indent indent;
-		std::string    message = recieve(conn->sock_fd);
-		Logger::debug() << "recieved message:" << escape_crlf(message);
+		std::string    message = receive(conn->sock_fd);
+		Logger::debug() << "received message:" << escape_crlf(message);
 		parse_request(conn->req_parser, message);
 		if (!is_parse_complete(conn)) return;
 		Logger::debug() << "parse completed";

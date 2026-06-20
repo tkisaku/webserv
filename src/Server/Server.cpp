@@ -191,12 +191,12 @@ void Server::run(void)
 			process_timeout_connections_();
 			if (g_sig == SIGTERM || g_sig == SIGINT)
 			{
-				Logger::info() << "signal recieved: fast shutdown...";
+				Logger::info() << "signal received: fast shutdown...";
 				is_running = false;
 			}
 			else if (g_sig == SIGQUIT)
 			{
-				Logger::info() << "signal recieved: graceful shutdown";
+				Logger::info() << "signal received: graceful shutdown";
 				requested_graceful_shutdown = true;
 				for (std::map<int, std::string>::iterator it = listen_fd_port_map_.begin(); it != listen_fd_port_map_.end(); ++it)
 					poller_.remove(it->first);
@@ -230,7 +230,7 @@ void Server::handle_fired_fd_(int fd)
 	if (connections_table_.connections_map().find(fd) != connections_table_.connections_map().end())
 	{
 		Connection* fired_conection = connections_table_.connections_map().at(fd);
-		Logger::debug() << "recieve event from fd:" << fd << " sock fd:" << fired_conection->sock_fd
+		Logger::debug() << "receive event from fd:" << fd << " sock fd:" << fired_conection->sock_fd
 		                << " socket address:" << fired_conection->socket_address;
 		fired_conection->last_fired_time = std::time(NULL);
 		Logger::debug() << "updated last_fired_time:" << std::ctime(&fired_conection->last_fired_time);

@@ -1,12 +1,11 @@
-#include "HTTPError.hpp"
 #include "HTTPRequestParser.hpp"
-#include "HTTPStatusCode.hpp"
 #include "Logger.hpp"
 
 HTTPRequestParser::PhaseState HTTPRequestParser::feed(const std::string& data)
 {
 	Logger::Indent indent;
-	if (data.empty() && phase_ != PS_COMPLETE) throw HTTPError(SC_BAD_REQUEST);
+
+	if (data.empty()) return phase_;
 	tmp_token_ += data;
 
 	HTTPRequestParser::PhaseState prev_phase;

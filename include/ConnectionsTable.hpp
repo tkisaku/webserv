@@ -9,7 +9,7 @@
 class ConnectionsTable
 {
 public:
-	ConnectionsTable(Poller& plr) : poller_(plr){};
+	ConnectionsTable(Poller& plr) : poller_(plr) {};
 	~ConnectionsTable();
 	void                              add(Connection* conn, int fd, Poller::Event event);
 	void                              remove(int& fd);

@@ -23,7 +23,7 @@ static const HTTPStatusCodeSet STATUS_TABLE[] = {
     // 3xx Redirection
     // {SC_MULTIPLE_CHOICES,    "Multiple Choices"},
     {SC_MOVED_PERMANENTLY, "Moved Permanently"},
-    {SC_FOUND,               "Found"},
+    {SC_FOUND, "Found"},
     // {SC_SEE_OTHER,           "See Other"},
     // {SC_NOT_MODIFIED,        "Not Modified"},
     // {SC_USE_PROXY,           "Use Proxy"},

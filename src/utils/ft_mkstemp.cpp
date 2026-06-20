@@ -77,7 +77,7 @@ int fill_random_str(char *ptr, size_t len)
 
 int try_create_tmpfile(char *template_str)
 {
-	char * x;
+	char  *x;
 	size_t len;
 
 	x = ft_strchr(template_str, 'X');

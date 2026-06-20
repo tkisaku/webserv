@@ -105,8 +105,8 @@ class JSONParser : public ValueParser
 {
 public:
 	using ValueParser::operator();
-	IJSONValue*        operator()(const std::string& input);
-	IJSONValue*        operator()(std::istream& is);
+	IJSONValue* operator()(const std::string& input);
+	IJSONValue* operator()(std::istream& is);
 };
 
 #endif

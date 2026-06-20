@@ -48,7 +48,7 @@ private:
 	void parse_trailer_start_();
 	void parse_trailer_and_crlf_();
 
-	TempFile &          unchunked_body_;
+	TempFile           &unchunked_body_;
 	const LocationConf *location_conf_;
 
 	std::string tmp_token_;
@@ -91,7 +91,7 @@ public:
 	      chunked_body_parser_(req.body)
 	{
 	}
-	~HTTPRequestParser(){};
+	~HTTPRequestParser() {};
 
 	PhaseState feed(const std::string &data);
 	bool       is_completed();
@@ -117,8 +117,8 @@ private:
 	void parse_body_();
 	void parse_chunked_body_();
 
-	HTTPRequest &       req_;
-	const ServerConf &  server_config_;
+	HTTPRequest        &req_;
+	const ServerConf   &server_config_;
 	const LocationConf *location_conf_;
 
 	PhaseState  phase_;

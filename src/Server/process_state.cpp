@@ -123,7 +123,9 @@ void Server::process_recieving_request_(Connection* conn)
 				Logger::debug() << "received no data because of non-blocking";
 				return;
 			case RECV_CLOSED:
+				Logger::debug() << "client is closed";
 				if (!conn->req_parser.is_completed()) throw HTTPError(SC_BAD_REQUEST);
+				break;
 		};
 		if (!is_parse_complete(conn)) return;
 		Logger::debug() << "parse completed";

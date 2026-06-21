@@ -9,10 +9,6 @@
 [![Language](https://img.shields.io/badge/language-C%2B%2B98-blue?style=flat-square)](https://en.cppreference.com/w/cpp/98)
 [![Standard](https://img.shields.io/badge/HTTP-RFC%209112-orange?style=flat-square)](https://www.rfc-editor.org/rfc/rfc9112)
 
-[Description](#description) • [Build](#build) • [Run](#run) •
-[Configuration](#configuration-file) •[Performance](#performance)•
-[Resources](#resources)
-
 _This project has been created as part of the 42 curriculum by
 [`ikawamuk`](https://profile-v3.intra.42.fr/users/ikawamuk),
 [`kokurita`](https://profile-v3.intra.42.fr/users/kokurita), and
@@ -81,6 +77,17 @@ make clean   # remove object files
 make fclean  # remove object files and binary
 make re      # full rebuild
 ```
+
+## Known Limitations
+
+- **Memory leak verification**: No critical runtime leaks are evident, as
+  performance does not degrade under sustained load — but rigorous verification
+  beyond this (all endpoints, edge cases, abnormal termination paths, etc.) has
+  not yet been done
+- **Code refactoring**: Naming conventions are consistent, and several long,
+  hard-to-read functions/classes remain
+- **Integration test automation**: Testing is currently mostly manual; automated
+  integration tests in CI are not yet implemented
 
 ## Specification
 

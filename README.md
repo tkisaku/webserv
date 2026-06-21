@@ -19,6 +19,24 @@ _This project has been created as part of the 42 curriculum by
 
 ---
 
+- [Description](#description)
+- [Instructions](#instructions)
+  - [Requirements](#requirements)
+    - [Compiler](#compiler)
+    - [Other tools](#other-tools)
+  - [Build](#build)
+  - [Run](#run)
+  - [Clean](#clean)
+- [Known Limitations](#known-limitations)
+- [Specification](#specification)
+  - [Configuration File](#configuration-file)
+  - [HTTP](#http)
+- [Performance](#performance)
+- [Resources](#resources)
+  - [HTTP &amp; Networking](#http--networking)
+  - [Implementation](#implementation)
+  - [AI Usage](#ai-usage)
+
 ## Description
 
 This project is a trace of learning and exploration within the 42 Network

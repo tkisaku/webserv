@@ -1,8 +1,11 @@
 #include <sys/socket.h>
 
+#include <cstring>
 #include <string>
 
+#include "HTTPError.hpp"
 #include "HTTPResponseBuilder.hpp"
+#include "HTTPStatusCode.hpp"
 #include "Logger.hpp"
 #include "Server.hpp"
 #include "ServerExcept.hpp"
@@ -10,18 +13,26 @@
 
 namespace
 {
-std::string recieve(int fd)
+enum RecvStatus
 {
-	static const std::size_t RECIEVE_BUF_SIZE = 1000;
-	char                     recieve_buffer[RECIEVE_BUF_SIZE];
-	ssize_t                  recieve_size;
-	recieve_size = recv(fd, recieve_buffer, RECIEVE_BUF_SIZE, 0);
-	if (recieve_size < 0)
+	RECV_OK,
+	RECV_NO_DATA,
+	RECV_CLOSED
+};
+RecvStatus receive(int fd, std::string& received_data)
+{
+	static const std::size_t RECEIVE_BUF_SIZE = 1000;
+	char                     receive_buffer[RECEIVE_BUF_SIZE];
+	ssize_t                  receive_size;
+	receive_size = recv(fd, receive_buffer, RECEIVE_BUF_SIZE, 0);
+	if (receive_size < 0)
 	{
-		if (errno == EAGAIN || errno == EWOULDBLOCK) return (std::string(""));
-		throw(ConnectionError("recv() failed or connection closed prematurely"));
+		if (errno == EAGAIN || errno == EWOULDBLOCK) return RECV_NO_DATA;
+		throw ConnectionError("recv() failed: " + std::string(strerror(errno)));
 	}
-	return (std::string(recieve_buffer, static_cast<std::size_t>(recieve_size)));
+	if (receive_size == 0) return RECV_CLOSED;
+	received_data = std::string(receive_buffer, static_cast<std::size_t>(receive_size));
+	return RECV_OK;
 }
 }  // namespace
 
@@ -47,7 +58,8 @@ void Server::process_state_(Connection* conn, int fired_fd)
 			else if (conn->sock_fd == fired_fd)
 			{
 				// catch either of (EPOLLERR | EPOLLHUP | EPOLLRDHUP) nothing to do. just send a CGI response then close connection.
-				std::string message = recieve(fired_fd);
+				std::string message;
+				receive(fired_fd, message);
 				Logger::debug() << "unexpected message from socket fd while CGI: " << escape_crlf(message);
 				break;
 			}
@@ -97,12 +109,24 @@ void process_to_sending_response(Connection* conn, Poller& poller)
 
 void Server::process_recieving_request_(Connection* conn)
 {
+	Logger::Indent indent;
 	try
 	{
-		Logger::Indent indent;
-		std::string    message = recieve(conn->sock_fd);
-		Logger::debug() << "recieved message:" << escape_crlf(message);
-		parse_request(conn->req_parser, message);
+		std::string message;
+		switch (receive(conn->sock_fd, message))
+		{
+			case RECV_OK:
+				Logger::debug() << "received message:" << escape_crlf(message);
+				parse_request(conn->req_parser, message);
+				break;
+			case RECV_NO_DATA:
+				Logger::debug() << "received no data because of non-blocking";
+				return;
+			case RECV_CLOSED:
+				Logger::debug() << "client is closed";
+				if (!conn->req_parser.is_completed()) throw HTTPError(SC_BAD_REQUEST);
+				break;
+		};
 		if (!is_parse_complete(conn)) return;
 		Logger::debug() << "parse completed";
 		{
@@ -179,7 +203,7 @@ std::size_t send(int fd, const char* message, std::size_t length)
 	if (sent_bytes < 0)
 	{
 		if (errno == EAGAIN || errno == EWOULDBLOCK) return (0);
-		throw(ConnectionError("failed to send()"));
+		throw(ConnectionError("failed to send(): " + std::string(strerror(errno))));
 	}
 	return (sent_bytes);
 }

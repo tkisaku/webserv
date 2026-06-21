@@ -200,8 +200,8 @@ TEST_F(HTTPRequestFieldLineFixture, SetCookie)
 			"Set-Cookie: id=a3fWa; Expires=Wed, 21 Oct 2025 07:28:00 GMT\r\n"),
 		HTTPRequestParser::PS_FIELD_LINE_START);
 
-	EXPECT_EQ(req.setCookieHeaders[0], "set-cookie: sessionId=38afes7a8");
-	EXPECT_EQ(req.setCookieHeaders[1],
+	EXPECT_EQ(req.set_cookie_headers[0], "set-cookie: sessionId=38afes7a8");
+	EXPECT_EQ(req.set_cookie_headers[1],
 			  "set-cookie: id=a3fWa; Expires=Wed, 21 Oct 2025 07:28:00 GMT");
 }
 

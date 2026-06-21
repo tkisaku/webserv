@@ -3,7 +3,6 @@
 #include "../test_http_request_utils.hpp"
 #include "HTTPError.hpp"
 #include "HTTPRequestParser.hpp"
-#include "HTTPStatusCode.hpp"
 
 // ─── helper ──────────────────────────────────────────────────────────────────
 
@@ -12,11 +11,11 @@ static void expectEofBadRequest(HTTPRequestParser& p)
 	try
 	{
 		p.feed("");
-		FAIL() << "Expected HTTPError to be thrown on EOF";
+		SUCCEED() << "Expected HTTPError to do nothing";
 	}
 	catch (const HTTPError& e)
 	{
-		EXPECT_EQ(e.status_code(), SC_BAD_REQUEST);
+		FAIL() << "Unexpected HTTPError to be thrown on EOF";
 	}
 	catch (...)
 	{
